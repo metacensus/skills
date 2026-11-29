@@ -9,7 +9,7 @@ Step → ⛔ reply → check → next
 | Steps | One step | Checked by |
 |---|---|---|
 | Code | a 10–30 line block, bottom up | continue · deeper · skip · question |
-| Commands | one command naming its directory, cluster and env; identity check first | the pasted output |
+| Commands | one command naming whichever of its directory, cluster and env it reads; identity check first | the pasted output |
 | Questions | one question, lettered, with a default | the read-back left standing |
 
 Code: what each block does, and what breaks without it; nothing changes unless asked.

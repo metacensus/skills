@@ -48,11 +48,11 @@ A step is the person's when the agent lacks the credential, the change is shared
 
 ### First command
 
-An identity check for whatever the steps touch: `aws sts get-caller-identity --profile PROFILE`, `gh auth status`, `kubectl --context CONTEXT auth whoami`, `terraform -chdir=DIR workspace show`. It catches an expired session or a wrong context before either costs a step.
+An identity check for whatever the steps touch: `aws sts get-caller-identity --profile PROFILE`, `gh auth status`, `kubectl --context CONTEXT cluster-info`, `terraform -chdir=DIR workspace show`. It catches an expired session or a wrong context before either costs a step.
 
 ### Each turn
 
-One command in a fence, ready to paste into any tab: it names its location (an absolute `cd`, or `-C`, `-chdir=`, `-R OWNER/REPO`), its cluster (`--context` or `--kubeconfig`) and its environment (the env file it sources, or `--profile`), never the tab's. Values the agent knows are filled in; one only the person knows, a secret aside, is asked once, then filled in. No `&&` chains past a leading `cd` or `source`: one output answers one action.
+One command in a fence, ready to paste into any tab: it names whichever of its location (an absolute `cd`, or `-C`, `-chdir=`, `-R OWNER/REPO`), its cluster (`--context` or `--kubeconfig`) and its environment (the env file it sources, or `--profile`) it reads, never the tab's. Values the agent knows are filled in; one only the person knows, a secret aside, is asked once, then filled in. No `&&` chains past a leading `cd` or `source`: one output answers one action.
 
 Then what it changes and what success prints, and stop. A paste that matches gets the next command; one that differs gets a diagnosis. A step in a web console goes the same way: one action, then what the page should show.
 
