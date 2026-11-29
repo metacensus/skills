@@ -44,7 +44,7 @@ The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages
 - Each author's brief is `parallelize`'s, opening with its remit; a criterion's number is pointed at in the issue's Verification, never restated. Its frictions ride its return, nowhere else.
 - Every author works in a tree of its own, Design-only included, or reads only through `git show`.
 - Every author is split at Design: one agent runs Precheck and Design, then returns; the delegator confirms its Design and applies `designed`, citing its remit, unless the Design settles one of the remit's [stops](../sdlc/SKILL.md#roles); a second, briefed with the confirmed Design, runs Implement through Land. A child already `designed` skips the first.
-- The second author's brief ends at a pushed branch, and a returned author is done only once `git -C <tree> log @{u}..` prints nothing in its tree; one with no upstream was never pushed.
+- The second author's brief ends at a pushed branch, and a returned author is done only once `git -C <tree> log HEAD --not --remotes` prints nothing.
 - Authors spawn nothing.
 
 **Escalate** a Design that settles a stop. **Stop** when an author stops.
