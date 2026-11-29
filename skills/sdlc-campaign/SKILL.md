@@ -26,7 +26,7 @@ The Releases form a graph: each is a sub-issue of the Rollout, `blocked by` exac
 
 The body holds the end state its Goal names, and a row per phase, a layer of the graph:
 
-- its purpose and its Releases;
+- its purpose and its Releases, each named by what it changes, never by version: a version is its Release's plan;
 - its conditions on the live system, each a threshold over a window or a soak, the only gates the body holds;
 - its expected wait, counted from the previous phase's last Release accepted, and its deadline;
 - its back-out: a configuration change or a Release restoring the earlier behavior, or none where the phase only adds;
@@ -51,7 +51,7 @@ A Release starts once its blockers are closed and Verify finds its phase's condi
 - A Release is one-way when its plan names a one-way step, whatever its phase says. A plan that does not match its phase escalates, and the Release waits.
 - A one-way Release needs its own yes. Its brief names the phase's conditions as preconditions, `plan-check` confirms each from production evidence, and the person applies `designed` given that verdict. The campaign never certifies its own point of no return.
 - A Release already started resumes, never restarts.
-- Each closed Release is accepted, per [the hub's Accept](../sdlc/SKILL.md#phases), against the live system: its digests running where its record says. A miss reopens it.
+- Each closed Release is accepted, per [the hub's Accept](../sdlc/SKILL.md#phases), against the live system, its digests running where its record says, by the campaign or a cold agent it starts, never by its ship, in one comment headed `sdlc-campaign · Accept`. A miss reopens it.
 
 **Escalate** what a Release's carrier escalates, with the back-out the plan names. **Stop** before carrying a gate Task.
 
@@ -66,10 +66,11 @@ Every wake runs Verify, the first after Plan among them. Each reading comes from
 - A Release's blockers are closed and its phase's conditions hold: Change runs it.
 - The last phase holds and the end state is live: Close.
 - A regression: no Release starts, the back-out the plan names for that phase runs at once, and it escalates.
+- A Release on the Rollout's assets that the plan does not hold joins as a sub-issue with a plan row, a change to the plan, or is recorded in the decision log as outside, with a delegator of its own; the choice escalates.
 
 A wake that decides nothing posts no comment.
 
-**Escalate** at a deadline; on a stall, past the phase's expected wait with no gate newly met across three readings; a check unread three readings running; and a changed world, such as a new consumer of what the plan retires or another Release on the same assets. Each offers extend, back out, abandon or re-plan.
+**Escalate** at a deadline; on a stall, past the phase's expected wait with no gate newly met across three readings; a check unread three readings running; and a changed world, such as a new consumer of what the plan retires. Each offers extend, back out, abandon or re-plan.
 
 ## Failure
 
@@ -79,6 +80,7 @@ A wake that decides nothing posts no comment.
 ## Close
 
 - Every Release is closed and accepted, and the cleanup phase holds.
+- Each served Publish its Releases cut that no Release deploys has a deploying Release or an adopt Task filed, per [`sdlc-capture`](../sdlc-capture/SKILL.md#file), outside the Rollout: the campaign files it and never carries it.
 - The record is one comment, to [3C](../elegance/references/cells/3C-release.md): each Release in order with its dates, the end state as live, and what lingers, such as deprecated versions still served.
 
 **Escalate** the close: no carrier sits above a Rollout, so its Accept is the person's.

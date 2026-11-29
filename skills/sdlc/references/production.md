@@ -16,7 +16,7 @@ The tiers that change production, beside [the ladder](../SKILL.md#the-ladder)'s 
 | ships | Publish → the Epic it ships, or its Tasks where they ship apart | `blocked by` |
 | adopts | a consumer's Task → the Publish it adopts | `blocked by` |
 
-A Publish's parent, if any, is a Release, and a Release's, if any, a Rollout; a Rollout takes none, and none of the three parents work. A Publish files in the repository it publishes; a Release or Rollout, as an Initiative does.
+A Publish's parent, if any, is a Release, and a Release's, if any, a Rollout; a Rollout takes none, and none of the three parents work. A Publish files in the repository it publishes; a Release or Rollout, as an Initiative does. One Publish holds one repository version: a version moving to another Release takes its Publish along, re-parented, and a second filed for it closes as a duplicate of the first.
 
 ## Shipping
 

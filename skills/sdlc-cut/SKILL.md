@@ -5,7 +5,7 @@ description: Carry a Publish from its plan to served — one repository's artifa
 
 The cut's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, their comments on the Publish. Its [`delegator`](../sdlc/SKILL.md#roles) is whoever started it: an `sdlc-ship` run under a Release, else the person who handed it the Publish. A Publish takes minutes; it is [one-way](../sdlc-ship/SKILL.md#plan) only where a desired-state plan names a one-way step, which [needs a Release](../sdlc/references/production.md#the-tiers). Under a Release it has no gate of its own: the Release's yes covers its tag, and a cut never asks a person for a yes.
 
-Each stage first checks whether its result already holds, and then does not act again. Plan's comment is Change's intent and Change's is Verify's, so a replacement agent resumes from the last comment and what the world shows.
+Each stage first checks whether its result already holds, and then does not act again. Plan's comment is Change's intent and Change's is Verify's, so a replacement agent resumes from the last comment and what the world shows. Where one session runs Change and Verify, it posts one comment headed `sdlc-cut · Change · Verify`, Change's checks then Verify's.
 
 ## Kinds
 
@@ -34,7 +34,7 @@ Each repository's kind is its row in [`sdlc-mapping.md`](../sdlc/references/mapp
 
 ## Change
 
-- `designed`, a person's yes, is given on this Publish's survey, at its version and scope: in the Release's plan, else in Plan's comment, the yes after it.
+- The yes covers this Publish's survey, at its version and scope: under a Release, the Release's `designed`, given on its plan, and the Publish takes no label; alone, `designed` applied to the Publish after Plan's comment, the label and never a comment naming it.
 - The agent tags the commit and pushes the tag, as [Release from a tag](../dev-ci-github/SKILL.md#release-from-a-tag) says, and the credential its kind names publishes: CI from the tag, never a workstation, or, for desired state in production, the person applying at the tag through [`human-steps`](../human-steps/SKILL.md#commands).
 - The run ends green, [waited on](../sdlc-author/SKILL.md#waiting), and the comment links it with the digest or integrity hash it printed. A transient failure (a runner, a registry 5xx, a rate limit) reruns: `gh run rerun RUN --failed`.
 
@@ -42,6 +42,7 @@ Each repository's kind is its row in [`sdlc-mapping.md`](../sdlc/references/mapp
 
 ## Verify
 
+- A Publish a person cut by hand is read back all the same: its carrier runs Verify and posts its comment.
 - It is served as its kind says, at CI's digest or hash where CI built it, read from a clean client: no cache, and no credentials beyond those its intended reader holds.
 
   | Artifact | Read | Equals |

@@ -10,7 +10,7 @@ Lists reach a loop as [the hub](../sdlc/SKILL.human.md#mechanisms) says. Each ca
 |Sweep|`sdlc-sweep` per repo|`short` line|repo unreadable|
 |Read|`design-check` per Epic, with `family` or `body-drift`|·|Epic unreadable|
 |Adopt|parent proposals|the outline|·|
-|Act|on clean, fix or groom, in scope: board; setup on repos, org; sweep-named type, assignee, failing `ready`, `no <field>`, boarded card, closed issue's labels, own-ancestor blocker|one yes/no list|rate limit, no retry-after|
+|Act|on clean, fix or groom, in scope: board; setup on repos, org; sweep-named type, assignee, failing `ready`, `no <field>`, boarded card, closed issue's `ready`, own-ancestor blocker|one yes/no list|rate limit, no retry-after|
 |Report|comment per Epic, no question twice; each answer on its issue that turn; a handoff per answered family|open flags|·|
 
 ## Adopt
