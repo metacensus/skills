@@ -29,6 +29,8 @@ Backlog → Ready → In progress → In review → Done (↘ Blocked, Dropped)
 
 `blocked by` means can't start; a wait to finish is checked at the close, never linked.
 
+⚠️ From zsh: a list loops as an array, never an unquoted `$var`; `gh api -F body=@FILE` posts the file, `-f` the path; one body file per issue; `--project` by title; a parent or blocker outside `-R` by URL.
+
 ## Status
 
 `sdlc-status.mts OWNER/N --mapping PATH [--apply] [--reset]` derives it.
@@ -60,7 +62,7 @@ A fresh session starts from a [handoff](references/handoff.human.md).
 
 ## Reporting
 
-Each item goes up once, when it arises or changes; nothing unchanged repeats, and a notice that changes nothing gets no line. A status outline only when asked, or when all waits on the person: their queue first, by what it unblocks; product, not process. A decision made in chat goes on its issue the same turn. Shape: [`human-output`](../human-output/SKILL.human.md).
+Each item goes up once, when it arises or changes; nothing unchanged repeats, and a notice that changes nothing gets no line. Merged, deployed, sent or exists only from a read this turn; else said unread. A status outline only when asked, or when all waits on the person: their queue first, by what it unblocks; product, not process. A decision made in chat goes on its issue the same turn. Shape: [`human-output`](../human-output/SKILL.human.md).
 
 ## Stages
 

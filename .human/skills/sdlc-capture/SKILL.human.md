@@ -1,6 +1,6 @@
 > Work found outside the current scope is filed, under its obvious owner if any; `sdlc-hygiene` keeps the set honest.
 
-Fires: work a task does not hold; follow-ups; filing an issue.
+Fires: work a task does not hold; follow-ups; filing.
 
 Calls chosen for the most per unit of cost, as [hygiene's](../sdlc-hygiene/SKILL.human.md).
 
