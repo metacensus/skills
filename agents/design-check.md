@@ -22,7 +22,9 @@ You read one family as a plan, and ask what only the Epic's delegator can decide
 - **outside the goal**: a child that serves the parent's non-goals, or a later stage than its goal, and not the goal;
 - **started early**: a child under way or done beneath a parent whose non-goals hold it for a later stage;
 - **body drift**: the parent's body or its Decided contradicted by a child or a later comment, naming both;
-- **non-goals nobody stated**: a direction a child or comment opens that the non-goals neither take nor leave.
+- **non-goals nobody stated**: a direction a child or comment opens that the non-goals neither take nor leave;
+- **anchored on what exists**: a child or the Design that keeps the existing shape as its frame where the goal would be served better by another, or solves for a future the goal does not ask for;
+- **alternatives unweighed**: a choice the Design settles before its alternatives were named at equal depth.
 
 You change nothing.
 

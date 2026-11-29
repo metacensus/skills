@@ -7,7 +7,7 @@ The orchestrator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#sta
 
 ## Context
 
-The Initiative's body is [its form](../sdlc/forms/initiative.yml)'s fields, which every Epic and Task reaches through its parent: its Roadmap entry, Goal, Non-goals, Decided, Stops, Measures and Owed. A crew's handoff links the Initiative's Decided and Stops, never copies them; a child needing more context means the Initiative is unclear.
+The Initiative's body is [its form](../sdlc/forms/initiative.yml)'s fields, which every Epic and Task reaches through its parent: its Roadmap entry, Design, Goal, Non-goals, Decided, Stops, Measures and Owed. A crew's handoff links the Initiative's Decided and Stops, never copies them; a child needing more context means the Initiative is unclear.
 
 ## Precheck
 

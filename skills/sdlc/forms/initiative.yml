@@ -17,6 +17,12 @@ body:
     validations:
       required: true
 
+  - type: input
+    id: design
+    attributes:
+      label: Design
+      description: A link to the design doc, kept at the Design Docs location the organization's `sdlc-mapping.md` names.
+
   - type: textarea
     id: goal
     attributes:
