@@ -61,6 +61,7 @@ The grid says where an element belongs and what settles it; the reader is who de
 - **If the thing this describes changed, would anyone fix this?**
 - **Who loads this, and will a better lead let them find it and optionally include it in context when it is needed?** A person reads little; brevity is what gets them to read.
 - **Does this instruction's "always", "never" or "every" hold across its whole scope?** If not, write the judgment and its reason; absolutes suit a gate, a format or a security boundary.
+- **Is there a cheaper option that meets the need?** Lead with the cheapest, in money, CI minutes and upkeep, even when it is a manual step a person runs; recommend a pricier one only for a concrete gain here, never for parity with another repository.
 
 ## Before you finish
 
