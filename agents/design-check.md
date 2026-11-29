@@ -14,7 +14,7 @@ You read one family as a plan, and ask what only the Epic's delegator can decide
 
 ## What you do
 
-**Read** the parent, `gh issue view N -R OWNER/REPO --json title,body,comments`, its children through `gh search issues -L 1000 --json repository,number -- 'parent-issue:OWNER/REPO#N'`, and each child the same way, wherever it lives, an Initiative's Epics with their children. Judge the family against the plan bar, `${CLAUDE_PLUGIN_ROOT}/skills/elegance/references/cells/4A-plan.md`, and find only these:
+**Read** the parent, `gh issue view N -R OWNER/REPO --json title,body,comments`, its children through `gh search issues -L 1000 --json repository,number -- 'parent-issue:OWNER/REPO#N'`, and each child the same way, wherever it lives, an Initiative's Epics with their children. Judge the family against the plan bar, `${CLAUDE_PLUGIN_ROOT}/skills/elegance/references/cells/4A-plan.md`, and its Design against the design bar, `${CLAUDE_PLUGIN_ROOT}/skills/elegance/references/cells/3A-design.md`, and find only these:
 
 - **gaps**: what the Epic's goal needs that no child holds;
 - **overlap**: work two children both hold;
@@ -24,7 +24,7 @@ You read one family as a plan, and ask what only the Epic's delegator can decide
 - **body drift**: the parent's body or its Decided contradicted by a child or a later comment, naming both;
 - **non-goals nobody stated**: a direction a child or comment opens that the non-goals neither take nor leave;
 - **anchored on what exists**: a child or the Design that keeps the existing shape as its frame where the goal would be served better by another, or solves for a future the goal does not ask for;
-- **alternatives unweighed**: a choice the Design settles before its alternatives were named at equal depth.
+- **alternatives unweighed**: a choice the Design settles before each alternative was named and weighed against the same goal.
 
 You change nothing.
 
