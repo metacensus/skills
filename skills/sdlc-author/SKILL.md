@@ -93,7 +93,7 @@ Ready work: [the hub's query](../sdlc/SKILL.md#status).
 
 ## Waiting
 
-A foreground `sleep` is blocked, and looking by hand spends a turn per look. Wait on a command that exits when the condition holds, under `run_in_background`, which re-invokes on exit: `gh pr checks N --watch`, `gh run watch RUN --exit-status`, or an `until` loop over `gh api` at 30s or more. `Monitor` serves when each check's result is wanted as it lands.
+A foreground `sleep` is blocked, and looking by hand spends a turn per look. Wait on a command that exits when the condition holds, under `run_in_background`, which re-invokes on exit: `gh pr checks N --watch`, `gh run watch RUN --exit-status`, or an `until` loop over `gh api` at 30s or more. `Monitor` serves when each check's result is wanted as it lands. A delegated agent waits as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says.
 
 - **The loop exits on every terminal state**, failure and cancel among them: silence is not success.
 - **Stall watchdog**: it also exits once nothing has moved for about twice the run's usual length, naming what stalled. A run queued with no step output goes to [Where CI stops](../dev-ci-github/SKILL.md#where-ci-stops).

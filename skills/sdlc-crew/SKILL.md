@@ -3,14 +3,14 @@ name: sdlc-crew
 description: Carry an Epic from its Design to closed with a crew — an author per child, a fresh reviewer per PR, a delegator holding the plan. Trigger when running, orchestrating or delegating an Epic's children across agents, designing an Epic's children, asking what the crew's delegator does next, when a thread waits on a person or every thread is about to halt, and when a person will be away while agents run.
 ---
 
-The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, their comments on the Epic. The agent running them is every author's [`delegator`](../sdlc/SKILL.md#roles), and whoever handed it the Epic is its own. Under an Initiative, its delegator is [`sdlc-fleet`](../sdlc-fleet/SKILL.md), and the Initiative's Decided and Stops bind it as its own. It composes the sdlc flows and [`parallelize`](../parallelize/SKILL.md), and carries no child itself. It reports up as [the hub's Reporting](../sdlc/SKILL.md#reporting) says, and while a thread waits on a person, or the person is away, runs [Waiting on a person](references/waiting.md). It starts from a [handoff](../sdlc/references/handoff.md).
+The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, their comments on the Epic. The agent running them is every author's [`delegator`](../sdlc/SKILL.md#roles), and whoever handed it the Epic is its own. Under an Initiative, its delegator is [`sdlc-fleet`](../sdlc-fleet/SKILL.md), and the Initiative's Decided and Stops bind it as its own. It composes the sdlc flows and [`parallelize`](../parallelize/SKILL.md), and carries no child itself. Run as a sub-agent, it starts and waits on agents as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says. It reports up as [the hub's Reporting](../sdlc/SKILL.md#reporting) says, and while a thread waits on a person, or the person is away, runs [Waiting on a person](references/waiting.md). It starts from a [handoff](../sdlc/references/handoff.md).
 
 ## Precheck
 
 - The Epic is framed: open, `ready`, its body carrying its form's required fields.
 - The [mapping](../sdlc/SKILL.md#the-mapping) is read whole.
 - The comment cites the delegator's own remit: which labels, merges, closes and branches it was handed, its stops, which checks its environment cannot run that it accepts unchecked, and that the rest escalate.
-- [`design-check`](../../agents/design-check.md) has read the family, run inline when the delegator is itself delegated.
+- [`design-check`](../../agents/design-check.md) has read the family, run as an agent.
 
 **Pass** goes to Design, which on an Epic carrying `designed` only files the children its body names, or to Plan on an Epic holding only a Spike, which designs once its Spike lands. **Escalate** an Epic not yet framed, which is its own delegator's, a fix the delegator may not [make](../sdlc/SKILL.md#roles), and a question of `design-check`'s on an Epic Plan takes; Design answers the rest. **Stop** on an Epic closed.
 

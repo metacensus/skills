@@ -6,9 +6,11 @@ Stages run [the hub protocol](../sdlc/SKILL.human.md#stages), commenting on the 
 
 A thread waiting on a person, or a person away: [waiting](references/waiting.human.md).
 
+Sub-agent: start and wait on agents as [`parallelize`'s brief](../parallelize/SKILL.human.md#the-brief) says.
+
 |Stage|Must hold|⛔|🛑|
 |---|---|---|---|
-|Precheck|Epic open, `ready`; remit and stops cited; `design-check` run|not framed, its delegator's; a fix not the delegator's, a `design-check` question Design skips|Epic closed|
+|Precheck|Epic open, `ready`; remit and stops cited; `design-check` run as an agent|not framed, its delegator's; a fix not the delegator's, a `design-check` question Design skips|Epic closed|
 |Design|plan proposed: children, non-goals, contracts; each child in scope of the Goal and Non-goals, else captured; an open question holds only what it rules on; children filed once `designed`|until `designed`|fails its bar|
 |Plan|children acyclic; the Epic blocks its Publish, or its Tasks do; contracts land first; no write-sets overlap|contract not the delegator's|cycle; cannot cut|
 |Delegate|each child framed, briefed only when Ready or stacked, in its own tree, accepted once closed|Design settles a stop|an author stops|

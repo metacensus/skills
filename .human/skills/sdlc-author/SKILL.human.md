@@ -45,7 +45,7 @@ Merge once a cold review's pass is posted and CI is green, ⚠️ never on `--au
 
 ## Waiting
 
-⚠️ Never `sleep`: wait on a background command that exits on every terminal state, or once stalled past twice the usual length.
+⚠️ Never `sleep`: wait on a background command that exits on every terminal state, or once stalled past twice the usual length. A delegated agent keeps its turn open: [`parallelize`'s brief](../parallelize/SKILL.human.md#the-brief).
 
 ## Without a pull request
 

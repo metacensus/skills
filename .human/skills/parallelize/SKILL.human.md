@@ -40,7 +40,9 @@ Run every unit with no unfinished dependency; cap agents by review capacity.
 
 ## The brief
 
-Remit · items · write-set · read-set · skills · contracts · neighbours · done · return. A delegated runner runs checks inline; git stays the orchestrator's.
+Remit · items · write-set · read-set · skills · contracts · neighbours · done · return, as the final message. Checks: agents or inline, the runner's choice; git stays the orchestrator's.
+
+Delegated runner: ⚠️ no turn ends before done or escalation; agents waited on run foreground; waits use exiting commands.
 
 ## Model and effort
 
