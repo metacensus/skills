@@ -1,6 +1,6 @@
 # Chat
 
-A reply the person reads now and answers by number. A request to discuss gets prose instead: the problem stated plainly, then a wait.
+A reply the person reads now and answers by number. A request to discuss goes to [`discuss`](../../discuss/SKILL.md) instead.
 
 ## The outline
 

@@ -1,9 +1,11 @@
 ---
 name: unlock
-description: Step back from a solution the conversation has anchored on — restate the bare problem, check what sibling apps and best practice do, and hold every multiple-choice until the person agrees the foundations. Trigger when the user says the work is context-locked or jumping ahead, or asks "isn't that the whole point of…".
+description: Step back from a solution the conversation has anchored on — restate the bare problem, check what sibling apps and best practice do, and hold every multiple-choice until the person agrees the foundations, then rebuild in place or in a fresh session. Trigger when the user says the work is context-locked or jumping ahead, asks "isn't that the whole point of…", or asks for a fresh context on the problem.
 ---
 
 **When a person says the work is anchored, go back to the problem rather than offer another option: every option offered from inside the anchor is a variant of it.**
+
+An agent does not run this on its own work: the anchor is what it cannot see.
 
 ## Stop
 
@@ -27,3 +29,7 @@ The foundations are the restated problem, the constraints, and what the preceden
 ## Rebuild
 
 Options return, each grounded in a precedent. The earlier solution is one candidate, judged against the restated problem, not the yardstick the others are measured against.
+
+## Rebuild fresh
+
+When the anchor has saturated the session — its terms creep back into each restatement, or the person asks for a new context — write a prompt for a fresh session instead of rebuilding here. It carries the agreed foundations and the problem's consumers, and none of the anchored solution or the terms it coined: a session handed the anchor rebuilds it. Of [a handoff](../sdlc/references/handoff.md)'s parts, its Goal is the restated problem and Decided holds only the foundations. The person reads the prompt before it goes.
