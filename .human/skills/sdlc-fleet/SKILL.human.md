@@ -6,7 +6,7 @@ Stages run [the hub protocol](../sdlc/SKILL.human.md#stages), commenting on the 
 
 A thread waiting on a person, or the person away: [`sdlc-crew`'s Waiting on a person](../sdlc-crew/references/waiting.human.md).
 
-Run as a sub-agent: agents start and wait as [`parallelize`'s brief](../parallelize/SKILL.human.md#the-brief).
+Sub-agent: start and wait on agents as [`parallelize`'s brief](../parallelize/SKILL.human.md#the-brief) says.
 
 |Stage|Must hold|⛔|🛑|
 |---|---|---|---|
