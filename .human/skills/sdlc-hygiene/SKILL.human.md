@@ -2,7 +2,7 @@
 
 Fires: grooming, sweeping, after a pivot, scheduling it; what is stale or undecided.
 
-Lists reach a loop a line at a time, `while read -r`, never as an unquoted variable, which zsh passes whole. Each call does the most per unit of its cost: REST over GraphQL where both serve, one write per issue. A comment in a public repo first passes [`open-source`'s review](../open-source/references/review.human.md).
+Lists reach a loop as [the hub](../sdlc/SKILL.human.md#mechanisms) says. Each call does the most per unit of its cost: REST over GraphQL where both serve, one write per issue. A comment in a public repo first passes [`open-source`'s review](../open-source/references/review.human.md).
 
 |Stage|Runs|⛔|🛑|
 |---|---|---|---|

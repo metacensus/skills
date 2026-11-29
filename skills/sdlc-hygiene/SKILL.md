@@ -5,7 +5,7 @@ description: Sweep an organization's issues, labels and boards for drift from th
 
 The hygiene stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says: an escalation or stop goes to the session as it arises, and the rest is said once, in [the summary](#act).
 
-A list of issues, boards or repositories reaches a loop or a command a line at a time, `gh search issues --repo OWNER/REPO -L 1000 --json number --jq '.[].number' -- ... | while read -r n; do …; done`, or as words written out, never through an unquoted variable, which zsh passes whole as one word.
+A list of issues, boards or repositories reaches a loop or a command as [the hub's Mechanisms](../sdlc/SKILL.md#mechanisms) says; a search's, `gh search issues --repo OWNER/REPO -L 1000 --json number --jq '.[].number' -- ... | while read -r n; do …; done`.
 
 Each call is the one that does the most per unit of its cost: REST over GraphQL where both serve, since GraphQL, which `gh issue`, `gh pr` and `gh project` use, spends a points budget; a search over a paged listing; one write per issue carrying every change to it.
 
