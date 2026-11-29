@@ -21,7 +21,7 @@ A brief quotes each command it carries in a `text` block. The reviewer and its a
 
 ## Summarize
 
-Start [`code-review`](../../agents/code-review.md), and with it Focus's agents, in parallel. Post `code-review`'s summary, for a reader who did not write the PR. The author corrects it in reply, reopening Focus, which does not wait.
+Start [`code-review`](../../agents/code-review.md), and with it Focus's agents but `elegance-review`, in parallel. Post `code-review`'s summary, for a reader who did not write the PR. The author corrects it in reply, reopening Focus, which does not wait.
 
 **Escalate** on a choice the diff and body do not explain. **Stop** on a PR too large to summarize, which [4C](../elegance/references/cells/4C-merges.md) splits.
 
@@ -29,7 +29,7 @@ Start [`code-review`](../../agents/code-review.md), and with it Focus's agents, 
 
 The comment carries `code-review`'s answer to each of [its questions](../../agents/code-review.md#what-you-do). Then the checks, hardest where the answers point:
 
-- [`elegance-review`](../../agents/elegance-review.md) over the diff, title and body.
+- [`elegance-review`](../../agents/elegance-review.md) over the diff, title and body, on the final head only: it starts once `code-review` returns no finding but small ones, and is unchecked until then.
 - In a public repository, [`open-source`'s review](../open-source/references/review.md) over the diff, commits, names and host text: its Secrets, Examples and Licensing run here, and [`open-source-review`](../../agents/open-source-review.md) takes its Leads and Triage over one batch file, its `unread:` empty; a pull request past one agent's context splits as [Units](#a-repository-going-public) says.
 - The [mapping's](../sdlc/SKILL.md#the-mapping) Checks rows scoped to review.
 - The host's `/code-review` command, where one exists.
@@ -37,7 +37,7 @@ The comment carries `code-review`'s answer to each of [its questions](../../agen
 
 The comment is the verdict, posted once every check finishes, to the issue's carrier, whose Land takes it as input. A check that cannot finish is unchecked with its reason, and the verdict cannot pass.
 
-- **Pass** when no finding needs a choice, findings the author can apply as written among them.
+- **Pass** when no finding needs a choice, findings the author can apply as written among them. One whose findings are all small, wording that changes no behavior, criterion or fact, merges as it stands, its findings [captured](../sdlc-capture/SKILL.md#capture) for the next sync wave rather than another round.
 - **Escalate** on a finding whose fix is a choice neither the author nor this review's remit owns.
 - **Stop** on a finding that reopens the design or a criterion.
 
