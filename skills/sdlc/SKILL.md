@@ -31,6 +31,12 @@ A Task files where its PR lands, unless whoever carries the Epic keeps it beside
 | **Board** | A projection of [status](#status) and Priority, per the mapping's Boards rows, the default board holding the rest; [Setup](#setup) builds it. Writing to it needs the `project` scope. |
 | **Priority** | The organization's Priority issue field, on the issue. People set it on Initiatives and on any issue that differs from its parent; a blank one inherits its parent's, raised to the highest of the open issues it blocks, a Publish, Release or Rollout aside. The mapping's Priority rows say what each value means on each board; work held for a later stage sits at its lowest until `--reset` re-ranks it. |
 
+Driving `gh` from zsh, these post the wrong thing without an error:
+
+- **Lists.** zsh does not word-split an unquoted variable, so `for n in $list` runs once on the whole string: a list iterates as an array, `ns=(12 34); for n in $ns`, or a line at a time, `… | while read -r n`.
+- **Bodies.** `gh api … -f body=@FILE` posts the literal `@FILE`, and `-F body=@FILE` the file. A body file is named for its issue, `body-343.md`, so a reused scratch name cannot post one draft's text under another, a private draft into a public repository among them.
+- **References.** `--parent`, `--blocked-by` and `--add-blocked-by` take a number in `-R`'s repository, else the issue's URL, never `OWNER/REPO#N`; `--project` takes the board's title.
+
 ## Status
 
 Derived from GitHub facts alone by `node ${CLAUDE_PLUGIN_ROOT}/scripts/sdlc-status.mts OWNER/N | OWNER/REPO#N... --mapping PATH`, which prints each issue's status, taking `ready` as curated, its Priority and its Initiative; `--apply` moves its cards, archives one whose status has no column, and fills a blank Priority or [inherited field](references/mapping.md); `--reset` makes everything under the issues it names inherit Priority again, which is how a subtree is re-ranked. The last row that holds names it.
@@ -80,6 +86,8 @@ A session that holds none of its delegator's context, a fresh chat, an Epic's cr
 ## Reporting
 
 **A person's attention is spent once per item.** What goes up to a person — an escalation, a consult, a report — names each item once, in the turn it arises or changes. A later turn repeats nothing unchanged, no rolling "still for you" or "still to do", and a notice that changes nothing for the person gets no reply line.
+
+**State outside the transcript is read, not recalled.** A claim that something is merged, published, deployed, released, stopped, sent, written or exists rests on a read made this turn; one not yet read is reported as unread.
 
 **The status outline** goes out only when the person asks for status, or when all work waits on them. Their queue leads it, their acts alone, ordered by what each unblocks; the rest is the product's state, never the orchestration's: no agent names, PR churn or process narration.
 

@@ -23,7 +23,7 @@ When a person picks the work to file, exactly that set files, under the names se
 gh issue create -R OWNER/REPO --type T --parent P --title "…" --body-file BODY
 ```
 
-`--type` only inside an organization. Add `--blocked-by N` for a stated blocker and `--project` for the [board](../sdlc/SKILL.md#mechanisms) that holds its Initiative. `--parent` and `--blocked-by` take a number in `-R`'s repository, else the issue's URL; `--project` takes the board's title and needs the `project` scope: `gh auth refresh -s project`. Then [`sdlc-status --apply`](../sdlc/SKILL.md#status). No label. A new parent's existing children attach in one call, `gh issue edit P --add-sub-issue N,M`.
+`--type` only inside an organization. Add `--blocked-by N` for a stated blocker and `--project` for the [board](../sdlc/SKILL.md#mechanisms) that holds its Initiative. `--parent`, `--blocked-by` and `--project` take their values as [the hub's Mechanisms](../sdlc/SKILL.md#mechanisms) says, and `--project` needs the `project` scope: `gh auth refresh -s project`. Then [`sdlc-status --apply`](../sdlc/SKILL.md#status). No label. A new parent's existing children attach in one call, `gh issue edit P --add-sub-issue N,M`.
 
 ## Close-out
 
