@@ -43,6 +43,7 @@ The order is the point.
 2. Where would the reader look for this?
 3. Could the artifact carry this instead?
 4. Would anyone fix this if its subject changed?
+5. Does an instruction's always, never or every hold across its scope? If not, the judgment and its reason; absolutes for a gate, format or security boundary.
 
 ## Before you finish
 
