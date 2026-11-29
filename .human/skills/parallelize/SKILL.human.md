@@ -48,12 +48,12 @@ Delegated runner: ⚠️ no turn ends before done or escalation; agents waited o
 
 |Every agent started|Model · effort|
 |---|---|
-|lookup · extract · format · flag a list's spans, weighing none|haiku · low|
+|lookup · extract · format · flag a list's spans, weighing none · a mechanical sync: re-pin, rebase, trim|haiku · low|
 |research · summary · build to a confirmed Design · review against the written|sonnet · medium|
-|Design · debugging · security · the check before a step that cannot be undone|opus · medium|
-|a long build alone, no confirmed Design|opus · high|
+|crew or fleet · novel build · debugging · security or breakage · the check before a step that cannot be undone|opus · medium|
+|sub-agent Design · a long build alone, no Design|opus · high|
 
-Named agents: in frontmatter. Overrides: a skill naming its agents', a handoff, the person.
+Named agents: in frontmatter. Overrides: a skill, a handoff, the person.
 
 ## Integrate and land
 

@@ -6,14 +6,16 @@ Stages run [the hub protocol](../sdlc/SKILL.human.md#stages), commenting on the 
 
 A thread waiting on a person, or a person away: [waiting](references/waiting.human.md).
 
+Every agent started: `model` and `effort` per [`parallelize`'s table](../parallelize/SKILL.human.md#model-and-effort).
+
 Sub-agent: start and wait on agents as [`parallelize`'s brief](../parallelize/SKILL.human.md#the-brief) says.
 
 |Stage|Must hold|⛔|🛑|
 |---|---|---|---|
 |Precheck|Epic open, `ready`; remit and stops cited; `design-check` run as an agent|not framed, its delegator's; a fix not the delegator's, a `design-check` question Design skips|Epic closed|
 |Design|plan proposed: children, non-goals, contracts; each child in scope of the Goal and Non-goals, else captured; an open question holds only what it rules on; children filed once `designed`|until `designed`|fails its bar|
-|Plan|children acyclic; the Epic blocks its Publish, or its Tasks do; contracts land first; no write-sets overlap|contract not the delegator's|cycle; cannot cut|
-|Delegate|each child framed, briefed only when Ready or stacked, in its own tree, accepted once closed|Design settles a stop|an author stops|
+|Plan|children acyclic; the Epic blocks its Publish, or its Tasks do; contracts land first; no write-sets overlap; free disk checked, the wave sized or held; a sync wave after the wave in flight|contract not the delegator's|cycle; cannot cut|
+|Delegate|each child framed, briefed only when Ready or stacked, in its own tree, ending at a pushed branch, checked for unpushed commits, accepted once closed|Design settles a stop|an author stops|
 |Review|fresh `sdlc-review` per PR; once children close, `delivery-review` over the Epic|a choice not the delegator's|·|
 |Land|per its author's [Land](../sdlc-author/SKILL.human.md#land); a ruling reaches the children it rules on; found work under the Epic only where it serves its goal|merge refused|a stop reopens the plan|
 |Close|children closed; loose ends the goal needs done, the rest captured or dropped; `Decision:` and delivery record, with each Accept and deferred items, on the Epic; `sdlc-hygiene` finds the tree true; then to its delegator for Accept|dead end or deviation|·|

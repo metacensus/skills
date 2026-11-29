@@ -3,7 +3,7 @@ name: sdlc-crew
 description: Carry an Epic from its Design to closed with a crew — an author per child, a fresh reviewer per PR, a delegator holding the plan. Trigger when running, orchestrating or delegating an Epic's children across agents, designing an Epic's children, asking what the crew's delegator does next, when a thread waits on a person or every thread is about to halt, and when a person will be away while agents run.
 ---
 
-The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, their comments on the Epic. The agent running them is every author's [`delegator`](../sdlc/SKILL.md#roles), and whoever handed it the Epic is its own. Under an Initiative, its delegator is [`sdlc-fleet`](../sdlc-fleet/SKILL.md), and the Initiative's Decided and Stops bind it as its own. It composes the sdlc flows and [`parallelize`](../parallelize/SKILL.md), and carries no child itself. Run as a sub-agent, it starts and waits on agents as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says. It reports up as [the hub's Reporting](../sdlc/SKILL.md#reporting) says, and while a thread waits on a person, or the person is away, runs [Waiting on a person](references/waiting.md). It starts from a [handoff](../sdlc/references/handoff.md).
+The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, their comments on the Epic. The agent running them is every author's [`delegator`](../sdlc/SKILL.md#roles), and whoever handed it the Epic is its own. Under an Initiative, its delegator is [`sdlc-fleet`](../sdlc-fleet/SKILL.md), and the Initiative's Decided and Stops bind it as its own. It composes the sdlc flows and [`parallelize`](../parallelize/SKILL.md), passing every agent it starts the `model` and `effort` [its table](../parallelize/SKILL.md#model-and-effort) names, and carries no child itself. Run as a sub-agent, it starts and waits on agents as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says. It reports up as [the hub's Reporting](../sdlc/SKILL.md#reporting) says, and while a thread waits on a person, or the person is away, runs [Waiting on a person](references/waiting.md). It starts from a [handoff](../sdlc/references/handoff.md).
 
 ## Precheck
 
@@ -31,6 +31,8 @@ The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages
 - The Epic blocks the earliest open Publish that holds, as [Joining a Publish](../sdlc/references/production.md#joining-a-publish) says; its Tasks do instead where they ship in different Publishes, or where [the deadlock rule](../sdlc/references/production.md#shipping) moves the edges.
 - The contract lands first, pinned in a file its consumers read, and merged before a consumer starts.
 - No two write-sets in a wave overlap; a line no child owns goes to one, or to a child filed for it.
+- Before a wave of worktrees, free disk is read, `df -h <repo>`, and the wave sized or held so it leaves room for the container VM and builds.
+- A sync wave, one unit after the wave in flight, carries every re-pin, rebase and small finding captured since.
 - The comment lists the waves, each child's write-set and contracts.
 
 **Escalate** on a contract whose shape is the Epic's delegator's. **Stop** on a cycle, or when the children cannot be cut without overlap.
@@ -42,6 +44,7 @@ The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages
 - Each author's brief is `parallelize`'s, opening with its remit; a criterion's number is pointed at in the issue's Verification, never restated. Its frictions ride its return, nowhere else.
 - Every author works in a tree of its own, Design-only included, or reads only through `git show`.
 - Every author is split at Design: one agent runs Precheck and Design, then returns; the delegator confirms its Design and applies `designed`, citing its remit, unless the Design settles one of the remit's [stops](../sdlc/SKILL.md#roles); a second, briefed with the confirmed Design, runs Implement through Land. A child already `designed` skips the first.
+- The second author's brief ends at a pushed branch, and a returned author is done only once `git -C <tree> log HEAD --not --remotes` prints nothing.
 - Authors spawn nothing.
 
 **Escalate** a Design that settles a stop. **Stop** when an author stops.

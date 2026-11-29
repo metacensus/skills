@@ -22,11 +22,11 @@ Precheck → Summarize → Focus → Verdict
 
 ## Focus
 
-`code-review`'s answers, then `elegance-review` on diff and PR text, `open-source-review` in a public repo, the mapping's Checks, Verification; unfinished blocks a pass.
+`code-review`'s answers, then `elegance-review` on diff and PR text once `code-review` leaves only small findings, on the final head, `open-source-review` in a public repo, the mapping's Checks, Verification; unfinished blocks a pass.
 
 |Verdict|When|
 |---|---|
-|✅ Pass|no finding needs a choice|
+|✅ Pass|no finding needs a choice; small findings only: merges, findings captured for the next sync wave|
 |⛔ Escalate|fix is no one here's|
 |🛑 Stop|finding reopens design|
 
