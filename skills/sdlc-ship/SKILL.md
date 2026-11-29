@@ -36,7 +36,8 @@ A Release takes hours, in one go. It rests only before a Publish, a consumer Tas
 ## Verify
 
 - [`live-check`](../../agents/live-check.md) passes, given the Release's Done when, each Publish's record, each environment's apply time, and read access to production, once the ship has waited out the soak after the last production apply.
-- **The record**, one comment: a table of environment, asset, version and digest, with links to the plan, both verdicts, the yes, the deploy PRs and the rollback target.
+- **The record**, one comment: a table of environment, asset, version and digest, with links to the plan, both verdicts, the yes, the deploy PRs and the rollback target. Each box of the Release's Done when is ticked against it, one the person accepted unmet ticked too, the record and `deviated` naming it.
+- **`deviated`** marks a Release that went live other than the plan its first yes covered: a step changed, added or waived after that yes, a ruling or a fix forward among them, or a `live-check` row the person accepted. The record names each; a Release with none closes without it.
 - The Release closes **completed**, then `sdlc-status --apply`.
 
 **Escalate** a verdict of escalate to the person through the delegator, row by row; their yes closes the Release **completed**. A fail goes to [Failure](#failure).
@@ -46,4 +47,4 @@ A Release takes hours, in one go. It rests only before a Publish, a consumer Tas
 - **Before anything is served,** the Release rests and Plan re-runs.
 - **After,** a failure goes to the person through the delegator: roll back or fix forward. The agent prepares both before asking: the rollback PR to the target, and the fix-forward re-plan, a new Publish, since a served version never moves. Where nothing was deployed, fix forward is the only path.
 - **A failed deploy** halts the deploys after it, and the rollback PR for those applied is open before the person is asked.
-- **The close:** rolled back, **not planned**; fixed forward, Plan again with a new yes; a failing verdict the person accepts, **completed** with `deviated`.
+- **The close:** rolled back, **not planned**; fixed forward, Plan again with a new yes; a failing verdict the person accepts, **completed**; either of the last two with [`deviated`](#verify).
