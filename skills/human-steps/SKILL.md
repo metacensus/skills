@@ -48,27 +48,26 @@ A step is the person's when the agent lacks the credential, the change is shared
 
 ### First command
 
-An identity check for whatever the steps touch: `aws sts get-caller-identity`, `gh auth status`, `kubectl config current-context`, `terraform workspace show`. It catches an expired session or a wrong context before either costs a step.
+An identity check for whatever the steps touch: `aws sts get-caller-identity --profile PROFILE`, `gh auth status`, `kubectl --context CONTEXT auth whoami`, `terraform -chdir=DIR workspace show`. It catches an expired session or a wrong context before either costs a step.
 
 ### Each turn
 
-One command in a fence, ready to paste. Values the agent knows are filled in; one only the person knows, a secret aside, is asked once, then filled in. No `&&` chains: one output answers one action.
+One command in a fence, ready to paste into any tab: it names its location (an absolute `cd`, or `-C`, `-chdir=`, `-R OWNER/REPO`), its cluster (`--context` or `--kubeconfig`) and its environment (the env file it sources, or `--profile`), never the tab's. Values the agent knows are filled in; one only the person knows, a secret aside, is asked once, then filled in. No `&&` chains past a leading `cd` or `source`: one output answers one action.
 
 Then what it changes and what success prints, and stop. A paste that matches gets the next command; one that differs gets a diagnosis. A step in a web console goes the same way: one action, then what the page should show.
 
-A change goes plan first: `terraform plan -out=tfplan`, then `terraform apply tfplan`. The last command proves the goal.
+A change goes plan first: `terraform -chdir=DIR plan -out=tfplan`, then `terraform -chdir=DIR apply tfplan`. The last command proves the goal.
 
 ### Secrets
 
-The agent never asks for one, prints one, or repeats one pasted. A command takes a secret from a prompt or a file, never its arguments: `gh secret set NAME` prompts. The person redacts before pasting; a secret that lands in chat anyway makes rotating it the next step.
+The agent never asks for one, prints one, or repeats one pasted. A command takes a secret from the clipboard or a file, never its arguments, nor a prompt, which can fail silently in an embedded terminal pane: `pbpaste | gh secret set NAME -R OWNER/REPO`. The person redacts before pasting; a secret that lands in chat anyway makes rotating it the next step.
 
 ### Recoveries
 
 | Symptom | Command | Then |
 |---|---|---|
 | expired SSO: `ExpiredToken`, or "SSO session … has expired" | `aws sso login --profile PROFILE` | the identity check, then the failed command |
-| state lock: "Error acquiring the state lock" and a lock ID | once the person confirms no other run, CI or a colleague's, holds it: `terraform force-unlock LOCK_ID` | the failed command |
-| wrong kube context: the identity check names another cluster | `kubectl config use-context CONTEXT`, or `--context CONTEXT` on each command | the identity check |
+| state lock: "Error acquiring the state lock" and a lock ID | once the person confirms no other run, CI or a colleague's, holds it: `terraform -chdir=DIR force-unlock LOCK_ID` | the failed command |
 
 ## Questions
 
