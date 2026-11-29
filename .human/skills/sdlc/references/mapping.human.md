@@ -9,7 +9,6 @@
 |Status|Status, Column|
 |Checks|Stage, Paths, Check|
 |Publishes|Repository, Kind, Tags|
-|Design Docs|Location|
 |Cadence|Threshold, Value|
 
 `Hole`: undecided; default applies, reported.

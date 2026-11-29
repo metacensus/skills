@@ -21,7 +21,7 @@ body:
     id: design
     attributes:
       label: Design
-      description: The design doc, at the Design Docs location the organization's `sdlc-mapping.md` names.
+      description: The design doc, at the Design Docs location the organization's `elegance-mapping.md` names.
 
   - type: textarea
     id: goal
