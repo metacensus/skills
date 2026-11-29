@@ -60,6 +60,7 @@ The grid says where an element belongs and what settles it; the reader is who de
 - **Could the artifact carry this instead of a sentence?**
 - **If the thing this describes changed, would anyone fix this?**
 - **Who loads this, and will a better lead let them find it and optionally include it in context when it is needed?** A person reads little; brevity is what gets them to read.
+- **Does this instruction's "always", "never" or "every" hold across its whole scope?** If not, write the judgment and its reason; absolutes suit a gate, a format or a security boundary.
 
 ## Before you finish
 
