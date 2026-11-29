@@ -42,7 +42,6 @@ Each repository's kind is its row in [`sdlc-mapping.md`](../sdlc/references/mapp
 
 ## Verify
 
-- A Publish a person cut by hand is read back all the same: its carrier runs Verify and posts its comment.
 - It is served as its kind says, at CI's digest or hash where CI built it, read from a clean client: no cache, and no credentials beyond those its intended reader holds.
 
   | Artifact | Read | Equals |
@@ -55,6 +54,7 @@ Each repository's kind is its row in [`sdlc-mapping.md`](../sdlc/references/mapp
 
 - The GitHub Release on the tag carries the notes: `gh release create VER --verify-tag --notes-file F`, or `gh release edit` where CI made one.
 - The comment is the record: version, commit, digest and the GitHub Release's link. The Publish closes **completed**, then `sdlc-status --apply`.
+- A Publish a person cut by hand is read back all the same: its carrier runs Verify and posts its comment.
 
 **Escalate** a registry serving another digest, or none once the run has ended, and a live plan not empty once the apply has ended.
 
