@@ -52,7 +52,7 @@ An identity check for whatever the steps touch: `aws sts get-caller-identity --p
 
 ### Each turn
 
-One command in a fence, ready to paste into any tab: it names whichever of its location (an absolute `cd`, or `-C`, `-chdir=`, `-R OWNER/REPO`), its cluster (`--context` or `--kubeconfig`) and its environment (the env file it sources, or `--profile`) it reads, never the tab's. Values the agent knows are filled in; one only the person knows, a secret aside, is asked once, then filled in. No `&&` chains past a leading `cd` or `source`: one output answers one action.
+One command in a fence, ready to paste into any tab. Of its location (an absolute `cd`, or `-C`, `-chdir=`, `-R OWNER/REPO`), cluster (`--context` or `--kubeconfig`) and environment (the env file it sources, or `--profile`), it names each one it reads, never leaning on the tab's. Values the agent knows are filled in; one only the person knows, a secret aside, is asked once, then filled in. No `&&` chains past a leading `cd` or `source`: one output answers one action.
 
 Then what it changes and what success prints, and stop. A paste that matches gets the next command; one that differs gets a diagnosis. A step in a web console goes the same way: one action, then what the page should show.
 
@@ -60,7 +60,7 @@ A change goes plan first: `terraform -chdir=DIR plan -out=tfplan`, then `terrafo
 
 ### Secrets
 
-The agent never asks for one, prints one, or repeats one pasted. A command takes a secret from the clipboard or a file, never its arguments, nor a prompt, which can fail silently in an embedded terminal pane: `pbpaste | gh secret set NAME -R OWNER/REPO`. The person redacts before pasting; a secret that lands in chat anyway makes rotating it the next step.
+The agent never asks for one, prints one, or repeats one pasted. A command takes a secret from the clipboard or a file, never from its arguments or a prompt, and a prompt can fail silently in an embedded terminal pane: `pbpaste | gh secret set NAME -R OWNER/REPO`. The person redacts before pasting; a secret that lands in chat anyway makes rotating it the next step.
 
 ### Recoveries
 
