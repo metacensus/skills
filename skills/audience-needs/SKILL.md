@@ -25,8 +25,8 @@ Before any judgment, the open questions go to the product's owner: a need on wea
 
 Kept apart from the needs: which capabilities they call for, and which parts of the build are sound and which accidental, each traced to the needs it serves.
 
-Nothing is cut on this reading alone. An owner's intent may live only in their head, and a document scoping a first step is not the ceiling: a part no need explains goes back to the owner as a question, never out as a cut.
+Nothing is cut on this reading alone. An owner's intent may live only in their head, and a document scoping a first step is not the ceiling.
 
 ## Open
 
-Use has not yet settled when else this fires, what shape its output takes, or how it meets [`research-prep`](../research-prep/SKILL.md), which frames a choice among options where this states the needs a choice serves. Fit each to the case.
+Use has not yet settled when else this fires, what shape its output takes, or how it meets [`research-prep`](../research-prep/SKILL.md), which frames a choice among options where this states the needs a choice serves.
