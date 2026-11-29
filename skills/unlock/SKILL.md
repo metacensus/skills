@@ -5,7 +5,7 @@ description: Step back from a solution the conversation has anchored on — rest
 
 **When a person says the work is anchored, go back to the problem rather than offer another option: every option offered from inside the anchor is a variant of it.**
 
-The trigger is a person's word. An agent does not run this on its own work: the anchor is what it cannot see.
+An agent does not run this on its own work: the anchor is what it cannot see.
 
 ## Stop
 
@@ -32,4 +32,4 @@ Options return, each grounded in a precedent. The earlier solution is one candid
 
 ## Rebuild fresh
 
-When the anchor has saturated the session — its terms creep back into each restatement, or the person asks for a new context — write a prompt for a fresh session instead of rebuilding here. It carries the restated problem, its consumers, constraints and precedents, shaped as [a handoff](../sdlc/references/handoff.md), and none of the anchored solution or the terms it coined: a session handed the anchor rebuilds it. The person reads the prompt before it goes. Rebuilding in place fits while the restatement stays clean of those terms.
+When the anchor has saturated the session — its terms creep back into each restatement, or the person asks for a new context — write a prompt for a fresh session instead of rebuilding here. It carries the agreed foundations and the problem's consumers, and none of the anchored solution or the terms it coined: a session handed the anchor rebuilds it. Of [a handoff](../sdlc/references/handoff.md)'s parts, its Goal is the restated problem, Decided holds only the foundations, and Stop and Environment apply as written. The person reads the prompt before it goes.

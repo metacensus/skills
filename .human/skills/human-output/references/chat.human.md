@@ -1,4 +1,4 @@
-> A reply read now, answered by number; a discussion gets prose.
+> A reply read now, answered by number; a discussion goes to `discuss`.
 
 Outcome → key → your queue → tree → questions
 
