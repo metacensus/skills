@@ -29,7 +29,7 @@ Your queue
 4. **The tree**, nested as the real hierarchy nests.
 5. **Questions**, at most three, each answerable cold: the quoted span, the stakes, a recommendation, and the default taken on silence.
 
-Each line is one item: status mark, number, then terms and phrases. The number is its issue's, else an outline number (`1`, `1.1`). In an outline of mixed kinds, each item leads with two marks, kind then status (🌱 issue · 🌿 pull request). A plan takes the same shape, whether a system, a package's primitives, or an Epic and its issues: its tree nests as the plan does, and its marks say what is new, kept, moving or open, the key adding any the defaults lack. A proposal shares one tree with what exists, told apart by the default marks, each edit inline on the line it changes; what already holds and what is left out get a group each. Two subjects get an outline each, and an outline keeps its shape from one to the next.
+Each line is one item: status mark, number, then terms and phrases. The number is its issue's, else an outline number (`1`, `1.1`). In an outline of mixed kinds, each item leads with two marks, kind then status (🌱 issue · 🌿 pull request). A plan is an outline too, its marks saying what is new, kept, moving or open, the key adding the last two. A proposal is a plan that shares one tree with what exists, told apart by the default marks, each edit inline on the line it changes; what already holds and what is left out get a group each. Two subjects get an outline each, and an outline keeps its shape from one to the next.
 
 ## Tables
 

@@ -5,7 +5,7 @@ Outcome → key → your queue → tree → questions
 ## The outline
 
 - Each line: mark · number · terms and phrases
-- Plans too: the tree is the plan; marks new · kept · moving · open
+- Plans too: marks new · kept · moving · open
 - Proposals share the tree
 - Same shape each time
 
