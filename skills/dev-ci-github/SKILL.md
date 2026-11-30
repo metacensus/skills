@@ -55,18 +55,20 @@ In a public repository (`gh repo view --json visibility`), `gitleaks git --log-o
 
 ## Where each build publishes
 
-- **Every push to `main` publishes each image to the app's private ECR repository** once CI passes, tagged `sha-<7>` and `main`, logging in over OIDC to a push role that a preflight step requires. The `main` tag moves only while the commit is still `main`'s head (`git ls-remote`), so a re-run of an older run never moves it back; a re-run finding its `sha-` tag already in ECR repoints `main` rather than rebuilding.
+- **Every push to `main` builds the image once**, for the platforms production runs (the Dockerfile compiles on `$BUILDPLATFORM` and cross-compiles to `TARGETOS/TARGETARCH`), pushes it to the app's private ECR repository, tests that pushed digest, and tags it `sha-<7>` and `main`, logging in over OIDC to a push role that a preflight step requires. The run that rolls staging alone pushes the `sha-` tag, so a `sha-` image exists only for a commit that passed CI and reached staging. The `main` tag moves only while the commit is still `main`'s head (`git ls-remote`), so a re-run of an older run never moves it back.
 - **Docker Hub receives releases only**; `main` never publishes there.
-- **Every release also lands in ECR**, the registry production pulls from, under its release tag alone: ECR's `sha-` tags are `main`'s, and every ECR tag but `main` is immutable.
+- **Every release lands in ECR**, the registry production pulls from, as a semver tag on `main`'s `sha-` image; every ECR tag but `main` is immutable.
 
 ## Release from a tag
 
 - **`make release TYPE=patch|minor|major`** derives the next semver, refuses an empty result, and refuses a tag that exists on `origin`.
 - **A Publish issue tracks the tag**, and its title follows it.
-- **The release triggers only on a pushed semver tag**: `on: push: tags: ['v[0-9]+.[0-9]+.[0-9]+']`.
-- **The release re-runs CI at the tagged commit** through `workflow_call` and gates every publish on it.
-- **Images** publish multi-arch, tagged by ref, short sha, and `latest`; the Dockerfile compiles on `$BUILDPLATFORM` and cross-compiles to `TARGETOS/TARGETARCH`.
-- **A second registry receives the image by digest**: `docker buildx imagetools create --tag <second>:<tag> <first>@<digest>`.
+- **The release triggers only on a pushed semver tag**: `on: push: tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-*']`.
+- **A package release runs CI again at the tagged commit** through `workflow_call` and gates the publish on it; a package released beside an image gates instead on that image's `sha-` existing.
+- **The image release builds no image**. It finds the commit's `sha-` image in ECR with `aws ecr batch-get-image` or `docker buildx imagetools inspect`, since the push role holds only push and pull, not `ecr:DescribeImages`, and adds the semver tag with `docker buildx imagetools create --tag <ecr>:<tag> <ecr>:sha-<7>`; a single-platform source takes `--prefer-index=false`, so the semver digest equals the `sha-` digest.
+- **A release whose commit has no `sha-` image fails**, its message saying only a commit staging ran can be released: tag one whose `sha-` image exists, `main`'s head after its run or an earlier commit that was head when its run rolled staging.
+- **A second registry receives the image by digest** once the ECR tag exists: `docker buildx imagetools create --tag <second>:<tag> <first>@<digest>`. Its failure fails the run and leaves the ECR tag in place.
+- **A prerelease adds its `vX.Y.Z-…` tag in ECR and on Docker Hub; Docker Hub's `latest` moves only on a release with no prerelease suffix.**
 - **Docker Hub login is OIDC**: `docker/login-action` with the organization as `username`, `DOCKERHUB_OIDC_CONNECTIONID` in its env, and `id-token: write`. Each repository has its own connection, its subject GitHub's immutable `repo:<org>@<owner_id>/<repo>@<repo_id>:ref:refs/tags/v*` (set `use_immutable_subject`).
 - **Packages** publish through npm trusted publishing (OIDC) with provenance, from npm 11.5.1 and Node 22.14 or later; a job holding `id-token: write` installs with `--ignore-scripts`, and `repository.url` in `package.json` names the publishing repository, which publishing checks.
 - **Before the first release**, an owner creates the Docker Hub repository, private for a private repository, and publishes the first npm version by hand, then registers the GitHub repository and the release workflow's filename as its trusted publisher: OIDC creates neither.
