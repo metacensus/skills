@@ -4,7 +4,7 @@ Some sets want **live rendered content** that prose cannot carry — color swatc
 
 ## One kind per root
 
-A root's sets draw from the kind its `## Panes` rows name, and that boundary is deliberate: a pane is part of the set, and one root's sets read alike. A kind may draw from more than one registry; the For cell picks one by what a set documents, and one place resolves which, so every view of a set shows the same thing.
+A root's sets draw from the kind its `## Panes` rows name, and that boundary is deliberate: a pane is part of the set, and one root's sets read alike. A kind may draw from more than one registry; the root's Panes rows resolve which, their For cell picking a Registry by what a set documents, so every view of a set shows the same thing.
 
 ## Entries name the real artifact
 

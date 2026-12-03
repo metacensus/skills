@@ -1,6 +1,6 @@
 ---
 name: docset
-description: Owns a repository's doc sets — an AI file, the human summary a person tunes it through, and sometimes a visual pane, kept in agreement and organized into subsections and sections as its `docset-mapping.md` binds them. Trigger, where a repository keeps a `docset-mapping.md`, before writing, editing, moving, splitting, merging or reviewing a member of a set; when asked to sync, rebalance, align, reorganize or restructure doc sets; and when another skill hands material over to become or change a set.
+description: Owns a repository's doc sets — an AI file, the human summary a person tunes it through, and sometimes a visual pane, kept in agreement and organized into subsections and roots as its `docset-mapping.md` binds them. Trigger, where a repository keeps a `docset-mapping.md`, before writing, editing, moving, splitting, merging or reviewing a member of a set; when asked to sync, rebalance, align, reorganize or restructure doc sets; and when another skill hands material over to become or change a set.
 ---
 
 A **doc set** is one topic written for two readers, an agent and a person, as files that agree. Which roots hold sets, what each holds, and how they are rendered and checked are the repository's [mapping](#the-mapping); the method is this skill's.
@@ -24,7 +24,7 @@ A renderer shows the members side by side and lines up **headings with identical
 A co-located set's path is its address: drop the root and the suffix, and `guides/setup.ai.md` is `/guides/setup` under the root's address prefix. So folders and base names are **just the name of the thing**, short kebab-case, no ordinal.
 
 - **Order** and subsection labels are declared where the `order` setting says; a declaration that disagrees with the disk is an error either way.
-- **Cross-reference** a set by its address, in the `reference` setting's syntax. A link whose text is filled from the target's title cannot drift; one that hand-writes the title can.
+- **Cross-reference** a set by its address, in the `reference` setting's syntax; without one, by relative path to its member file. A link whose text is filled from the target's title cannot drift; one that hand-writes the title can.
 
 ## What a set says
 
@@ -37,6 +37,6 @@ The **current state** of its topic, plus forward-looking notes where they earn t
 ## The acts
 
 - **[Keeping a set in agreement](references/relation.md)** — the ratio, drift between members, heading alignment. The default pass, and the one to run after any edit to a member.
-- **[Organizing sets](references/organization.md)** — moving content between sets, subsections, and sections, in passes bounded by scope.
+- **[Organizing sets](references/organization.md)** — moving content between sets, subsections, and roots, in passes bounded by scope.
 
 Material arriving from outside lands through this skill, after whatever skill found it has decided where it goes.

@@ -1,6 +1,6 @@
 # Organizing sets
 
-How sets group into subsections and sections, and how to change that without changing what they say.
+How sets group into subsections within a root, and how to change that without changing what they say.
 
 ## Passes grow with their scope
 
@@ -9,7 +9,7 @@ Each pass is bounded by the scope it was given and never reaches above it.
 - **Sync** — nothing moves; members are brought into [agreement](relation.md). The default.
 - **Within a set** — sections reorder or regroup, in every member at once.
 - **Within a subsection** — sets split, merge, or retitle; a section moves from one set to another.
-- **Within a section** — sets move between subsections; subsections are added, merged, retired, or reordered.
+- **Within a root** — sets move between subsections; subsections are added, merged, retired, or reordered.
 
 Anything larger than sync is a decision, not a repair: propose the moves and their reasons, and act once the person agrees.
 
@@ -35,4 +35,4 @@ A root is read by the people and agents its Holds cell names; its shape should l
 
 ## At scale
 
-A section-wide pass runs through [`parallelize`](../../parallelize/SKILL.md) once its moves are agreed. The map of moves is the contract; the root's order declaration has one steward; each destination set owns what lands in it.
+A root-wide pass runs through [`parallelize`](../../parallelize/SKILL.md) once its moves are agreed. The map of moves is the contract; the root's order declaration has one steward; each destination set owns what lands in it.
