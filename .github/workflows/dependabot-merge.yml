@@ -1,8 +1,4 @@
-# Auto-merges Dependabot's security-fix patch bumps; any other Dependabot PR is left as Dependabot opened it.
-#
-# A PR qualifies when it fixes an advisory (ghsa-id), is a semver patch bump, and is neither a base image (docker) nor the Go `go` or `toolchain` directive.
-# In a public repository a qualifying PR gets auto-merge, and GitHub merges it once the required check is green.
-# In a private repository, where auto-merge is unavailable, it takes a label and waits for a person.
+# Auto-merges Dependabot's security-fix patch bumps, or labels them in a private repository; any other Dependabot PR is left as opened.
 #
 # Caller:
 #   on: pull_request
@@ -13,26 +9,27 @@
 #         contents: write
 #         pull-requests: write
 #       uses: metacensus/skills/.github/workflows/dependabot-merge.yml@<sha> # main
-#       with:
-#         merge-method: squash  # optional
-#         label: security-patch # optional
+#       secrets:
+#         alerts-token: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
 #
-# The caller needs the repository's "Allow auto-merge" setting on, an aggregate check required by a ruleset on the default branch (auto-merge merges once it passes), and the label to exist.
-#
-# Inputs:
-#   merge-method  merge, squash or rebase; default merge
-#   label         applied in a private repository; default security-patch
+# The caller turns on "Allow auto-merge", requires an aggregate check, creates the label, and supplies an App installation token or a PAT with Dependabot alerts: read, which on Dependabot-triggered runs is a Dependabot secret.
 name: Dependabot merge
 
 on:
   workflow_call:
     inputs:
       merge-method:
+        description: How auto-merge merges, one of merge, squash or rebase.
         type: string
         default: merge
       label:
+        description: The label a private repository's qualifying PR takes.
         type: string
         default: security-patch
+    secrets:
+      alerts-token:
+        description: A token that reads Dependabot alerts, which fetch-metadata needs to name the advisory a PR fixes.
+        required: true
 
 permissions: {}
 
@@ -48,10 +45,13 @@ jobs:
       - id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.alerts-token }}
+          alert-lookup: true
       - name: Merge or label a security-fix patch bump
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           PRIVATE: ${{ github.event.repository.private }}
           GHSA_ID: ${{ steps.meta.outputs.ghsa-id }}
@@ -61,13 +61,19 @@ jobs:
           MERGE_METHOD: ${{ inputs.merge-method }}
           LABEL: ${{ inputs.label }}
         run: |
-          [ -n "$GHSA_ID" ] && [ "$UPDATE_TYPE" = version-update:semver-patch ] || { echo "Not a security-fix patch bump; left as opened."; exit 0; }
-          [ "$ECOSYSTEM" != docker ] || { echo "A base image; left as opened."; exit 0; }
-          if [ "$ECOSYSTEM" = go_modules ] && [[ ",${DEPENDENCIES// /}," =~ ,(go|toolchain), ]]; then
-            echo "The Go runtime; left as opened."; exit 0
-          fi
+          case "$MERGE_METHOD" in
+            merge|squash|rebase) ;;
+            *) echo "::error::merge-method must be merge, squash or rebase, not '$MERGE_METHOD'"; exit 1 ;;
+          esac
+          left() { echo "Left as opened: $1" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          [ -n "$GHSA_ID" ] || left "it fixes no advisory"
+          [ "$UPDATE_TYPE" = version-update:semver-patch ] || left "it is not a patch bump ($UPDATE_TYPE)"
+          [ "$ECOSYSTEM" != docker ] || left "it bumps a base image"
+          [[ ",${DEPENDENCIES// /}," =~ ,(go|toolchain), ]] && left "it bumps the Go runtime"
           if [ "$PRIVATE" = false ]; then
             gh pr merge --auto "--$MERGE_METHOD" "$PR_URL"
+            echo "Auto-merge enabled ($MERGE_METHOD) for $GHSA_ID." >> "$GITHUB_STEP_SUMMARY"
           else
-            gh pr edit --add-label "$LABEL" "$PR_URL"
+            gh api -X POST "repos/$REPO/issues/$NUMBER/labels" -f "labels[]=$LABEL" > /dev/null
+            echo "Labelled $LABEL for $GHSA_ID." >> "$GITHUB_STEP_SUMMARY"
           fi
