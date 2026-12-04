@@ -1,7 +1,6 @@
-# Audits a repository's workflows with zizmor, failing on an action not pinned to a commit SHA and on one with a known advisory; Dependabot raises no alert for a SHA-pinned action, so zizmor reads advisories from the `# vX.Y.Z` comment beside the pin.
+# Audits a repository's workflows with zizmor, failing on an action not pinned to a commit SHA or with a known advisory.
 #
 # Caller:
-#
 #   on:
 #     pull_request:
 #     schedule:
@@ -12,7 +11,8 @@
 #     actions-audit:
 #       uses: metacensus/skills/.github/workflows/actions-audit.yml@<sha> # main
 #
-# Each failure names its file and line and no config or ignore comment relaxes it; other findings go to the step summary. Composite actions under `.github/actions/` are outside the audited path.
+# Dependabot raises no alert for a SHA-pinned action, so zizmor reads advisories from the `# vX.Y.Z` comment beside the pin; no caller config or ignore comment relaxes either rule.
+# Composite actions under `.github/actions/` are outside the audited path.
 name: Actions audit
 
 on:

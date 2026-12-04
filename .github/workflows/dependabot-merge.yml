@@ -12,7 +12,7 @@
 #       secrets:
 #         alerts-token: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
 #
-# The caller turns on "Allow auto-merge", requires an aggregate check, creates the label, and supplies an App installation token or a PAT with Dependabot alerts: read, which on Dependabot-triggered runs is a Dependabot secret.
+# The caller turns on "Allow auto-merge", requires an aggregate check, creates the label, and supplies `alerts-token`, an App installation token or a PAT with Dependabot alerts: read, as a Dependabot secret on Dependabot-triggered runs.
 name: Dependabot merge
 
 on:
