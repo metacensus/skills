@@ -1,0 +1,16 @@
+name: Dependabot merge
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  dependabot-merge:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/dependabot-merge.yml # zizmor: ignore[self-repository]
+    secrets:
+      alerts-app-client-id: ${{ secrets.DEPENDABOT_ALERTS_APP_CLIENT_ID }}
+      alerts-app-private-key: ${{ secrets.DEPENDABOT_ALERTS_APP_PRIVATE_KEY }}
