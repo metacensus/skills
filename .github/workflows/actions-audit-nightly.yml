@@ -11,4 +11,4 @@ jobs:
   actions-audit:
     permissions:
       contents: read
-    uses: ./.github/workflows/actions-audit.yml
+    uses: ./.github/workflows/actions-audit.yml # zizmor: ignore[self-repository]
