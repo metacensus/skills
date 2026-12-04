@@ -39,7 +39,7 @@ The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ s
 
 - Dev-only findings: reported, never fail.
 - `dependabot.yml`: every ecosystem; `groups` with `applies-to: version-updates`, so security PRs stand alone.
-- Auto-merge: `fetch-metadata` GHSA id + `semver-patch` + green; ⛔ language runtime, base image.
+- Auto-merge: `fetch-metadata` (`github-token`) `ghsa-id` non-empty + `update-type` `version-update:semver-patch` + green; job needs `contents: write`, `pull-requests: write`, "Allow auto-merge" on; ⛔ language runtime, base image.
 - ⚠️ Where auto-merge cannot run: `security-patch` label, a person merges.
 
 ## CI blocks every merge

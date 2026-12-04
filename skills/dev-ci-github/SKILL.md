@@ -42,7 +42,8 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 - **Every other ecosystem** (`uv`/`pip`, `terraform`, `github-actions`) is covered by Dependabot alerts on the default branch, which surface an advisory as it publishes and never fail a run.
 - **Dev-only findings are reported and never fail a run**: as Dependabot alerts and in the run's step summary, read through GitHub's API; no run files issues.
 - **`dependabot.yml` covers every ecosystem the repository has** (`gomod`, `npm`, `uv`/`pip`, `docker`, `github-actions`, `terraform`), grouping version updates only (`groups` with `applies-to: version-updates`), so each security update is its own PR and merges alone.
-- **A Dependabot PR merges without a person** only when `dependabot/fetch-metadata` reports a GHSA id, the update is `semver-patch`, the required check is green, and it is neither a language runtime (the Go `go` or `toolchain` directive, a Node major) nor a base image (the `docker` ecosystem).
+- **A Dependabot PR merges without a person** only when `dependabot/fetch-metadata` (which takes a `github-token`) outputs a non-empty `ghsa-id` and an `update-type` of `version-update:semver-patch`, the required check is green, and it is neither a language runtime (the Go `go` or `toolchain` directive, a Node major) nor a base image (the `docker` ecosystem).
+- **The auto-merge job grants itself `contents: write` and `pull-requests: write`**, and needs the repository's "Allow auto-merge" setting on and the aggregate required check.
 - **Where auto-merge cannot run**, as in a private repository on GitHub Free, the PR takes the `security-patch` label and waits for a person.
 
 ## CI blocks every merge
