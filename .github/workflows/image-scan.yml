@@ -1,0 +1,120 @@
+# Scans a published image at its digest with Trivy and fails on a finding at HIGH or above that has a fix.
+#
+# Adoption: a caller runs it nightly, so an advisory published after the image was pushed still fails a run.
+#
+#   on:
+#     schedule:
+#       - cron: "17 3 * * *"
+#   jobs:
+#     image-scan:
+#       permissions:
+#         packages: read   # GHCR images, through the run's token
+#         id-token: write  # ECR images, through the OIDC role
+#       uses: metacensus/skills/.github/workflows/image-scan.yml@<sha> # main
+#       with:
+#         image: docker.io/<org>/<repo>:<tag>
+#
+# Inputs:
+#   image         the image reference, by tag or digest; it is resolved to its digest and the digest is scanned.
+#   aws-role-arn  an ECR image's OIDC role; set it with aws-region, and the run logs in to ECR with it.
+#   aws-region    the region of that role and registry.
+#
+# A public image is pulled anonymously and a ghcr.io image with the caller's token, so no secret is passed.
+# Trivy v0.76.2 is installed from its release archive after its SHA-256 is checked against the value below.
+# The failing run names each finding's package, version, fix and advisory; the step summary lists every
+# HIGH and CRITICAL finding, those without a fix included.
+
+name: Image scan
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Image reference to scan, by tag or digest
+        required: true
+        type: string
+      aws-role-arn:
+        description: OIDC role for an ECR image; empty for any other registry
+        required: false
+        type: string
+        default: ""
+      aws-region:
+        description: AWS region of the role and registry
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      packages: read
+      id-token: write
+    env:
+      IMAGE: ${{ inputs.image }}
+      TRIVY_VERSION: 0.76.2
+      TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+    steps:
+      - name: Assume the ECR role
+        if: inputs.aws-role-arn != ''
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ inputs.aws-role-arn }}
+          aws-region: ${{ inputs.aws-region }}
+
+      - name: Log in to ECR
+        if: inputs.aws-role-arn != ''
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+
+      - name: Log in to GHCR
+        if: startsWith(inputs.image, 'ghcr.io/')
+        env:
+          ACTOR: ${{ github.actor }}
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+
+      - name: Resolve the image to its digest
+        id: digest
+        run: |
+          repo="${IMAGE%@*}"
+          [[ "${repo##*/}" == *:* ]] && repo="${repo%:*}"
+          if [[ "$IMAGE" == *@sha256:* ]]; then
+            digest="${IMAGE#*@}"
+          else
+            digest="$(docker buildx imagetools inspect --format '{{json .Manifest}}' "$IMAGE" | jq -r .digest)"
+          fi
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::could not resolve $IMAGE to a digest"; exit 1; }
+          echo "ref=$repo@$digest" >> "$GITHUB_OUTPUT"
+          echo "Scanning $repo@$digest"
+
+      - name: Install Trivy
+        run: |
+          archive="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/$archive"
+          echo "$TRIVY_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/trivy"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/trivy" trivy
+          echo "$RUNNER_TEMP/trivy" >> "$GITHUB_PATH"
+
+      - name: Scan and write the findings to the step summary
+        env:
+          REF: ${{ steps.digest.outputs.ref }}
+        run: |
+          trivy image --pkg-types os,library --severity HIGH,CRITICAL --format json --output "$RUNNER_TEMP/findings.json" "$REF"
+          {
+            echo "### Image scan of \`$REF\`"
+            jq -r '
+              [.Results[]? | .Target as $t | .Vulnerabilities[]? | {t: $t, p: .PkgName, v: .InstalledVersion, f: (.FixedVersion // "none"), id: .VulnerabilityID, s: .Severity}] as $all
+              | if ($all | length) == 0 then "No HIGH or CRITICAL findings."
+                else "| Severity | Target | Package | Installed | Fixed | Advisory |\n|---|---|---|---|---|---|",
+                  ($all | sort_by(.s, .p)[] | "| \(.s) | \(.t) | \(.p) | \(.v) | \(.f) | \(.id) |")
+                end' "$RUNNER_TEMP/findings.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail on a HIGH or CRITICAL finding with a fix
+        env:
+          REF: ${{ steps.digest.outputs.ref }}
+        run: trivy image --skip-db-update --pkg-types os,library --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$REF"
