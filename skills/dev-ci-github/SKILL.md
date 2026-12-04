@@ -38,8 +38,8 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 - **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls, fix or not: a called vulnerability is exposure either way.
 - **Node** runs `npm audit --omit=dev --json` in the gate and nightly, and fails on a `high` or `critical` entry whose `fixAvailable` is not `false`; `--audit-level` cannot filter on fix availability, so the filter reads the JSON.
 - **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild runs the repository's own build path and never deploys.
-- **Every `uses:` is pinned to a commit SHA**, and the gate fails on one that is not.
-- **Every other ecosystem** (`uv`/`pip`, `terraform`, `github-actions`) is covered by Dependabot alerts on the default branch, which surface an advisory as it publishes and never fail a run.
+- **Every `uses:` is pinned to a commit SHA with a version comment** (`@<sha> # vX.Y.Z`), and zizmor's `unpinned-uses` fails the gate on one that is not: Dependabot alerts never fire for SHA-pinned actions, and zizmor reads advisories for them from the version comment.
+- **Every ecosystem surfaces an advisory within a day**: the nightly runs cover govulncheck, `npm audit`, the image scan, and zizmor's `known-vulnerable-actions` for Actions; Dependabot alerts cover `uv`/`pip` and never fail a run; Terraform gets version updates only, since no advisory source covers it.
 - **Dev-only findings are reported and never fail a run**: as Dependabot alerts and in the run's step summary, read through GitHub's API; no run files issues.
 - **`dependabot.yml` covers every ecosystem the repository has** (`gomod`, `npm`, `uv`/`pip`, `docker`, `github-actions`, `terraform`), grouping version updates only (`groups` with `applies-to: version-updates`), so each security update is its own PR and merges alone.
 - **A Dependabot PR merges without a person** only when `dependabot/fetch-metadata` (which takes a `github-token`) outputs a non-empty `ghsa-id` and an `update-type` of `version-update:semver-patch`, the required check is green, and it is neither a language runtime (the Go `go` or `toolchain` directive, a Node major) nor a base image (the `docker` ecosystem).
@@ -92,4 +92,4 @@ In a public repository (`gh repo view --json visibility`), `gitleaks git --log-o
 - **A run that fails or queues with no step output** is checked against Actions billing first: a spending limit stops jobs from starting.
 - **A Terraform plan runs on its pull request; the apply is run by a person**, never by a job a merge triggers.
 
-**Hole:** license checks — metacensus/skills#13.
+**Hole:** license checks, and advisories for Terraform providers and modules — metacensus/skills#13.

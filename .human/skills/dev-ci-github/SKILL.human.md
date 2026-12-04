@@ -34,12 +34,13 @@ The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ s
 | Go · `govulncheck` | yes | yes | a called vulnerability |
 | Node · `npm audit --omit=dev --json` | yes | yes | high+ with `fixAvailable` not `false` |
 | Image scan | — | yes; weekly rebuild, no deploy | high+ with a fix |
-| `uses:` SHA-pinned | yes | — | any unpinned |
-| Other ecosystems | — | Dependabot alerts | never |
+| `uses:` SHA + `# vX.Y.Z` | yes (zizmor `unpinned-uses`) | `known-vulnerable-actions` | any unpinned |
+| `uv`/`pip` | — | Dependabot alerts | never |
+| Terraform | — | version updates only | never |
 
 - Dev-only findings: reported, never fail.
 - `dependabot.yml`: every ecosystem; `groups` with `applies-to: version-updates`, so security PRs stand alone.
-- Auto-merge: `fetch-metadata` (`github-token`) `ghsa-id` non-empty + `update-type` `version-update:semver-patch` + green; job needs `contents: write`, `pull-requests: write`, "Allow auto-merge" on; ⛔ language runtime, base image.
+- Auto-merge: `fetch-metadata` (`github-token`) `ghsa-id` non-empty + `update-type` `version-update:semver-patch` + green; job needs `contents: write`, `pull-requests: write`, "Allow auto-merge" on; aggregate check required; ⛔ language runtime, base image.
 - ⚠️ Where auto-merge cannot run: `security-patch` label, a person merges.
 
 ## CI blocks every merge
@@ -77,4 +78,4 @@ The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ s
 - ⚠️ A run with no step output: check the spending limit first.
 - 🩷 Terraform: plan on the PR; a person applies.
 
-⚠️ Hole: license checks — metacensus/skills#13.
+⚠️ Hole: license checks; Terraform advisories — metacensus/skills#13.
