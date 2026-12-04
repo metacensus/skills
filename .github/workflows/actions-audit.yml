@@ -1,0 +1,48 @@
+# Audits a repository's workflows with zizmor, failing on an action not pinned to a commit SHA and on one with a known advisory; Dependabot raises no alert for a SHA-pinned action, so zizmor reads advisories from the `# vX.Y.Z` comment beside the pin.
+#
+# Caller:
+#
+#   on:
+#     pull_request:
+#     schedule:
+#       - cron: "17 3 * * *"
+#   permissions:
+#     contents: read
+#   jobs:
+#     actions-audit:
+#       uses: metacensus/skills/.github/workflows/actions-audit.yml@<sha> # main
+#
+# Each failure names its file and line and no config or ignore comment relaxes it; other findings go to the step summary. Composite actions under `.github/actions/` are outside the audited path.
+name: Actions audit
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Audit the workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          : "${GH_TOKEN:?known-vulnerable-actions needs a token to query advisories}"
+          pipx run zizmor==1.33.1 --no-config --no-ignores --no-exit-codes --format json .github/workflows |
+            jq -r '.[]
+              | {id: .ident, at: (first(.locations[] | select(.symbolic.kind == "Primary")) // .locations[0])}
+              | [(.id | IN("unpinned-uses", "known-vulnerable-actions")),
+                 "\(.at.symbolic.key.Local.verbatim_path):\(.at.concrete.location.start_point.row + 1): \(.id): \(.at.symbolic.annotation)"]
+              | @tsv' > "$RUNNER_TEMP/findings.tsv"
+          other=$(awk -F'\t' '$1 == "false" {print "- " $2}' "$RUNNER_TEMP/findings.tsv")
+          printf '### Other zizmor findings\n\n%s\n' "${other:-None.}" >> "$GITHUB_STEP_SUMMARY"
+          failed=$(awk -F'\t' '$1 == "true" {print $2}' "$RUNNER_TEMP/findings.tsv")
+          [ -z "$failed" ] || { echo "$failed"; exit 1; }
