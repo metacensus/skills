@@ -32,7 +32,7 @@ The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ s
 | Check | Gate | Surfaced by | Fails on |
 |---|---|---|---|
 | Go · `govulncheck` | yes | yes | a called vulnerability |
-| Node · `npm audit --omit=dev --json` | yes | yes | high+ with `fixAvailable` not `false` |
+| Node · `npm audit --omit=dev --json` or `pnpm audit --prod --json` | yes | yes | high+ with `fixAvailable` not `false` |
 | Image scan | — | nightly | high+ with a fix |
 | `uses:` SHA + `# vX.Y.Z` | yes (zizmor `unpinned-uses`) | `known-vulnerable-actions` | any unpinned |
 | `uv`/`pip` | — | Dependabot alerts | never |
