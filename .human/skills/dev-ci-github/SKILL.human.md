@@ -1,6 +1,6 @@
 > A change moves through gates to a release; a failed gate stops it, and the tag is the last gate.
 
-Fires: writing or reviewing a workflow, Makefile target, hook, Dockerfile or release.
+Fires: writing or reviewing a workflow, Makefile target, hook, Dockerfile or release; Dependabot or vulnerability scanning.
 
 ```
 Edit → Commit → Checks ─all success→ ✅ Mergeable → Tag vX.Y.Z ─CI re-run→ Publish
@@ -26,6 +26,21 @@ Generated files: `git diff --exit-code` clean. Modules: `go mod tidy` changes no
 ## Workflow shape
 
 The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ skipped reads as passing.
+
+## Vulnerabilities
+
+| Check | Gate | Nightly | Fails on |
+|---|---|---|---|
+| Go · `govulncheck` | yes | yes | a called vulnerability |
+| Node · `npm audit --omit=dev --json` | yes | yes | high+ with `fixAvailable` not `false` |
+| Image scan | — | yes; weekly rebuild, no deploy | high+ with a fix |
+| `uses:` SHA-pinned | yes | — | any unpinned |
+| Other ecosystems | — | Dependabot alerts | never |
+
+- Dev-only findings: reported, never fail.
+- `dependabot.yml`: every ecosystem; `groups` with `applies-to: version-updates`, so security PRs stand alone.
+- Auto-merge: `fetch-metadata` GHSA id + `semver-patch` + green; ⛔ language runtime, base image.
+- ⚠️ Where auto-merge cannot run: `security-patch` label, a person merges.
 
 ## CI blocks every merge
 
@@ -62,4 +77,4 @@ The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ s
 - ⚠️ A run with no step output: check the spending limit first.
 - 🩷 Terraform: plan on the PR; a person applies.
 
-⚠️ Hole: vulnerability and license checks — metacensus/skills#13.
+⚠️ Hole: license checks — metacensus/skills#13.
