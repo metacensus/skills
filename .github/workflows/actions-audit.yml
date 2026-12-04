@@ -42,7 +42,7 @@ jobs:
               | [(.id | IN("unpinned-uses", "known-vulnerable-actions")),
                  "\(.at.symbolic.key.Local.verbatim_path):\(.at.concrete.location.start_point.row + 1): \(.id): \(.at.symbolic.annotation)"]
               | @tsv' > "$RUNNER_TEMP/findings.tsv"
-          other=$(grep '^false' "$RUNNER_TEMP/findings.tsv" | cut -f2 | sed 's/^/- /')
+          other=$(awk -F'\t' '$1 == "false" {print "- " $2}' "$RUNNER_TEMP/findings.tsv")
           printf '### Other zizmor findings\n\n%s\n' "${other:-None.}" >> "$GITHUB_STEP_SUMMARY"
-          failed=$(grep '^true' "$RUNNER_TEMP/findings.tsv" | cut -f2)
+          failed=$(awk -F'\t' '$1 == "true" {print $2}' "$RUNNER_TEMP/findings.tsv")
           [ -z "$failed" ] || { echo "$failed"; exit 1; }
