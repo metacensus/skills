@@ -1,8 +1,6 @@
-# Audits a repository's workflows with zizmor. Fails on an action not pinned to a commit SHA and on an action with a known advisory,
-# naming each file and line; every other finding goes to the run's step summary. Dependabot raises no alert for a SHA-pinned action,
-# so zizmor reads its advisories from the `# vX.Y.Z` comment beside the pin.
+# Audits a repository's workflows with zizmor, failing on an action not pinned to a commit SHA and on one with a known advisory; Dependabot raises no alert for a SHA-pinned action, so zizmor reads advisories from the `# vX.Y.Z` comment beside the pin.
 #
-# Caller adoption, in .github/workflows/actions-audit.yml:
+# Caller:
 #
 #   on:
 #     pull_request:
@@ -14,7 +12,7 @@
 #     actions-audit:
 #       uses: metacensus/skills/.github/workflows/actions-audit.yml@<sha> # main
 #
-# The caller grants `contents: read`. The workflow takes no inputs and audits the caller's `.github/workflows/`.
+# Each failure names its file and line and no config or ignore comment relaxes it; other findings go to the step summary. Composite actions under `.github/actions/` are outside the audited path.
 name: Actions audit
 
 on:
@@ -36,16 +34,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pipx run zizmor==1.33.1 --no-exit-codes --format json .github/workflows > findings.json
-          jq -r '.[] | select(.ignored | not)
-            | {id: .ident, at: (.locations[] | select(.symbolic.kind == "Primary"))}
-            | [(.id | IN("unpinned-uses", "known-vulnerable-actions")),
-               "\(.at.symbolic.key.Local.verbatim_path):\(.at.concrete.location.start_point.row + 1): \(.id): \(.at.symbolic.annotation)"]
-            | @tsv' findings.json > findings.tsv
-          other=$(grep '^false' findings.tsv | cut -f2 | sed 's/^/- /')
+          set -o pipefail
+          : "${GH_TOKEN:?known-vulnerable-actions needs a token to query advisories}"
+          pipx run zizmor==1.33.1 --no-config --no-ignores --no-exit-codes --format json .github/workflows |
+            jq -r '.[]
+              | {id: .ident, at: (first(.locations[] | select(.symbolic.kind == "Primary")) // .locations[0])}
+              | [(.id | IN("unpinned-uses", "known-vulnerable-actions")),
+                 "\(.at.symbolic.key.Local.verbatim_path):\(.at.concrete.location.start_point.row + 1): \(.id): \(.at.symbolic.annotation)"]
+              | @tsv' > "$RUNNER_TEMP/findings.tsv"
+          other=$(grep '^false' "$RUNNER_TEMP/findings.tsv" | cut -f2 | sed 's/^/- /')
           printf '### Other zizmor findings\n\n%s\n' "${other:-None.}" >> "$GITHUB_STEP_SUMMARY"
-          failed=$(grep '^true' findings.tsv | cut -f2)
-          if [ -n "$failed" ]; then
-            echo "$failed"
-            exit 1
-          fi
+          failed=$(grep '^true' "$RUNNER_TEMP/findings.tsv" | cut -f2)
+          [ -z "$failed" ] || { echo "$failed"; exit 1; }
