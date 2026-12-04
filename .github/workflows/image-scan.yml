@@ -1,7 +1,6 @@
-# Scans a published image at its digest with Trivy and fails on a finding at HIGH or above that has a fix.
+# Scans a published image at its digest with Trivy and fails on a HIGH or CRITICAL finding that has a fix.
 #
-# Adoption: a caller runs it nightly, so an advisory published after the image was pushed still fails a run.
-#
+# Caller:
 #   on:
 #     schedule:
 #       - cron: "17 3 * * *"
@@ -14,15 +13,8 @@
 #       with:
 #         image: docker.io/<org>/<repo>:<tag>
 #
-# Inputs:
-#   image         the image reference, by tag or digest; it is resolved to its digest and the digest is scanned.
-#   aws-role-arn  an ECR image's OIDC role; set it with aws-region, and the run logs in to ECR with it.
-#   aws-region    the region of that role and registry.
-#
-# A public image is pulled anonymously and a ghcr.io image with the caller's token, so no secret is passed.
-# Trivy v0.76.2 is installed from its release archive after its SHA-256 is checked against the value below.
-# The failing run names each finding's package, version, fix and advisory; the step summary lists every
-# HIGH and CRITICAL finding, those without a fix included.
+# A public image is pulled anonymously, so no secret is passed; every caller grants both permissions.
+# A multi-arch image is scanned at the runner's platform (linux/amd64).
 
 name: Image scan
 
@@ -35,14 +27,10 @@ on:
         type: string
       aws-role-arn:
         description: OIDC role for an ECR image; empty for any other registry
-        required: false
         type: string
-        default: ""
       aws-region:
         description: AWS region of the role and registry
-        required: false
         type: string
-        default: ""
 
 permissions: {}
 
@@ -55,6 +43,7 @@ jobs:
       id-token: write
     env:
       IMAGE: ${{ inputs.image }}
+      # The checksum is from trivy_<v>_checksums.txt in the release, for the linux x64 archive; a bump re-checks Trivy's advisories.
       TRIVY_VERSION: 0.76.2
       TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
     steps:
