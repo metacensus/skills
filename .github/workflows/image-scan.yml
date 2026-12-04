@@ -13,9 +13,8 @@
 #       with:
 #         image: docker.io/<org>/<repo>:<tag>
 #
-# A public image is pulled anonymously, so no secret is passed; every caller grants both permissions.
+# A public image is pulled anonymously, so no secret is passed.
 # A multi-arch image is scanned at the runner's platform (linux/amd64).
-
 name: Image scan
 
 on:

@@ -26,10 +26,10 @@ jobs:
         run: node scripts/check-cells.mts
       - name: Check markdown prose is one line per paragraph
         run: node scripts/check-md.mts --check
-      # This repository publishes reusable workflows that other repositories call, so every file here is linted as a contract.
+      # This lints the reusable workflows other repositories call.
       - name: Lint the workflows for mistakes
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
-      # zizmor audits them for unpinned actions, injection and excess permissions; its token lets it check pinned SHAs against GitHub.
+      # zizmor needs a token for its online audits.
       - name: Audit the workflows for security
         env:
           GH_TOKEN: ${{ github.token }}

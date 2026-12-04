@@ -35,15 +35,16 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Vulnerabilities
 
-- **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls, fix or not: a called vulnerability is exposure either way.
+- **This repository's `.github/workflows/` holds the reusable workflows that implement the rest**, which a caller pins by SHA: `vulnerability-scan.yml` (Go and Node), `image-scan.yml`, `dependabot-merge.yml` and `actions-audit.yml`.
+- **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls: a called vulnerability is exposure, fix or not.
 - **Node** runs `npm audit --omit=dev --json` in the gate and nightly, and fails on a `high` or `critical` entry whose `fixAvailable` is not `false`; `--audit-level` cannot filter on fix availability, so the filter reads the JSON.
-- **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild runs the repository's own build path and never deploys.
+- **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild runs the repository's own build path and never deploys, from a `schedule:` the repository adds to its own build workflow.
 - **Every `uses:` is pinned to a commit SHA with a version comment** (`@<sha> # vX.Y.Z`), and zizmor's `unpinned-uses` fails the gate on one that is not: Dependabot alerts never fire for SHA-pinned actions, and zizmor reads advisories for them from the version comment.
-- **Every ecosystem surfaces an advisory within a day**: the nightly runs cover govulncheck, `npm audit`, the image scan, and zizmor's `known-vulnerable-actions` for Actions; Dependabot alerts cover `uv`/`pip` and never fail a run; Terraform gets version updates only, since no advisory source covers it.
-- **Dev-only findings are reported and never fail a run**: as Dependabot alerts and in the run's step summary, read through GitHub's API; no run files issues.
+- **Every ecosystem surfaces an advisory within a day**: the nightly runs above, with zizmor's `known-vulnerable-actions` for Actions; Dependabot alerts cover `uv`/`pip` and never fail a run; Terraform gets version updates only, since no advisory source covers it.
+- **Dev-only findings are reported and never fail a run**: as Dependabot alerts and in the run's step summary.
 - **`dependabot.yml` covers every ecosystem the repository has** (`gomod`, `npm`, `uv`/`pip`, `docker`, `github-actions`, `terraform`), grouping version updates only (`groups` with `applies-to: version-updates`), so each security update is its own PR and merges alone.
-- **A Dependabot PR merges without a person** only when `dependabot/fetch-metadata` (which takes a `github-token`) outputs a non-empty `ghsa-id` and an `update-type` of `version-update:semver-patch`, the required check is green, and it is neither a language runtime (the Go `go` or `toolchain` directive, a Node major) nor a base image (the `docker` ecosystem).
-- **The auto-merge job grants itself `contents: write` and `pull-requests: write`**, and needs the repository's "Allow auto-merge" setting on and the aggregate required check.
+- **A Dependabot PR merges without a person** only when `dependabot/fetch-metadata` runs with `alert-lookup: true` and a token that reads Dependabot alerts (an App installation token or a PAT, since `GITHUB_TOKEN` cannot) and outputs a non-empty `ghsa-id` and an `update-type` of `version-update:semver-patch`, the aggregate required check is green, and it is neither a language runtime (the Go `go` or `toolchain` directive) nor a base image (the `docker` ecosystem).
+- **The auto-merge job grants itself `contents: write` and `pull-requests: write`**, and needs the repository's "Allow auto-merge" setting on.
 - **Where auto-merge cannot run**, as in a private repository on GitHub Free, the PR takes the `security-patch` label and waits for a person.
 
 ## CI blocks every merge
