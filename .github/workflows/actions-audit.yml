@@ -1,0 +1,52 @@
+# Audits a repository's workflows with zizmor. Fails on an action not pinned to a commit SHA and on an action with a known advisory,
+# naming each file and line; every other finding goes to the run's step summary. Dependabot raises no alert for a SHA-pinned action,
+# so zizmor reads its advisories from the `# vX.Y.Z` comment beside the pin.
+#
+# Caller adoption, in .github/workflows/actions-audit.yml:
+#
+#   on:
+#     pull_request:
+#     schedule:
+#       - cron: "17 3 * * *"
+#   permissions:
+#     contents: read
+#   jobs:
+#     actions-audit:
+#       uses: metacensus/skills/.github/workflows/actions-audit.yml@<sha> # main
+#
+# The caller grants `contents: read`. The workflow takes no inputs and audits the caller's `.github/workflows/`.
+name: Actions audit
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Audit the workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pipx run zizmor==1.33.1 --no-exit-codes --format json .github/workflows > findings.json
+          live='.[] | select(.ignored | not) | .ident as $id | .locations[] | select(.symbolic.kind == "Primary")'
+          row='"\(.symbolic.key.Local.verbatim_path):\(.concrete.location.start_point.row + 1): \($id): \(.symbolic.annotation)"'
+          gate='$id == "unpinned-uses" or $id == "known-vulnerable-actions"'
+          {
+            echo "### Other zizmor findings"
+            echo
+            jq -r "[$live | select($gate | not) | \"- \" + $row] | if length == 0 then \"None.\" else .[] end" findings.json
+          } >> "$GITHUB_STEP_SUMMARY"
+          failures=$(jq -r "$live | select($gate) | $row" findings.json)
+          if [ -n "$failures" ]; then
+            echo "$failures"
+            exit 1
+          fi
