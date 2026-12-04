@@ -1,0 +1,14 @@
+name: Actions audit nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  actions-audit:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/actions-audit.yml # zizmor: ignore[self-repository]
