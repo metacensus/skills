@@ -12,6 +12,7 @@
 #       uses: metacensus/skills/.github/workflows/actions-audit.yml@<sha> # main
 #
 # Dependabot raises no alert for a SHA-pinned action, so zizmor reads advisories from the `# vX.Y.Z` comment beside the pin; no caller config or ignore comment relaxes either rule.
+# Audits that list a called repository's tags or branches are off (impostor-commit, ref-confusion, stale-action-refs, ref-version-mismatch): the run's token cannot read a private repository, and the audit errors before any verdict.
 # Composite actions under `.github/actions/` are outside the audited path.
 name: Actions audit
 
@@ -36,7 +37,8 @@ jobs:
         run: |
           set -o pipefail
           : "${GH_TOKEN:?known-vulnerable-actions needs a token to query advisories}"
-          pipx run zizmor==1.33.1 --no-config --no-ignores --no-exit-codes --format json .github/workflows |
+          printf 'rules:\n  impostor-commit:\n    disable: true\n  ref-confusion:\n    disable: true\n  stale-action-refs:\n    disable: true\n  ref-version-mismatch:\n    disable: true\n' > "$RUNNER_TEMP/zizmor.yml"
+          pipx run zizmor==1.33.1 --config "$RUNNER_TEMP/zizmor.yml" --no-ignores --no-exit-codes --format json .github/workflows |
             jq -r '.[]
               | {id: .ident, at: (first(.locations[] | select(.symbolic.kind == "Primary")) // .locations[0])}
               | [(.id | IN("unpinned-uses", "known-vulnerable-actions")),
