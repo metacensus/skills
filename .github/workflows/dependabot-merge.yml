@@ -10,9 +10,10 @@
 #         pull-requests: write
 #       uses: metacensus/skills/.github/workflows/dependabot-merge.yml@<sha> # main
 #       secrets:
-#         alerts-token: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
+#         alerts-app-client-id: ${{ secrets.DEPENDABOT_ALERTS_APP_CLIENT_ID }}
+#         alerts-app-private-key: ${{ secrets.DEPENDABOT_ALERTS_APP_PRIVATE_KEY }}
 #
-# The caller turns on "Allow auto-merge", requires an aggregate check, creates the label, and supplies `alerts-token`, an App installation token or a PAT with Dependabot alerts: read, as a Dependabot secret on Dependabot-triggered runs.
+# The caller turns on "Allow auto-merge", requires an aggregate check, creates the label, and supplies the client ID and private key of a GitHub App installed on the repository with Dependabot alerts: read and Pull requests: read (fetch-metadata reads the PR's commits with the same token; a private repository needs the second), as Dependabot secrets, since Dependabot-triggered runs read only those.
 name: Dependabot merge
 
 on:
@@ -27,8 +28,11 @@ on:
         type: string
         default: security-patch
     secrets:
-      alerts-token:
-        description: A token that reads Dependabot alerts, which fetch-metadata needs to name the advisory a PR fixes.
+      alerts-app-client-id:
+        description: The client ID of a GitHub App installed on the calling repository with Dependabot alerts and Pull requests read access.
+        required: true
+      alerts-app-private-key:
+        description: The private key of that App, from which the job mints a token that reads Dependabot alerts.
         required: true
 
 permissions: {}
@@ -42,10 +46,18 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      - id: token
+        name: Mint the alerts token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.alerts-app-client-id }}
+          private-key: ${{ secrets.alerts-app-private-key }}
+          permission-vulnerability-alerts: read
+          permission-pull-requests: read
       - id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
-          github-token: ${{ secrets.alerts-token }}
+          github-token: ${{ steps.token.outputs.token }}
           alert-lookup: true
       - name: Merge or label a security-fix patch bump
         env:
