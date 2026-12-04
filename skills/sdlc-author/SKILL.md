@@ -31,7 +31,7 @@ Ready work: [the hub's query](../sdlc/SKILL.md#status).
 - Status is In progress: assign the acting identity, then [`sdlc-status --apply`](../sdlc/SKILL.md#status).
 - The branch is cut from `origin/<default>` (`gh repo view --json defaultBranchRef`) after `git fetch origin`, never from the local default branch, which is as old as its last pull: a change cut from a stale base is reviewed against code that no longer exists. A branch resumed rather than cut [syncs](#sync) before the first edit.
 - It is named `<your-name>/<topic>`, `alex/retry-backoff`: the owner prefix says whom to ask about a stale branch, and the topic names the change's subject rather than a ticket or the tool that made it. An environment that pushes only under a fixed prefix (`claude/…`) keeps that prefix, the topic after it. A harness-assigned name is renamed (`git branch -m`) before the first push.
-- It has a worktree of its own: `git worktree add <path> -b <branch> origin/<default>`. A worktree the harness made is checked: `git rev-list --count HEAD..origin/<default>` is 0, or it [syncs](#sync).
+- An edit has a worktree of its own, under the machine's worktree root: `git worktree add <root>/<repo>/<branch> -b <branch> origin/<default>`, `<root>` the machine's worktree root. Reading, reviewing and designing make none: they run in the main checkout, or through `git show origin/<default>:<file>`, and a branch under review is read with `git show <ref>:<file>` or `git diff`. A worktree the harness made is checked: `git rev-list --count HEAD..origin/<default>` is 0, or it [syncs](#sync).
 - Commands run from the worktree root with absolute paths, never in another checkout, the main one among them. The stash stack is shared across worktrees: work set aside goes in a WIP commit, not `git stash`.
 - [`elegance`](../elegance/SKILL.md) governs every line written.
 - Work too large for one agent goes to [`parallelize`](../parallelize/SKILL.md), answered: units are the design's pieces, edges the contracts it settled, the action is to build each, done is its criteria and the gate, checks are `elegance`.
@@ -78,6 +78,7 @@ Ready work: [the hub's query](../sdlc/SKILL.md#status).
 - A [stacked](../sdlc-crew/references/stack.md) PR merges after its bases, as Stack says.
 - Where it ships, it goes out in the Publish it or its Epic blocks, cut by [`sdlc-cut`](../sdlc-cut/SKILL.md), under its Release where one holds it; the author never tags.
 - The issue is closed per [the hub's Closing table](../sdlc/SKILL.md#closing).
+- The author leaves its worktree and removes it from the main checkout: `git -C <tree> status --porcelain` prints nothing, `git -C <tree> log HEAD --not --remotes` prints nothing unless HEAD is the merged PR's head, then `git worktree remove <tree>` and `git branch -D <branch>`. A delegator that completes Land for an escalated author does the same.
 - Follow-up work is captured through [`sdlc-capture`](../sdlc-capture/SKILL.md).
 - Status is Done, then [`sdlc-status --apply`](../sdlc/SKILL.md#status).
 

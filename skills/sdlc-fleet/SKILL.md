@@ -38,7 +38,8 @@ The Initiative's body is [its form](../sdlc/forms/initiative.yml)'s fields, whic
 ## Delegate
 
 - One `sdlc-crew` per Epic, run as a sub-agent, a sub-session only when the person asks, the person's grants [staying in the session they gave them](../human-queues/SKILL.md#grants), split at Design [as a crew splits its authors](../sdlc-crew/SKILL.md#delegate): the orchestrator applies `designed`, citing its remit, unless the Design settles one of the Initiative's Stops or the remit's [stops](../sdlc/SKILL.md#roles). Those that do go to the person as one outline per wave.
-- Every crew and author works in a worktree and branch namespace of its own; nothing commits in the orchestrator's checkout.
+- Reading runs in the main checkout; every crew and author that edits works in a worktree under the machine's worktree root and a branch namespace of its own, and nothing commits in the orchestrator's checkout.
+- A crew or author that stopped, or whose PR closed unmerged, has its tree removed once it is clean and pushed, as [Land](../sdlc-author/SKILL.md#land) removes one.
 - The orchestrator writes no Epic's Design: one it wrote would go to the person.
 - The person steers, halts or queries in the orchestrator's own session; a change to the plan is mirrored as a comment on the Initiative.
 - Each Epic is framed, per [the hub's Frame](../sdlc/SKILL.md#phases), and checked against the Initiative's Goal and Non-goals before its crew starts, one out of scope leaving through [`sdlc-capture`](../sdlc-capture/SKILL.md#capture) under no forced parent, and accepted, per [the hub's Accept](../sdlc/SKILL.md#phases), once it closes, from its delivery record against the same.

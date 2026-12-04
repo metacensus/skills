@@ -10,7 +10,7 @@ Stages run [the hub protocol](../sdlc/SKILL.human.md#stages); each fixes what it
 |---|---|---|---|
 |Precheck|Design (Implement if `designed`)|fix not the author's; a version nothing plans or serves|assigned elsewhere|
 |Design|`designed` applied|until `designed`|fails its bar|
-|Implement: from current `origin/<default>`, named branch, own worktree, stay inside|Self-review; large: `parallelize`|design shifts|criterion unmeetable|
+|Implement: from current `origin/<default>`, named branch, a worktree only for an edit, stay inside|Self-review; large: `parallelize`|design shifts|criterion unmeetable|
 |Self-review: scripts only|Open|secret in pushed history|Verification cannot pass|
 |Open|review|before the first commit or push; moving another's work|·|
 |Respond|Land|dispute at loop cap|finding reopens design|
@@ -41,7 +41,7 @@ Fetch and bring in main: rebase while alone and unreviewed, merge once shared; �
 
 ## Land
 
-Merge once a cold review's pass is posted and CI is green, ⚠️ never on `--auto` alone where no check is required, recovering [a refused merge](references/refused-merge.human.md); a [stack](../sdlc-crew/references/stack.human.md) bottom first; it ships in the Publish it or its Epic blocks, through [`sdlc-cut`](../sdlc-cut/SKILL.human.md), never tagged here. [Close](../sdlc/SKILL.human.md#closing), capture follow-ups.
+Merge once a cold review's pass is posted and CI is green, ⚠️ never on `--auto` alone where no check is required, recovering [a refused merge](references/refused-merge.human.md); a [stack](../sdlc-crew/references/stack.human.md) bottom first; it ships in the Publish it or its Epic blocks, through [`sdlc-cut`](../sdlc-cut/SKILL.human.md), never tagged here. [Close](../sdlc/SKILL.human.md#closing), capture follow-ups, remove the tree from the main checkout once clean and pushed.
 
 ## Waiting
 
