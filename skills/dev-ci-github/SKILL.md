@@ -35,10 +35,10 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Vulnerabilities
 
-- **This repository's `.github/workflows/` holds the reusable workflows that implement the rest**, which a caller pins by SHA: `vulnerability-scan.yml` (Go and Node), `image-scan.yml`, `dependabot-merge.yml` and `actions-audit.yml`.
-- **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls: a called vulnerability is exposure, fix or not.
+- **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml` and `actions-audit.yml`.
+- **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls, fix or not: that is exposure.
 - **Node** runs `npm audit --omit=dev --json` in the gate and nightly, and fails on a `high` or `critical` entry whose `fixAvailable` is not `false`; `--audit-level` cannot filter on fix availability, so the filter reads the JSON.
-- **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild runs the repository's own build path and never deploys, from a `schedule:` the repository adds to its own build workflow.
+- **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild, from a `schedule:` the repository adds to its build workflow, runs that build and never deploys.
 - **Every `uses:` is pinned to a commit SHA with a version comment** (`@<sha> # vX.Y.Z`), and zizmor's `unpinned-uses` fails the gate on one that is not: Dependabot alerts never fire for SHA-pinned actions, and zizmor reads advisories for them from the version comment.
 - **Every ecosystem surfaces an advisory within a day**: the nightly runs above, with zizmor's `known-vulnerable-actions` for Actions; Dependabot alerts cover `uv`/`pip` and never fail a run; Terraform gets version updates only, since no advisory source covers it.
 - **Dev-only findings are reported and never fail a run**: as Dependabot alerts and in the run's step summary.

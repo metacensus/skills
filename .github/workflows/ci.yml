@@ -26,7 +26,6 @@ jobs:
         run: node scripts/check-cells.mts
       - name: Check markdown prose is one line per paragraph
         run: node scripts/check-md.mts --check
-      # This lints the reusable workflows other repositories call.
       - name: Lint the workflows for mistakes
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
       # zizmor needs a token for its online audits.

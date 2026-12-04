@@ -11,7 +11,7 @@
 #     actions-audit:
 #       uses: metacensus/skills/.github/workflows/actions-audit.yml@<sha> # main
 #
-# Dependabot raises no alert for a SHA-pinned action, so zizmor reads advisories from the `# vX.Y.Z` comment beside the pin.
+# Dependabot raises no alert for a SHA-pinned action, so zizmor reads advisories from the `# vX.Y.Z` comment beside the pin; no caller config or ignore comment relaxes either rule.
 # Composite actions under `.github/actions/` are outside the audited path.
 name: Actions audit
 

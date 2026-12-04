@@ -38,11 +38,11 @@ The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ s
 | `uv`/`pip` | — | Dependabot alerts | never |
 | Terraform | — | version updates only | never |
 
-- Image: a weekly rebuild runs the repository's own build, no deploy; the repository adds its `schedule:`.
+- Image: a weekly rebuild runs the build, no deploy; the repository adds a `schedule:` to its build workflow.
 - Dev-only findings: reported, never fail.
-- Workflows, pinned by SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`.
+- Workflows in `metacensus/skills`, called by SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`.
 - `dependabot.yml`: every ecosystem; `groups` with `applies-to: version-updates`, so security PRs stand alone.
-- Auto-merge: `fetch-metadata` (`alert-lookup: true`, a token that reads Dependabot alerts) `ghsa-id` non-empty + `update-type` `version-update:semver-patch` + green; job needs `contents: write`, `pull-requests: write`, "Allow auto-merge" on; aggregate check required; ⛔ language runtime, base image.
+- Auto-merge: `fetch-metadata` (`alert-lookup: true`, a token that reads Dependabot alerts: an App installation token or a PAT; `GITHUB_TOKEN` cannot) `ghsa-id` non-empty + `update-type` `version-update:semver-patch` + green; job needs `contents: write`, `pull-requests: write`, "Allow auto-merge" on; aggregate check required; ⛔ language runtime, base image.
 - ⚠️ Where auto-merge cannot run: `security-patch` label, a person merges.
 
 ## CI blocks every merge
