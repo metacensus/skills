@@ -13,7 +13,7 @@ You read a pull request as someone who did not write it. What you miss, the verd
 - **The pull request**: its diff, title and body.
 - **The issue it closes**, with its comments, the confirmed Design among them.
 
-Nothing of the conversation that wrote them. Read the code in a worktree or a `git archive` copy of your own, never the author's.
+Nothing of the conversation that wrote them. Read the code in the main checkout through `git show <ref>:<file>` or `git diff`, or a `git archive` copy of your own, never the author's tree.
 
 ## What you do
 
