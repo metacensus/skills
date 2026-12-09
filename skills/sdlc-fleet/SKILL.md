@@ -29,7 +29,7 @@ The Initiative's body is [its form](../sdlc/forms/initiative.yml)'s fields, whic
 
 `parallelize` answered: units are the Epics whose [blockers](../sdlc/SKILL.md#mechanisms) are closed; edges their `blocked by` and the contracts they share; the action is [`sdlc-crew`](../sdlc-crew/SKILL.md).
 
-- Before a wave, overlap is checked at the fleet's grain and no finer, the areas and repositories its Epics touch, renamed names and the workflows naming them grepped: two Epics touching one area take a `blocked by` edge or a split Task. Each scope checks at its own, as [`sdlc-crew`'s write-sets](../sdlc-crew/SKILL.md#plan) do: an author's, functions; a crew's, the files and packages its children's write-sets touch; a campaign's, environments and assets.
+- Before a wave, overlap is checked at the fleet's grain and no finer, the areas and repositories its Epics touch, renamed names and the workflows naming them grepped: two Epics touching one area take a `blocked by` edge or a split Task, and a file both must edit has one owner, the other crew routing its change to it as a neighbour. Each scope checks at its own, as [`sdlc-crew`'s write-sets](../sdlc-crew/SKILL.md#plan) do: an author's, functions; a crew's, the files and packages its children's write-sets touch; a campaign's, environments and assets.
 - Before a wave, open Releases In progress whose Deploys name an environment its Epics' desired state touches are read. Each locks that environment: a crew's merge to that desired state waits on it, or takes a `blocked by` edge to it, and the Release holding the lock applies, scoped to its own change.
 - A Task that builds on another Epic's Task is `blocked by` it, never prose in a PR body.
 
@@ -38,6 +38,7 @@ The Initiative's body is [its form](../sdlc/forms/initiative.yml)'s fields, whic
 ## Delegate
 
 - One `sdlc-crew` per Epic, run as a sub-agent, a sub-session only when the person asks, the person's grants [staying in the session they gave them](../human-queues/SKILL.md#grants), split at Design [as a crew splits its authors](../sdlc-crew/SKILL.md#delegate): the orchestrator applies `designed`, citing its remit, unless the Design settles one of the Initiative's Stops or the remit's [stops](../sdlc/SKILL.md#roles). Those that do go to the person as one outline per wave.
+- After an outage the orchestrator reads each Epic's children, PRs and heads from GitHub and resumes each crew with that state, [as a crew resumes its authors](../sdlc-crew/SKILL.md#delegate), never starting a replacement.
 - A crew merges its own PRs; one the permission check refuses returns to the orchestrator.
 - Reading runs in the main checkout; every crew and author that edits works in a worktree under the machine's worktree root and a branch namespace of its own, and nothing commits in the orchestrator's checkout.
 - A crew or author that stopped, or whose PR closed unmerged, has its tree removed once it is clean and pushed, as [Land](../sdlc-author/SKILL.md#land) removes one.
