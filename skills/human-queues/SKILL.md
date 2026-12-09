@@ -7,7 +7,7 @@ description: Hold what a delegated run needs from its person in one queue, in th
 
 ## Grants
 
-A grant the person gives in that session reaches only that session: it does not pass through a sub-session down to its children. A step needing the person's grant runs in the queue's session, or by the person's hands as a [`human-steps`](../human-steps/SKILL.md) command; a child that meets one returns it to the queue.
+A grant the person gives in that session reaches only that session: it does not pass through a sub-session or sub-agent down to its children, since a permission check reads only the acting agent's transcript. A step needing the person's grant runs in the queue's session, or by the person's hands as a [`human-steps`](../human-steps/SKILL.md) command; a child that meets one returns it to the queue.
 
 ## The queue
 
