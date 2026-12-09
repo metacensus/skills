@@ -25,7 +25,7 @@ A change is finished when `terraform plan -detailed-exitcode` exits 0 right afte
 - **The identity is live** and is the one the root's environment names, read with the cloud's own whoami call, and the [guard](#one-file-names-the-environment) passes with the environment's backend file and variables loaded.
 - **Plan output is read whole**: `plan -out=tfplan` runs with its exit code visible and `terraform show tfplan` reads it, never through a pipe that hides the status or truncates.
 - **A lock's holder, operation and age are read** from the lock error before `force-unlock`, and the holder's run has ended.
-- **An agent runs alone:** login and identity reads, `init`, `validate`, `fmt`, `plan` in any environment, and the lock read. A person's go-ahead covers whatever changes production (`apply`, `import`, `destroy`), `force-unlock`, and any change to a sensitive value.
+- **An agent runs alone:** login and identity reads, `init`, `validate`, `fmt`, `plan` in a non-production environment, and the lock read. A person's go-ahead covers `apply`, `import`, `destroy`, `force-unlock`, and any production plan.
 
 ## Apply the plan that was reviewed
 
