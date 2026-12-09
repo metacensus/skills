@@ -71,7 +71,7 @@ The grid says where an element belongs and what settles it; the reader is who de
 
 ## The review loop
 
-A review is an exchange between the party that owns the change and one that judges it, and the protocol holds whatever the standard. The owner holds the loop open: it runs the reviewer, applies findings, and sends the result back, so no round lands with anyone else. Later rounds go to the same reviewer, with the owner's reply to each finding; a reply is not a reason for the change.
+A review is an exchange between the party that owns the change and one that judges it, and the protocol holds whatever the standard. The owner holds the loop open: it runs the reviewer, applies findings, and sends the result back, so no round lands with anyone else. Later rounds go to the same reviewer, or to a fresh one that counts a span's rounds from the PR's prior verdicts and replies, with the owner's reply to each finding; a reply is not a reason for the change.
 
 Each round, both parties say whether they want another and name the spans the exchange keeps returning to. That separates three outcomes:
 

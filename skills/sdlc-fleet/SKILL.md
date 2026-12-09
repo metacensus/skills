@@ -41,7 +41,7 @@ The Initiative's body is [its form](../sdlc/forms/initiative.yml)'s fields, whic
 - One `sdlc-crew` per Epic, run as a sub-agent, a sub-session only when the person asks, the person's grants [staying in the session they gave them](../human-queues/SKILL.md#grants), split at Design [as a crew splits its authors](../sdlc-crew/SKILL.md#delegate): the orchestrator applies `designed`, citing its remit, unless the Design settles one of the Initiative's Stops or the remit's [stops](../sdlc/SKILL.md#roles). Those that do go to the person as one outline per wave.
 - After an outage the orchestrator reads each Epic's children, PRs and heads from GitHub and resumes each crew with that state, [as a crew resumes its authors](../sdlc-crew/SKILL.md#delegate), never starting a replacement.
 - A crew's brief opens with its remit, its grants in [the hub's form](../sdlc/SKILL.md#roles).
-- A crew merges its own PRs; a refusal [climbs](../sdlc/SKILL.md#escalation) to the orchestrator, which runs the action where its session holds the grant and queues it otherwise.
+- A crew merges its own PRs; a refusal [climbs](../sdlc/SKILL.md#escalation) to the orchestrator.
 - Reading runs in the main checkout; every crew and author that edits works in a worktree under the machine's worktree root and a branch namespace of its own, and nothing commits in the orchestrator's checkout.
 - A crew or author that stopped, or whose PR closed unmerged, has its tree removed once it is clean and pushed, as [Land](../sdlc-author/SKILL.md#land) removes one.
 - The orchestrator writes no Epic's Design: one it wrote would go to the person.

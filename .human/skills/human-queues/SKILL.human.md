@@ -3,5 +3,5 @@
 Fires: a delegated run needing the person; "my queue".
 
 - Grants stay in their session; a refusal climbs to the nearest session holding the grant.
-- Each question asked once, with context, until answered; a notice changing nothing is silent.
+- Each question asked once, with context, until answered or withdrawn; a notice changing nothing is silent.
 - Ordered by what each unblocks, never split by kind; one at a time.

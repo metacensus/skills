@@ -44,7 +44,7 @@ Name where it sits, which layer or boundary, and whether it is standard use of a
 
 ### Whose step
 
-A step is the person's when the agent lacks the credential, the change is shared or irreversible, or the permission classifier refused it. A refusal is handed over, never reworded past.
+A step is the person's when the agent lacks the credential, the change is shared or irreversible, or the permission classifier refused it and no session up the delegator chain holds a grant over it, as [the hub's Escalation](../sdlc/SKILL.md#escalation) says. A refusal is handed over, never reworded past.
 
 ### First command
 

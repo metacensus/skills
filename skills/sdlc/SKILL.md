@@ -87,7 +87,7 @@ A refusal is an escalation: an action the permission check refuses goes to the n
 
 ## Handoff
 
-A session that holds none of its delegator's context, a fresh chat, an Epic's crew, an Initiative's delegator, starts from a [handoff](../handoff/SKILL.md).
+A fresh session starts from a [handoff](../handoff/SKILL.md).
 
 ## Reporting
 

@@ -51,7 +51,7 @@ Post it with `gh pr review N --body-file <comment>`: `--approve` on pass, `--req
 
 ## Rounds
 
-Findings return as one batch: the author applies or declines each in [Respond](../sdlc-author/SKILL.md#respond) and pushes once, and a fresh `sdlc-review` reads that head, never the commits between; a later push is reviewed again first. A point in dispute goes back to the reviewer that raised it, with the author's reply.
+Findings return as one batch: the author applies or declines each in [Respond](../sdlc-author/SKILL.md#respond) and pushes once, and a fresh `sdlc-review` reads that head, never the commits between, as [Land](../sdlc-author/SKILL.md#land) says of a later push. A point in dispute goes back with the author's reply to a review that reads the PR's prior verdicts and replies.
 
 ## A repository going public
 

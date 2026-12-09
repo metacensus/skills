@@ -27,7 +27,7 @@ Precheck → Summarize → Focus → Verdict
 |Verdict|When|
 |---|---|
 |✅ Pass|no finding needs a choice; small findings only: merges, findings captured for the next sync wave|
-|⛔ Escalate|fix is no one here's|
+|⛔ Escalate|fix is no one here's, or a point at the loop's cap|
 |🛑 Stop|finding reopens design|
 
 `deviated`: applied by the verdict when a criterion, a settled choice or the Design's premise is left.

@@ -18,7 +18,7 @@ Sub-agent: start and wait on agents as [`parallelize`'s brief](../parallelize/SK
 |Delegate|each child framed, briefed only when Ready, none stacked, a stalled or cut-off agent resumed, never replaced, reading in the main checkout, an edit in its own tree, a stopped or closed-unmerged author's tree removed once clean and pushed, ending at a pushed branch, checked for unpushed commits, accepted once closed|Design settles a stop|an author stops|
 |Review|fresh `sdlc-review` per PR, findings batched into one push and one fresh review; once children close, `delivery-review` over the Epic|a choice not the delegator's|·|
 |Land|per its author's [Land](../sdlc-author/SKILL.human.md#land); a ruling reaches the children it rules on; found work under the Epic only where it serves its goal|merge refused|a stop reopens the plan|
-|Close|children closed; loose ends the goal needs done, the rest captured or dropped; `Decision:` and delivery record, with each Accept and deferred items, on the Epic; `sdlc-hygiene` finds the tree true; then to its delegator for Accept|dead end or deviation|·|
+|Close|children closed; loose ends the goal needs done, the rest captured or dropped; `Decision:` and delivery record, with each Accept and deferred items, on the Epic; `sdlc-hygiene` finds the tree true; then to its delegator for Accept|dead end or the Epic's own deviation|·|
 
 ## Delegate
 
