@@ -30,7 +30,8 @@ The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages
 - Every `blocked by` edge is inside the Epic, set by its Initiative's Plan, or to a [Publish, Release or Rollout](../sdlc/references/production.md), and the graph has no cycle.
 - The Epic blocks the earliest open Publish that holds, as [Joining a Publish](../sdlc/references/production.md#joining-a-publish) says; its Tasks do instead where they ship in different Publishes, or where [the deadlock rule](../sdlc/references/production.md#shipping) moves the edges.
 - The contract lands first, pinned in a file its consumers read, and merged before a consumer starts.
-- No two write-sets in a wave overlap; a line no child owns goes to one, or to a child filed for it.
+- A wave holds only children whose blockers are closed, each PR based on the default branch; a child blocked by an open PR waits for the wave after it merges.
+- No two write-sets in a wave overlap: a file several children edit has one owner, the others route their changes to it as neighbours; a line no child owns goes to one, or to a child filed for it.
 - Before a wave of worktrees, free disk is read, `df -h <repo>`, and the wave sized or held so it leaves room for the container VM and builds. Under 10 GiB free, `node ${CLAUDE_PLUGIN_ROOT}/scripts/wt-sweep.mts <root> --apply` runs first; if free disk is still under the floor, the wave holds and the delegator is escalated the sweep's list.
 - A sync wave, one unit after the wave in flight, carries every re-pin, rebase and small finding captured since.
 - The comment lists the waves, each child's write-set and contracts.
@@ -40,7 +41,8 @@ The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages
 ## Delegate
 
 - Each child is framed, per [the hub's Frame](../sdlc/SKILL.md#phases), under the remit, before its brief, and accepted, per [the hub's Accept](../sdlc/SKILL.md#phases), once it closes: its Verification exits 0 on the default branch.
-- A child is briefed only in [Ready](../sdlc/SKILL.md#status), or [stacked](references/stack.md): nothing else is authored ahead of its blockers, and an escalation's answer is waited for, never guessed.
+- A child is briefed only in [Ready](../sdlc/SKILL.md#status): nothing is authored ahead of its blockers, so every PR is based on the default branch and none stack, and an escalation's answer is waited for, never guessed.
+- The delegator waits as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says, ending no turn while an agent it started runs; an agent that stalls, or is cut off by an outage, is resumed with its context, never replaced on a guess.
 - Each author's brief is `parallelize`'s, opening with its remit; a criterion's number is pointed at in the issue's Verification, never restated. Its frictions ride its return, nowhere else.
 - Reading runs in the main checkout, which nothing edits; only an edit has a tree, an author's own, under the machine's worktree root.
 - An author that stopped, or whose PR closed unmerged, has its tree removed once it is clean and pushed, as [Land](../sdlc-author/SKILL.md#land) removes one.

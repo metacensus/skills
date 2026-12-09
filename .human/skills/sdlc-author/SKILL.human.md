@@ -41,11 +41,13 @@ Fetch and bring in main: rebase while alone and unreviewed, merge once shared; �
 
 ## Land
 
-Merge once a cold review's pass is posted and CI is green, ⚠️ never on `--auto` alone where no check is required, recovering [a refused merge](references/refused-merge.human.md); a [stack](../sdlc-crew/references/stack.human.md) bottom first; it ships in the Publish it or its Epic blocks, through [`sdlc-cut`](../sdlc-cut/SKILL.human.md), never tagged here. [Close](../sdlc/SKILL.human.md#closing), capture follow-ups, remove the tree from the main checkout once clean and pushed.
+Merge only on the head the review passed, CI green on it (`--match-head-commit`), ⚠️ never on `--auto` alone where no check is required, recovering [a refused merge](references/refused-merge.human.md); it ships in the Publish it or its Epic blocks, through [`sdlc-cut`](../sdlc-cut/SKILL.human.md), never tagged here. [Close](../sdlc/SKILL.human.md#closing), capture follow-ups, remove the tree from the main checkout once clean and pushed.
 
 ## Waiting
 
-⚠️ Never `sleep`: wait on a background command that exits on every terminal state, or once stalled past twice the usual length. A delegated agent keeps its turn open: [`parallelize`'s brief](../parallelize/SKILL.human.md#the-brief).
+⚠️ Never `sleep`: one blocking watch that exits on every terminal state, or once stalled past twice the usual length; never a poll loop, the API rate limit being one budget the fleet shares. Read `mergeable` first: a conflicted PR gets no CI. A delegated agent keeps its turn open: [`parallelize`'s brief](../parallelize/SKILL.human.md#the-brief).
+
+⚠️ A refused action goes up; another path never retries it.
 
 ## Without a pull request
 

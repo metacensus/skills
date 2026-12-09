@@ -1,22 +1,22 @@
 ---
 name: sdlc-author
-description: Carry an issue from pickup to closed, and any change in a shared repository from its first edit to merged. Trigger when picking up, starting, working, finishing or landing an issue, answering its review, or asking what work is ready; before the first edit of a change, and before any commit, push or PR; when waiting on CI or a background agent; and when merging a PR or a stack, or a merge is refused.
+description: Carry an issue from pickup to closed, and any change in a shared repository from its first edit to merged. Trigger when picking up, starting, working, finishing or landing an issue, answering its review, or asking what work is ready; before the first edit of a change, and before any commit, push or PR; when waiting on CI or a background agent; and when merging a PR, or a merge is refused.
 ---
 
-The author's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, the mapping's Checks rows included. A stage fixes what it can before it reports, in an earlier stage's work if that is where the fix lies. A change with no issue runs Implement, Self-review and Open's checks, and stops where Open escalates.
+The author's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, the mapping's Checks rows included. A stage fixes what it can before it reports, in an earlier stage's work if that is where the fix lies. A change with no issue runs Implement, Self-review and Open's checks, and stops where Open escalates. An action the environment refuses, by a permission check, hook or policy, is not retried: the one command and its refusal go up as the stage's Escalate says, never through another tool, script, identity or path.
 
 ## Precheck
 
 Ready work: [the hub's query](../sdlc/SKILL.md#status).
 
 - Its body carries its form's required fields.
-- Its [derived status](../sdlc/SKILL.md#status) is Ready, Blocked only on [stacked](../sdlc-crew/references/stack.md) blockers, or In progress assigned to the acting identity, `gh api user --jq .login`.
-- Every `blocked by` is closed or, [stacked](../sdlc-crew/references/stack.md), In review; its parent is open.
+- Its [derived status](../sdlc/SKILL.md#status) is Ready, or In progress assigned to the acting identity, `gh api user --jq .login`.
+- Every `blocked by` is closed; its parent is open.
 - A blocker typed Publish, Release or Rollout is read by title and state alone; its blockers are never walked.
 - A Task that bumps a dependency, an image or a submodule to a version a [Publish](../sdlc/references/production.md#shipping) carries is blocked by that Publish, the edge added where missing.
 - Its card, if any, sits in its status's column, then [`sdlc-status --apply`](../sdlc/SKILL.md#status).
 
-**Pass** goes to Design, or to Implement on an issue carrying `designed`. **Escalate** on a fix the author may not [make](../sdlc/SKILL.md#roles), such as a missing field in another's body, which is the delegator's [Frame](../sdlc/SKILL.md#phases), or on a version to adopt that no Publish carries and no registry serves. **Stop** when it is assigned to another, blocked but not stacked, under a closed parent, or past In progress.
+**Pass** goes to Design, or to Implement on an issue carrying `designed`. **Escalate** on a fix the author may not [make](../sdlc/SKILL.md#roles), such as a missing field in another's body, which is the delegator's [Frame](../sdlc/SKILL.md#phases), or on a version to adopt that no Publish carries and no registry serves. **Stop** when it is assigned to another, blocked, under a closed parent, or past In progress.
 
 ## Design
 
@@ -74,8 +74,7 @@ Ready work: [the hub's query](../sdlc/SKILL.md#status).
 
 ## Land
 
-- The PR merges once [`sdlc-review`](../sdlc-review/SKILL.md)'s cold pass is posted on it and its checks are green, [waiting](#waiting) without sleeping and recovering [a refused merge, or one landed by mistake](references/refused-merge.md). Where no check is required `--auto` merges at once, so `gh pr checks N --watch` runs first; where the repository runs no check, the review's pass alone gates.
-- A [stacked](../sdlc-crew/references/stack.md) PR merges after its bases, as Stack says.
+- The PR merges only when the head the cold pass was posted on, the review's `commit.oid` in `gh pr view N --json headRefOid,reviews`, is the PR's head and that head's checks are green, `gh pr merge --match-head-commit <sha>` making GitHub refuse a head that moved; a later push is reviewed again first. [Waiting](#waiting) without sleeping, and recovering [a refused merge, or one landed by mistake](references/refused-merge.md). Where no check is required `--auto` merges at once, so `gh pr checks N --watch` runs first; where the repository runs no check, the review's pass alone gates.
 - Where it ships, it goes out in the Publish it or its Epic blocks, cut by [`sdlc-cut`](../sdlc-cut/SKILL.md), under its Release where one holds it; the author never tags.
 - The issue is closed per [the hub's Closing table](../sdlc/SKILL.md#closing).
 - The author leaves its worktree and removes it from the main checkout: `git -C <tree> status --porcelain` prints nothing, `git -C <tree> log HEAD --not --remotes` prints nothing unless HEAD is the merged PR's head, then `git worktree remove <tree>` and `git branch -D <branch>`. A delegator that completes Land for an escalated author does the same.
@@ -94,8 +93,9 @@ Ready work: [the hub's query](../sdlc/SKILL.md#status).
 
 ## Waiting
 
-A foreground `sleep` is blocked, and looking by hand spends a turn per look. Wait on a command that exits when the condition holds, under `run_in_background`, which re-invokes on exit: `gh pr checks N --watch`, `gh run watch RUN --exit-status`, or an `until` loop over `gh api` at 30s or more. `Monitor` serves when each check's result is wanted as it lands. A delegated agent waits as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says.
+A foreground `sleep` is blocked, and looking by hand spends a turn per look. Wait on one command that blocks until the condition holds, under `run_in_background`, which re-invokes on exit: `gh pr checks N --watch --interval 60`, `gh run watch RUN --exit-status`, or, where none fits, an `until` loop over `gh api` at 60s or more. `Monitor` serves when each check's result is wanted as it lands. The API rate limit is a budget every agent on the identity shares: a wait is one watch, never a poll loop, and a limit hit waits for its reset (`gh api rate_limit`) instead of retrying. A delegated agent waits as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says.
 
+- **Before waiting on a PR's checks**, `gh pr view N --json mergeable --jq .mergeable` reads `MERGEABLE`: GitHub starts no CI on a PR that conflicts with its base, so a `CONFLICTING` one [syncs](#sync) first, and `UNKNOWN` is read again.
 - **The loop exits on every terminal state**, failure and cancel among them: silence is not success.
 - **Stall watchdog**: it also exits once nothing has moved for about twice the run's usual length, naming what stalled. A run queued with no step output goes to [Where CI stops](../dev-ci-github/SKILL.md#where-ci-stops).
 - **A background agent notifies** when it finishes; its output is not polled, only checked by the watchdog past its bound.
