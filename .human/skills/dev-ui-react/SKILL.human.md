@@ -16,7 +16,7 @@ Design-system package first, then Radix; a native element is an equivalent. ⚠�
 
 ## Routing
 
-TanStack file routes in an app, plain folders and `import.meta.glob` in a plugin. ⚠️ No conventions or shims the framework ignores.
+TanStack file routes in an app; a plugin exports a typed route tree its host mounts at its base. ⚠️ No conventions or shims the framework ignores.
 
 ## Data
 
@@ -28,7 +28,7 @@ The package's field kit; React Hook Form with zod, typed against the generated r
 
 ## Plugins into a host
 
-One component, one host object, no router. ⚠️ Host and plugin never cross; the host owns global styles.
+The route tree and data schemas as the default export; one host object of data, identity and session, no navigation. ⚠️ No `lazy()`; host and plugin never cross; the host owns global styles.
 
 ## Lint and types
 

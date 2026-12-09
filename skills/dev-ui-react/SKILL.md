@@ -21,7 +21,7 @@ description: What a React app, or a plugin into a host, needs beyond what every 
 ## Routing
 
 - **An app uses TanStack Router's file-based routes**, a file beside a route that is not one carrying the router's `-` ignore prefix, so the folder tree is the route table.
-- **A plugin uses plain folders**, `routes/<name>/page.tsx` collected lazily by `import.meta.glob`, since it brings no router and a new page then edits no registry.
+- **A plugin exports a typed route tree rooted at `/`**, created with `createRoute` against a root its host's plugin library hands it; the host mounts it at the plugin's base as the plugin's own router on the host's history, so its links type-check against its own paths and render under that base.
 - **A convention the running framework ignores goes**, with any shim for another framework's API: `"use client"` in a Vite app, or folder names promising file routes over a hand-written router, each promising behavior that does not exist.
 
 ## Data
@@ -37,7 +37,8 @@ description: What a React app, or a plugin into a host, needs beyond what every 
 
 ## Plugins into a host
 
-- **A plugin's entry exports one default component taking one host object**, which carries its base, navigation and data; it brings no router and no client of its own, so the host owns each.
+- **A plugin's entry default-exports that route tree with its data schemas**, and its pages read one host object carrying data, identity and session but no navigation or location, which its router holds; it brings no client of its own, so the host owns every request.
+- **A plugin never calls `lazy()`**: it renders only in the browser, as a route of its host's single-page app, so nothing is split out to dodge a server render; browser-only edges, a PDF reader or charting, come from the design-system package.
 - **The host's build plugin fails the build when host and plugin code cross.**
 - **The host owns resets and global styles; a plugin scopes its CSS under its own root class.** A host style a plugin must undo is fixed in the host or its plugin library, never in each plugin.
 
