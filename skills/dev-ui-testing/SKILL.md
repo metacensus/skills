@@ -67,6 +67,6 @@ A role in no pair fails, so a new role is paired when added. axe in the browser 
 - **A suite is the preset and its specs**: no runner on `playwright-core` with axe injected by hand.
 - **Browser tests run against the built output, never the dev server**, since the build is what ships.
 - **`test-browser` is a matrix over the preset's engines**, one job per engine, and the aggregate check depends on every cell.
-- **A browser test that fails flakily twice is quarantined**: it moves behind a `@quarantine` tag, which the gating run excludes (`--grep-invert`) and a non-required job still runs. An issue is filed to bring it back, its number in the test title, and the tag leaves when the test has passed on its own.
+- **A browser test that fails flakily twice is quarantined**: it moves behind a `@quarantine` tag, which the gating run excludes (`--grep-invert`) and a non-required job outside the aggregate's `needs` still runs. An issue is filed to bring it back, its number in the test title, and the tag leaves once the test has passed on its own in five consecutive runs.
 - **Every suite runs in CI as a `make` target** ([`dev-ci-github`](../dev-ci-github/SKILL.md#ci-runs-make)): `test` for logic and DOM, `test-browser`, `test-artifact`.
 - **Browsers come from Playwright's install**, never a path on one machine.

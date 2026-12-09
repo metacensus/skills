@@ -25,7 +25,7 @@ Generated files: `git diff --exit-code` clean. Modules: `go mod tidy` changes no
 
 ## Workflow shape
 
-Checks run in parallel; `needs:` only for a consumed output. The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ skipped reads as passing.
+Checks run in parallel; `needs:` only for a consumed output, the aggregate apart. The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ skipped reads as passing.
 
 ## Vulnerabilities
 

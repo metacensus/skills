@@ -16,7 +16,7 @@ The backend file selects tfvars, environment, and context; a guard refuses any d
 
 ## Preflight before plan, apply, import or destroy
 
-A live identity the environment names, the guard passing, plan output read whole with its exit code, a lock's holder read before `force-unlock`. An agent reads and plans non-production; a person okays the rest.
+A live identity the environment names, the guard passing, plan output read whole with its exit code, a lock's holder read before `force-unlock`. An agent reads and plans anywhere; a person okays apply, import, destroy, force-unlock and a sensitive change.
 
 ## Apply the plan that was reviewed
 

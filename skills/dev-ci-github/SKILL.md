@@ -27,7 +27,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Workflow shape
 
-- **An orchestrator per trigger** calls reusable `workflow_call` checks, in parallel: a `needs:` edge only where a job consumes another's output.
+- **An orchestrator per trigger** calls reusable `workflow_call` checks, in parallel: a `needs:` edge only where a job consumes another's output, the aggregate job apart.
 - **One aggregate job**, the only required status check, depends on every check under `if: always()` and fails unless each result is `success`, since a skipped required job reports as passing.
 - **`concurrency` grouped by workflow and ref, with `cancel-in-progress`**; a workflow whose run changes something outside itself (applies infrastructure, deploys, rolls out, releases) sets `cancel-in-progress: false` so runs queue, grouped by what it changes rather than by ref.
 - **`permissions: contents: read`** at the top; a job that needs more grants it to itself.

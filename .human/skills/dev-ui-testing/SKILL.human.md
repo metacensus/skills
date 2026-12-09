@@ -37,4 +37,4 @@ The built package renders with browser globals as throwing getters.
 
 ## One harness
 
-One shared Playwright preset against the build, third parties blocked; `make test` · `test-browser` · `test-artifact`. One browser job per engine. ⚠️ Flaky twice: `@quarantine`, excluded from the gate, an issue in the title. No hand-built runner, no machine-local browser path.
+One shared Playwright preset against the build, third parties blocked; `make test` · `test-browser` · `test-artifact`. One browser job per engine. ⚠️ Flaky twice: `@quarantine`, excluded from the gate and the aggregate, an issue in the title, back after five passes. No hand-built runner, no machine-local browser path.
