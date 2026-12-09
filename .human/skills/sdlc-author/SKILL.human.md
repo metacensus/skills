@@ -4,7 +4,7 @@ Fires: picking up or landing an issue; answering its review; a first edit, commi
 
 Precheck → Design → Implement → Self-review → Open → Respond ⟲ → Land
 
-Stages run [the hub protocol](../sdlc/SKILL.human.md#stages); each fixes what it can first. A change with no issue runs Implement through Open.
+Stages run [the hub protocol](../sdlc/SKILL.human.md#stages); each fixes what it can first. A change with no issue runs Implement through Open. ⚠️ A refused action goes up; another path never retries it.
 
 |Stage|Pass →|⛔|⏸️|
 |---|---|---|---|
@@ -45,9 +45,7 @@ Merge only on the head the review passed, CI green on it (`--match-head-commit`)
 
 ## Waiting
 
-⚠️ Never `sleep`: one blocking watch that exits on every terminal state, or once stalled past twice the usual length; never a poll loop, the API rate limit being one budget the fleet shares. Read `mergeable` first: a conflicted PR gets no CI. A delegated agent keeps its turn open: [`parallelize`'s brief](../parallelize/SKILL.human.md#the-brief).
-
-⚠️ A refused action goes up; another path never retries it.
+⚠️ Never `sleep`: one blocking watch that exits on every terminal state, or once stalled past twice the usual length; never a poll by hand, the API rate limit being one budget the fleet shares. Read `mergeable` first: a conflicted PR gets no CI. A delegated agent keeps its turn open: [`parallelize`'s brief](../parallelize/SKILL.human.md#the-brief).
 
 ## Without a pull request
 

@@ -34,6 +34,10 @@ Precheck → Summarize → Focus → Verdict
 
 ⚠️ An `open-source` finding is named by path and lead, never its span.
 
+## Rounds
+
+Findings return as one batch, one push, one fresh review of that head; a disputed point goes back to its reviewer. An under-reviewed change raises the interest on tech debt: a review is as long as it takes, a point is capped.
+
 ## A repository going public
 
 [init](../open-source/references/init.human.md) runs here: one `open-source-review` per batch of about 2,000 lines, under `parallelize`. ⛔ The person decides each fix before visibility changes.

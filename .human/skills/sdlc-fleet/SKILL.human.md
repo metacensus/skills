@@ -1,4 +1,4 @@
-> One orchestrator carries an Initiative from outline to finish line: a crew per Epic, no Epic, Task, Publish, Release or Rollout of its own, reading one by title and state, Plan's lock aside. Starts from a [handoff](../sdlc/references/handoff.human.md).
+> One orchestrator carries an Initiative from outline to finish line: a crew per Epic, no Epic, Task, Publish, Release or Rollout of its own, reading one by title and state, Plan's lock aside. Starts from a [handoff](../handoff/SKILL.human.md).
 
 Fires: outlining, filing, running, orchestrating or closing an Initiative; asking what its orchestrator does next.
 

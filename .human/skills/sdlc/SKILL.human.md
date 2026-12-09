@@ -1,6 +1,6 @@
 > Every organization on the Initiative / Epic / Task / Bug ladder shares one lifecycle; its `sdlc-mapping.md` binds it ([mapping](references/mapping.human.md)).
 
-Fires: setting up issues, writing a mapping, asking how status works, reporting up, handing off to a fresh session. Setup runs first.
+Fires: setting up issues, writing a mapping, asking how status works, reporting up. Setup runs first.
 
 Backlog → Ready → In progress → In review → Done (↘ Blocked, Dropped)
 
@@ -54,15 +54,19 @@ Work starts on a Ready Task or Bug, highest Priority first.
 |`delegator`|what the delegate cannot own; default, whoever handed over the work|
 |`reviewer`|a PR's review; default `CODEOWNERS`|
 
-A delegate ⛔ escalates a choice it cannot own; a **remit** hands choices down short of its **stops**: by default a person's fact, canon, policy, a message to others, a choice a person raised or its giver decided, closing an Initiative. Each grant names its action, its target and whether it stands. Deferring scope is a person's; a reversible operational call inside the remit is the agent's own. `designed` comes from the delegator, never the Design's author. An agent acts on a Task or Bug, ⛔ on an Epic or Initiative; assigning and editing another's issue ⛔.
+A **remit** hands choices down short of its **stops**: by default a person's fact, canon, policy, a message to others, a choice a person raised or its giver decided, closing an Initiative. Each grant names its action, its target and whether it stands, one write per command. Deferring scope is a person's; a reversible operational call inside the remit is the agent's own. `designed` comes from the delegator, never the Design's author. An agent acts on a Task or Bug, ⛔ on an Epic or Initiative; assigning and editing another's issue ⛔.
+
+## Escalation
+
+A delegate ⛔ escalates a choice it cannot own, one tier at a time; a refusal goes to the nearest `delegator` whose session holds the grant, a person only when none does.
 
 ## Handoff
 
-A fresh session starts from a [handoff](references/handoff.human.md).
+A fresh session starts from a [handoff](../handoff/SKILL.human.md).
 
 ## Reporting
 
-Each item goes up once, when it arises or changes; nothing unchanged repeats, and a notice that changes nothing gets no line. Merged, deployed, sent or exists only from a read this turn; else said unread. A status outline only when asked, or when all waits on the person: their queue first, by what it unblocks; product, not process. A decision made in chat goes on its issue the same turn. Shape: [`human-output`](../human-output/SKILL.human.md).
+Each item goes up once, when it arises or changes; nothing unchanged repeats. Merged, deployed, sent or exists only from a read this turn; else said unread. A status outline only when asked, or when all waits on the person: their queue first, by what it unblocks; product, not process. A decision made in chat goes on its issue the same turn. Shape: [`human-output`](../human-output/SKILL.human.md).
 
 ## Stages
 
@@ -75,7 +79,7 @@ A stage runs its checks and posts one comment:
 |Ends in|Then|
 |---|---|
 |pass|proceed|
-|escalate|the `delegator` takes it|
+|escalate|the `delegator` takes it, [escalation](#escalation)|
 |stop|the same climb|
 
 ## Phases
@@ -104,7 +108,7 @@ The delegator frames and accepts; the carrier designs, works and reviews.
 |Done differently|**completed** + `deviated` from the review, ⛔|
 |Not planned|**not planned**, ⛔|
 
-The issue holds the problem, its Design the solution: a Design settling what the body left open is not `deviated`; contradicting the body, or settling a stop, is.
+A child's `deviated` stays its own, in its parent's record. The issue holds the problem, its Design the solution: a Design settling what the body left open is not `deviated`; contradicting the body, or settling a stop, is.
 
 ## Linking an issue to its branch and PR
 

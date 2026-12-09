@@ -7,12 +7,13 @@ description: Hold what a delegated run needs from its person in one queue, in th
 
 ## Grants
 
-A grant the person gives in that session reaches only that session: it does not pass through a sub-session or sub-agent down to its children, since a permission check reads only the acting agent's transcript. A step needing the person's grant runs in the queue's session, or by the person's hands as a [`human-steps`](../human-steps/SKILL.md) command; a child that meets one returns it to the queue.
+A grant the person gives in that session reaches only that session: it does not pass through a sub-session or sub-agent down to its children, since a permission check reads only the acting agent's transcript. A step needing the person's grant runs in the queue's session, or by the person's hands as a [`human-steps`](../human-steps/SKILL.md) command; a child that meets a refusal returns the step [up the delegator chain](../sdlc/SKILL.md#escalation) to the nearest session holding a grant over it; it reaches this queue only when none does.
 
 ## The queue
 
 - Each item is a command only the person's hands run, a step needing their grant, or a decision: a remit's [stop](../sdlc/SKILL.md#roles), or a merge the remit keeps, asked as a yes.
-- Each is held on its issue, with enough beside it to act on without the run's context: the quoted span, the record, why it matters.
+- Each is asked once, held on its issue with enough beside it to act on without the run's context, the quoted span, the record, why it matters, until it is answered or withdrawn.
 - It is ordered by what each item unblocks, never split by kind.
 - It is shown one item at a time, through [`human-steps`](../human-steps/SKILL.md), each checked before the next.
+- A background notice that changes no item the person would see, an agent or a CI run finishing among them, gets no reply and no line.
 - Answers are read from the issues; threads run on meanwhile.
