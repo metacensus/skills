@@ -56,7 +56,13 @@ A double that must hold state across many calls — a store enforcing uniqueness
 | Live probe | a third party rejects what we send | the real third party, opt-in |
 | Parity | two generated halves disagree on the wire | our server, driven by our other-language client |
 
-A test belongs at the lowest layer that can fail for the reason it names.
+A test belongs at the lowest layer that can fail for the reason it names, and a behaviour is asserted at one layer: a layer above tests that the parts connect, not what a part computes.
+
+## Prune duplicate coverage
+
+- **Run each layer's suite alone under coverage**, and list what a higher layer asserts that a lower layer already fails for.
+- **Confirm each by mutation**: flip a condition in the code and see the lower layer fail.
+- **File one issue** listing each test, its owning layer and the coverage lost, and delete or lower the assertion on its review.
 
 ## Every source of nondeterminism is a seam
 

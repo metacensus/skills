@@ -14,6 +14,10 @@ One state per environment, each root holding only its own credentials, cross-roo
 
 The backend file selects tfvars, environment, and context; a guard refuses any disagreement and, in a shared environment's run, any auto-loaded tfvars.
 
+## Preflight before plan, apply, import or destroy
+
+A live identity the environment names, the guard passing, plan output read whole with its exit code, a lock's holder read before `force-unlock`. An agent reads and plans non-production; a person okays the rest.
+
 ## Apply the plan that was reviewed
 
 `plan -out`, then apply that file; never auto-approve. The plan file holds secrets and outlives no apply.

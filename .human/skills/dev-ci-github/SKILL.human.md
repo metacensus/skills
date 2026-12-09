@@ -25,7 +25,7 @@ Generated files: `git diff --exit-code` clean. Modules: `go mod tidy` changes no
 
 ## Workflow shape
 
-The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ skipped reads as passing.
+Checks run in parallel; `needs:` only for a consumed output. The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ skipped reads as passing.
 
 ## Vulnerabilities
 
@@ -43,6 +43,7 @@ The aggregate job is the only required check: ⛔ unless all `success`; ⚠️ s
 - Workflows in `metacensus/skills`, called by SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`.
 - `dependabot.yml`: every ecosystem; `groups` with `applies-to: version-updates`, so security PRs stand alone.
 - Auto-merge: `fetch-metadata` (`alert-lookup: true`, an App installation token or a PAT; `GITHUB_TOKEN` cannot) `ghsa-id` non-empty + `update-type` `version-update:semver-patch` + green; job needs `contents: write`, `pull-requests: write`, "Allow auto-merge" on; aggregate check required; ⛔ language runtime, base image.
+- Release-age wait: trusted publishers skip it.
 - ⚠️ Where auto-merge cannot run: `security-patch` label, a person merges.
 
 ## CI blocks every merge

@@ -19,6 +19,6 @@ Plan → Change → Verify
 |Change|the yes: the Release's `designed`, or the lone Publish's own; the agent pushes the tag; the kind's credential publishes, a transient failure rerun|no yes; a failure a rerun does not fix|·|
 |Verify|served as its kind says, read with no cache or extra credentials; notes on the GitHub Release; record; close; a hand cut read back by its carrier|another digest, or none|·|
 
-Each stage checks first whether it is done, a tag already on the commit resuming at Change's run; each comment is the next stage's intent; one session doing both posts one `Change · Verify` comment.
+Each stage checks first whether it is done, a tag already on the commit resuming at Change's run; an unserved version is waited on in one bounded loop; each comment is the next stage's intent; one session doing both posts one `Change · Verify` comment.
 
 ⚠️ Never re-tag or overwrite a served version: a new Publish retires it.

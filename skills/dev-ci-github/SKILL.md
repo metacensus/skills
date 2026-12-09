@@ -27,7 +27,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Workflow shape
 
-- **An orchestrator per trigger** calls reusable `workflow_call` checks.
+- **An orchestrator per trigger** calls reusable `workflow_call` checks, in parallel: a `needs:` edge only where a job consumes another's output.
 - **One aggregate job**, the only required status check, depends on every check under `if: always()` and fails unless each result is `success`, since a skipped required job reports as passing.
 - **`concurrency` grouped by workflow and ref, with `cancel-in-progress`**; a workflow whose run changes something outside itself (applies infrastructure, deploys, rolls out, releases) sets `cancel-in-progress: false` so runs queue, grouped by what it changes rather than by ref.
 - **`permissions: contents: read`** at the top; a job that needs more grants it to itself.
@@ -44,6 +44,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 - **Dev-only findings are reported and never fail a run**: as Dependabot alerts and in the run's step summary.
 - **`dependabot.yml` covers every ecosystem the repository has** (`gomod`, `npm`, `uv`/`pip`, `docker`, `github-actions`, `terraform`), grouping version updates only (`groups` with `applies-to: version-updates`), so each security update is its own PR and merges alone.
 - **A Dependabot PR merges without a person** only when `dependabot/fetch-metadata` runs with `alert-lookup: true` and a token that reads Dependabot alerts (an App installation token or a PAT, since `GITHUB_TOKEN` cannot) and outputs a non-empty `ghsa-id` and an `update-type` of `version-update:semver-patch`, the aggregate required check is green, and it is neither a language runtime (the Go `go` or `toolchain` directive) nor a base image (the `docker` ecosystem).
+- **A release-age wait** (pnpm `minimumReleaseAge`, Dependabot `cooldown`, or the manager's equivalent) holds a new version back for a stated time; packages from publishers the repository trusts (`minimumReleaseAgeExclude`, `cooldown.exclude`) skip it, so adopting a version of one's own does not wait.
 - **The auto-merge job grants itself `contents: write` and `pull-requests: write`**, and needs the repository's "Allow auto-merge" setting on.
 - **Where auto-merge cannot run**, as in a private repository on GitHub Free, the PR takes the `security-patch` label and waits for a person.
 

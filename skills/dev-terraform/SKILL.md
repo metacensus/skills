@@ -20,11 +20,18 @@ A change is finished when `terraform plan -detailed-exitcode` exits 0 right afte
 - **A guard refuses before anything runs** when they disagree: a state key other than `<root>/<env>.tfstate`, the wrong kube context, or, in a shared environment's run, any `terraform.tfvars` or `*.auto.tfvars`, which every run — `terraform test` included — loads silently. Per-environment values go in `envs/<env>.tfvars`, personal ones in `TF_VAR_*`.
 - **The guard runs in every mode.** A run with no backend configured refuses a production context outright rather than skipping the check.
 
+## Preflight before plan, apply, import or destroy
+
+- **The identity is live** and is the one the root's environment names, read with the cloud's own whoami call, and the [guard](#one-file-names-the-environment) passes with the environment's backend file and variables loaded.
+- **Plan output is read whole**: `plan -out=tfplan` runs with its exit code visible and `terraform show tfplan` reads it, never through a pipe that hides the status or truncates.
+- **A lock's holder, operation and age are read** from the lock error before `force-unlock`, and the holder's run has ended.
+- **An agent runs alone:** login and identity reads, `init`, `validate`, `fmt`, `plan` in a non-production root, and the lock read. A person's go-ahead covers `apply`, `import`, `destroy`, `force-unlock`, and any production plan holding a sensitive value, since `tfplan` writes it in cleartext.
+
 ## Apply the plan that was reviewed
 
 `plan -out=tfplan`, then `apply tfplan`. Never `-auto-approve` a fresh plan. Every root applies the same way; a root that prompts while another auto-approves trains operators to stop reading.
 
-`tfplan` is as secret as state — every variable's value in cleartext, `sensitive` ones included — and is deleted after its apply. A change to a sensitive value waits for a person's go-ahead for that apply. A read-only plan of shared state takes `-lock=false`.
+`tfplan` is as secret as state — every variable's value in cleartext, `sensitive` ones included — and is deleted after its apply. A read-only plan of shared state takes `-lock=false`.
 
 **Drift shows in the next plan**, a pull request's or the one before an apply, as a change the diff did not make. The person who runs the apply, never a job a merge triggers ([dev-ci-github](../dev-ci-github/SKILL.md#where-ci-stops)), settles it before applying: the code adopts it, or the apply reverts it. No schedule plans between applies.
 
