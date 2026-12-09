@@ -42,7 +42,7 @@ The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages
 
 - Each child is framed, per [the hub's Frame](../sdlc/SKILL.md#phases), under the remit, before its brief, and accepted, per [the hub's Accept](../sdlc/SKILL.md#phases), once it closes: its Verification exits 0 on the default branch.
 - A child is briefed only in [Ready](../sdlc/SKILL.md#status): nothing is authored ahead of its blockers, so every PR is based on the default branch and none stack, and an escalation's answer is waited for, never guessed.
-- The delegator waits as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says, ending no turn while an agent it started runs; an agent that stalls, or is cut off by an outage, is resumed with its context, never replaced on a guess.
+- The delegator waits as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says, ending no turn while an agent or command it started runs; an agent that stalls, or is cut off by an outage, is resumed with its context, never replaced on a guess.
 - Each author's brief is `parallelize`'s, opening with its remit; a criterion's number is pointed at in the issue's Verification, never restated. Its frictions ride its return, nowhere else.
 - Reading runs in the main checkout, which nothing edits; only an edit has a tree, an author's own, under the machine's worktree root.
 - An author that stopped, or whose PR closed unmerged, has its tree removed once it is clean and pushed, as [Land](../sdlc-author/SKILL.md#land) removes one.
