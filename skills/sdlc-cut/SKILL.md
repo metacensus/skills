@@ -42,7 +42,7 @@ Each repository's kind is its row in [`sdlc-mapping.md`](../sdlc/references/mapp
 
 ## Verify
 
-- It is served as its kind says, at CI's digest or hash where CI built it, read from a clean client: no cache, and no credentials beyond those its intended reader holds.
+- It is served as its kind says, at CI's digest or hash where CI built it, read from a clean client: no cache, and no credentials beyond those its intended reader holds. A version not yet served is waited on in one bounded blocking command, the table's read in an `until` loop as [`sdlc-author`'s Waiting](../sdlc-author/SKILL.md#waiting) says, never looked at turn by turn.
 
   | Artifact | Read | Equals |
   |---|---|---|

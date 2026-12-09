@@ -32,6 +32,7 @@ The Initiative's body is [its form](../sdlc/forms/initiative.yml)'s fields, whic
 - Before a wave, overlap is checked at the fleet's grain and no finer, the areas and repositories its Epics touch, renamed names and the workflows naming them grepped: two Epics touching one area take a `blocked by` edge or a split Task, and a file both must edit has one owner, the other crew routing its change to it as a neighbour. Each scope checks at its own, as [`sdlc-crew`'s write-sets](../sdlc-crew/SKILL.md#plan) do: an author's, functions; a crew's, the files and packages its children's write-sets touch; a campaign's, environments and assets.
 - Before a wave, open Releases In progress whose Deploys name an environment its Epics' desired state touches are read. Each locks that environment: a crew's merge to that desired state waits on it, or takes a `blocked by` edge to it, and the Release holding the lock applies, scoped to its own change.
 - A Task that builds on another Epic's Task is `blocked by` it, never prose in a PR body.
+- Its work ships in one Release by default, [as Shipping says](../sdlc/references/production.md#shipping).
 
 **Escalate** a contract two Epics both shape. **Stop** on a cycle.
 

@@ -13,7 +13,7 @@ Layer → Routes → Keyboard → Image → SSR → Contrast → Harness
 | Browser | layout, hydration, focus, CSP, colour |
 | Artifact | what the shipped image answers |
 
-⚠️ A render to a string is not a DOM test.
+⚠️ A render to a string is not a DOM test. A behaviour is asserted at one layer.
 
 ## Every route in a real browser
 
@@ -37,4 +37,4 @@ The built package renders with browser globals as throwing getters.
 
 ## One harness
 
-One shared Playwright preset against the build, third parties blocked; `make test` · `test-browser` · `test-artifact`. ⚠️ No hand-built runner, no machine-local browser path.
+One shared Playwright preset against the build, third parties blocked; `make test` · `test-browser` · `test-artifact`. One browser job per engine. ⚠️ Flaky twice: `@quarantine`, excluded from the gate and the aggregate, an issue in the title, back when it closes. No hand-built runner, no machine-local browser path.

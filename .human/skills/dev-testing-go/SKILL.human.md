@@ -36,6 +36,12 @@ mockery `NewMockClient(t)` with `m.EXPECT()`, only what the path reaches. Mock o
 | Live probe | a third party rejects what we send |
 | Parity | generated halves disagree |
 
+A behaviour is asserted at one layer.
+
+## Prune duplicate coverage
+
+Coverage per layer alone → what a higher layer repeats → a mutant confirms the lower layer fails → one issue; delete on its review.
+
 ## Every source of nondeterminism is a seam
 
 Time · IDs · environment · outbound calls enter as a field the test sets, via one `newHarness(t, opts...)`.
