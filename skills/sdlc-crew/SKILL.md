@@ -57,7 +57,7 @@ The delegator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages
 - A fresh `sdlc-review` per PR, run by the delegator, never inside an author, its remit cited in the verdict; findings return as [Rounds](../sdlc-review/SKILL.md#rounds) says.
 - A check the environment cannot run stays unchecked, so the verdict escalates; the delegator takes it where its remit accepts that check unchecked.
 - Findings go to the author's [Respond](../sdlc-author/SKILL.md#respond), in [the review loop](../elegance/SKILL.md#the-review-loop).
-- Once every child closes, the delegator starts a fresh [`delivery-review`](../../agents/delivery-review.md) over the Epic, as it starts `sdlc-review`. A deviation the Epic's goal still needs is captured as [Land](#land) captures work found in execution; the rest go in the delivery record, in its words, a child that closed `deviated` among them, and only a departure from the Epic's own Design escalates the close as `deviated`.
+- Once every child closes, the delegator starts a fresh [`delivery-review`](../../agents/delivery-review.md) over the Epic, as it starts `sdlc-review`. A deviation the Epic's goal still needs is captured as [Land](#land) captures work found in execution; the rest go in the delivery record, in its words, [a child's `deviated` staying its own](../sdlc/SKILL.md#closing).
 
 **Escalate** a finding whose choice is not the delegator's, and the loop's cap.
 

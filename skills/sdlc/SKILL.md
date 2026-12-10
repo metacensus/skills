@@ -83,7 +83,7 @@ What goes up is sized to the receiver's scope: the choice, its options and a rec
 
 An escalation climbs one tier at a time. Each tier answers it within its remit or hands it to its own `delegator`, and a person, the last tier, receives only what no agent's remit reaches.
 
-A refusal is an escalation: an action the permission check refuses goes to the nearest `delegator` whose session holds a grant over it, which runs it, and reaches a person only when none does.
+A refusal climbs the same way, to the nearest `delegator` whose session holds a grant over it, which runs it.
 
 ## Handoff
 

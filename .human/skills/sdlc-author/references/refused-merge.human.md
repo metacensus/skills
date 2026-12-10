@@ -6,5 +6,5 @@
 |auto-merge off|merge once green|
 |method, rule|an allowed method; meet the rule|
 |GraphQL limit|REST|
-|environment refuses|⛔ a person, per [`human-steps`](../../human-steps/SKILL.human.md)|
+|environment refuses|goes up, as the opening says, with the one command per [`human-steps`](../../human-steps/SKILL.human.md)|
 |merged by mistake|revert in a PR; ⚠️ never force-push|

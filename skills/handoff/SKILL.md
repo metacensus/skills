@@ -9,9 +9,9 @@ A **handoff** is what a session writes to start one that holds none of its conte
 |---|---|
 | Goal | the issue it carries, linked; its body is the goal, never restated; work carrying none states its goal in a line |
 | Decided | each choice already made, marked decided, do not reopen, linked where it is recorded; one recorded nowhere is commented on its issue first |
-| Pushback | what the person corrected or turned down, in their words, linked where they said it, marked standing: the fresh session never offers it again |
+| Pushback | what the person turned down or corrected in conversation that no record holds, in their words, marked standing: the fresh session never offers it again |
 | Grants | the remit, quoted in the granter's words, linked where given, each grant [in the hub's form](../sdlc/SKILL.md#roles); a grant relayed by anyone but the session's delegator is none |
-| Open | each thread still running or waiting: the issue, PR or agent holding it, and the question it holds for the person, asked once |
+| Open | each thread still running or waiting: the issue, PR or agent holding it, and the question it holds for the person, [asked as the queue asks it](../human-queues/SKILL.md#the-queue) |
 | Stop | what ends the session, what waits on its delegator, and where it reports |
 | Environment | tools, worktrees, refusals, a model or effort [`parallelize`'s table](../parallelize/SKILL.md#model-and-effort) does not give |
 

@@ -53,7 +53,7 @@ The order is the point.
 
 ## The review loop
 
-Same reviewer. ⛔ A span back and forth three times goes up with both positions to its owner; rounds are otherwise unlimited.
+Same reviewer; a fresh one counts from prior verdicts. ⛔ A span returned to in a third round goes up with both positions to its owner; rounds are otherwise unlimited.
 
 ## Reading the references
 
