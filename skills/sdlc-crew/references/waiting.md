@@ -13,7 +13,7 @@ Read when a thread waits on a person, and before the person goes away.
 
 ## Away
 
-When the person will be away, the run starts from a handoff set before they go:
+When the person will be away, the run starts from a [handoff](../../handoff/SKILL.md) set before they go:
 
 - Its Grants are quoted in every brief beneath it.
 - Its Stop is a clock time after which no thread starts, early enough that each running thread lands or parks where it can be undone before the person returns.

@@ -57,7 +57,7 @@ A wave is every unit with no unfinished dependency, run in parallel; the real pa
 
 ## The brief
 
-Each brief opens with the agent's **remit**: the choices it owns, and where the rest escalate — to the orchestrator, and through it to whoever handed the orchestrator the work. Then come its **items**, listed, its **write-set**, its **read-set**, the **skills** it loads — every one that governs its items, and each check's standard, named rather than left to trigger — the **contracts** it honours, its **neighbours** (who owns the items it may propose changes to, and how to reach them), its **done** check, and a **return** of a compact summary as its final message: what it did, contract changes it proposes, open questions. Nothing in a brief may assume a tool the agent type lacks. The runner decides whether each check runs as an agent or inline, a delegated runner as any other. Git stays the orchestrator's unless the remit hands it down.
+Each brief opens with the agent's **remit**: the choices it owns, its grants in [the hub's form](../sdlc/SKILL.md#roles), and where the rest escalate, [as the hub says](../sdlc/SKILL.md#escalation). Then come its **items**, listed, its **write-set**, its **read-set**, the **skills** it loads — every one that governs its items, and each check's standard, named rather than left to trigger — the **contracts** it honours, its **neighbours** (who owns the items it may propose changes to, and how to reach them), its **done** check, and a **return** of a compact summary as its final message: what it did, contract changes it proposes, open questions. Nothing in a brief may assume a tool the agent type lacks. The runner decides whether each check runs as an agent or inline, a delegated runner as any other. Git stays the orchestrator's unless the remit hands it down.
 
 A delegated runner ends no turn until its done check holds or what remains escalates, since a delegated agent is not re-invoked once its turn ends. It starts the agents it waits on in the foreground, several in one message when they run in parallel, so their reports return as tool results. It waits on CI, a PR head or any other outside condition with a command that exits when it holds, as [`sdlc-author`'s Waiting](../sdlc-author/SKILL.md#waiting) says: in the background while other work remains, else in the foreground, re-run each time its timeout passes.
 
@@ -72,7 +72,7 @@ The caller passes both to every agent it starts, by what the agent does:
 | runs a crew or fleet, builds novel work, debugs, weighs security or what a change breaks, or is the check before a step that cannot be undone | opus · medium |
 | makes a Design as a sub-agent, or builds at length on its own with no confirmed Design to follow | opus · high |
 
-A named agent carries its row as `model:` and `effort:`. A skill that names its agents' models, a handoff's Environment, or the person overrides the table.
+A named agent carries its row as `model:` and `effort:`. A skill that names its agents' models, a [handoff](../handoff/SKILL.md)'s Environment, or the person overrides the table.
 
 ## Integrate and land
 

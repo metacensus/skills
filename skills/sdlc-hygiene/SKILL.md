@@ -72,7 +72,7 @@ A request to clean, fix or groom is the delegator's yes to the fixes below, less
 ## Report
 
 - Each Epic with questions, its children's among them, carries one comment headed `### sdlc-hygiene · Read: escalate`, a line `- [ ] <issue>: <question> → <direction>` per question, worded as its summary line, but for one an unanswered comment there already asks.
-- In the turn the delegator answers, each answer given is commented where its question is asked, a Read question's Epic, else the line's issue: one comment per issue headed `### sdlc-hygiene · Report: pass`, a line `- <question> → <answer>` apiece. Then a family left with no question goes to its crew by a [handoff](../sdlc/references/handoff.md), those answers its Decided.
+- In the turn the delegator answers, each answer given is commented where its question is asked, a Read question's Epic, else the line's issue: one comment per issue headed `### sdlc-hygiene · Report: pass`, a line `- <question> → <answer>` apiece. Then a family left with no question goes to its crew by a [handoff](../handoff/SKILL.md), those answers its Decided.
 - The stage's comment counts by class what the answers wrote, in [`human-output`](../human-output/SKILL.md)'s shape, as the summary's count line does.
 
 **Escalate** while a flag or question waits on the delegator.

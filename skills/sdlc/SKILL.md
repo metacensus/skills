@@ -1,6 +1,6 @@
 ---
 name: sdlc
-description: The issue lifecycle on the Initiative/Epic/Task/Bug ladder, and the `sdlc-mapping.md` that binds it. Trigger when setting a repository up for issues, writing or auditing an `sdlc-mapping.md`, asking how issues, labels, boards or status work or whether an issue is ready, reporting up to a person, and handing work to a fresh session or writing its prompt.
+description: The issue lifecycle on the Initiative/Epic/Task/Bug ladder, and the `sdlc-mapping.md` that binds it. Trigger when setting a repository up for issues, writing or auditing an `sdlc-mapping.md`, asking how issues, labels, boards or status work or whether an issue is ready, and reporting up to a person.
 ---
 
 ## The ladder
@@ -60,13 +60,9 @@ Work starts only on a Task or Bug in Ready, highest Priority first, `gh issue li
 | `delegator` | what the delegate cannot own: a stage's escalation or stop, filing an Initiative or Epic, a root issue | whoever handed the work over, the user or an agent at a wider scope; else the person who started the work, on whom the run waits |
 | `reviewer` | a PR's review | `CODEOWNERS`, else none |
 
-A **remit** is what a delegator writes when handing work down: the choices the delegate owns. A comment relying on one cites it. Each grant it carries names its exact action and target, "merge PR #N into main", and covers that one action unless it says it is standing: a permission check weighs a delegate's calls against its own brief, so a grant naming only a verb clears nothing. A choice is the delegate's when nobody outside its unit has to agree, [`elegance`'s scope test](../elegance/references/scope.md#which-tier-is-this), or when the remit hands it down; otherwise it escalates. Changing how the plan is carried out stays with the delegate; changing the plan escalates one tier, to a person only where that tier is theirs or the change settles a stop. Deferring scope is a person's word; inside its remit an agent decides reversible operational calls itself, neither deferring nor escalating them.
+A **remit** is what a delegator writes when handing work down: the choices the delegate owns. A comment relying on one cites it. Each grant it carries names its exact action and target, "merge PR #N into main", and covers that one action unless it says it is standing: a permission check weighs a delegate's calls against its own brief, so a grant naming only a verb clears nothing, and a command chaining writes with `&&`, `;` or a loop is weighed as a whole and clears none: each write is its own command. A choice is the delegate's when nobody outside its unit has to agree, [`elegance`'s scope test](../elegance/references/scope.md#which-tier-is-this), or when the remit hands it down; otherwise it escalates. Changing how the plan is carried out stays with the delegate; changing the plan escalates. Deferring scope is a person's word; inside its remit an agent decides reversible operational calls itself, neither deferring nor escalating them.
 
 A remit hands choices down short of its **stops**, the kinds of choice, or the issues by name, that escalate however much else it hands over. Unless the remit names its own, they are a fact only a person knows, canon or ontology, policy, a message to others, a choice a person raised or its giver decided, and closing an Initiative. `designed` is applied by the issue's delegator, never by the agent whose Design proposed it.
-
-A delegate **escalates** a choice it cannot own, **consults** a person on a question whose choice stays its own, and **reports** what its delegator should know and need not answer. A delegator may **steer**, **halt** or **query** its delegate unprompted.
-
-What goes up is sized to the receiver's scope: the choice, its options and a recommendation, never the work behind them. To a person it goes as [Reporting](#reporting) says.
 
 An agent acts, or escalates in a comment:
 
@@ -79,13 +75,23 @@ An agent acts, or escalates in a comment:
 
 A request to pick an issue up is the delegator's yes to assigning.
 
+## Escalation
+
+A delegate **escalates** a choice it cannot own, **consults** a person on a question whose choice stays its own, and **reports** what its delegator should know and need not answer. A delegator may **steer**, **halt** or **query** its delegate unprompted.
+
+What goes up is sized to the receiver's scope: the choice, its options and a recommendation, never the work behind them. To a person it goes as [Reporting](#reporting) says.
+
+An escalation climbs one tier at a time. Each tier answers it within its remit or hands it to its own `delegator`, and a person, the last tier, receives only what no agent's remit reaches.
+
+A refusal climbs the same way, to the nearest `delegator` whose session holds a grant over it, which runs it.
+
 ## Handoff
 
-A session that holds none of its delegator's context, a fresh chat, an Epic's crew, an Initiative's delegator, starts from a [handoff](references/handoff.md).
+A fresh session starts from a [handoff](../handoff/SKILL.md).
 
 ## Reporting
 
-**A person's attention is spent once per item.** What goes up to a person — an escalation, a consult, a report — names each item once, in the turn it arises or changes. A later turn repeats nothing unchanged, no rolling "still for you" or "still to do", and a notice that changes nothing for the person gets no reply line.
+**A person's attention is spent once per item.** What goes up to a person — an escalation, a consult, a report — names each item once, in the turn it arises or changes. A later turn repeats nothing unchanged, no rolling "still for you" or "still to do"; what a run holds for the person is [`human-queues`](../human-queues/SKILL.md)'s.
 
 **State outside the transcript is read, not recalled.** A claim that something is merged, published, deployed, released, stopped, sent, written or exists rests on a read made this turn; one not yet read is reported as unread.
 
@@ -108,7 +114,7 @@ Each stage belongs to a skill. It runs its own checks and the mapping's Checks r
 | Ends in | When | Then |
 |---|---|---|
 | pass | every check holds, a finding applied as written among them | proceed |
-| escalate | a choice that is not the delegate's would pass it | the `delegator` takes it, climbing until it reaches an actor whose context covers it |
+| escalate | a choice that is not the delegate's would pass it | the `delegator` takes it, as [Escalation](#escalation) says |
 | stop | there is no way forward | the same climb |
 
 A comment naming a private repository lands only in a private one.
@@ -152,6 +158,8 @@ A Spike is design work carved into a Task, at any tier: its answer is confirmed 
 | Spike answered | **completed** + a `Decision:` comment, once its parent's delegator confirms the answer and it is in the body that reads it |
 
 Completion is not deviation: a plain **completed** closes with no escalation. The issue holds the problem and its Design the solution, so a Design settling what the body left open is no deviation; contradicting the body, or settling a [stop](#roles), is. `deviated` and **not planned** escalate to the `delegator`.
+
+A child's `deviated` is its own: its parent's delivery record names it, and the parent closes `deviated` only for its own departure from its Design.
 
 ## Linking an issue to its branch and PR
 

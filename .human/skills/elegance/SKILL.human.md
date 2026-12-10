@@ -53,7 +53,7 @@ The order is the point.
 
 ## The review loop
 
-At most 3 rounds, same reviewer. ⛔ At the cap a disputed span goes up with both positions to its owner.
+Same reviewer; a fresh one counts from prior verdicts. ⛔ A span returned to in a third round goes up with both positions to its owner; rounds are otherwise unlimited.
 
 ## Reading the references
 

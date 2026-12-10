@@ -8,7 +8,7 @@ Five answers → Classify edges → Cut → Decide → Pin → Waves → Briefs 
 
 ## What the work answers
 
-Units · Edges · Action · Done · Checks ([`elegance`'s loop](../elegance/SKILL.human.md#the-review-loop)). Derive a missing one and say so.
+Units · Edges · Action · Done · Checks ([`elegance`'s loop](../elegance/SKILL.human.md#the-review-loop)). Derive a missing one, saying so.
 
 ## Edges decide the cut
 

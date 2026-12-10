@@ -71,15 +71,15 @@ The grid says where an element belongs and what settles it; the reader is who de
 
 ## The review loop
 
-A review is an exchange between the party that owns the change and one that judges it, and the protocol holds whatever the standard. The owner holds the loop open: it runs the reviewer, applies findings, and sends the result back, so no round lands with anyone else. Later rounds go to the same reviewer, with the owner's reply to each finding; a reply is not a reason for the change.
+A review is an exchange between the party that owns the change and one that judges it, and the protocol holds whatever the standard. The owner holds the loop open: it runs the reviewer, applies findings, and sends the result back, so no round lands with anyone else. Later rounds go to the same reviewer, with the owner's reply to each finding; a reply is not a reason for the change. A fresh reviewer counts a span's rounds from the PR's prior verdicts and replies.
 
-At most **three rounds**. Each round, both parties say whether they want another and name the spans the exchange keeps returning to. That separates three outcomes:
+Each round, both parties say whether they want another and name the spans the exchange keeps returning to. That separates three outcomes:
 
 - **Converging** — findings shrink, move to new places, and are applied.
 - **Known disagreement** — the owner declines a finding with a reason, and the reviewer holds it.
 - **Unknown disagreement** — nobody says so, but a span returns: rewritten and flagged again, or a fix breeding a new finding there.
 
-At the cap, a disputed span goes up with both positions, to whoever owns the decision; the rest lands.
+A span returned to in a third round, the cap, goes up with both positions, to whoever owns the decision; the rest lands. Rounds are not otherwise limited: the loop ends when each finding is applied, or declined for a reason the reviewer accepts.
 
 ## Reading the references
 

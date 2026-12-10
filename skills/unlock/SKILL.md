@@ -32,4 +32,4 @@ Options return, each grounded in a precedent. The earlier solution is one candid
 
 ## Rebuild fresh
 
-When the anchor has saturated the session — its terms creep back into each restatement, or the person asks for a new context — write a prompt for a fresh session instead of rebuilding here. It carries the agreed foundations and the problem's consumers, and none of the anchored solution or the terms it coined: a session handed the anchor rebuilds it. Of [a handoff](../sdlc/references/handoff.md)'s parts, its Goal is the restated problem and Decided holds only the foundations. The person reads the prompt before it goes.
+When the anchor has saturated the session — its terms creep back into each restatement, or the person asks for a new context — write a prompt for a fresh session instead of rebuilding here. It carries the agreed foundations and the problem's consumers, and none of the anchored solution or the terms it coined: a session handed the anchor rebuilds it. Of [a handoff](../handoff/SKILL.md)'s parts, its Goal is the restated problem and Decided holds only the foundations. The person reads the prompt before it goes.
