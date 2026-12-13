@@ -30,11 +30,11 @@ Each repository's kind is its row in [`sdlc-mapping.md`](../sdlc/references/mapp
 - A first publish waits on [`dev-ci-github`'s first-release setup](../dev-ci-github/SKILL.md#release-from-a-tag).
 - **The survey** is the comment, and what a yes is given on: the version, the commit and the range; the notes; its kind's survey; what comes after it, as its kind says, each with what it must do, a consumer's as the adopt Task the Publish blocks; and what the tag sets in motion, the CI run and what serves a version that, once served, never moves.
 
-**Escalate** a lone Publish's survey until its yes, one an agent started with no Release, a repository its mapping gives no kind, and a PR in the range outside the scope. **Stop** on the tag already on another commit, a lone Publish whose plan names a one-way step, and, under a Release, on a version or commit the brief does not name.
+**Escalate** a lone Publish's survey until its yes unless a standing grant covers it, one an agent started with no Release and no such grant, a bump above the grant's largest, a repository its mapping gives no kind, and a PR in the range outside the scope. **Stop** on the tag already on another commit, a lone Publish whose plan names a one-way step, and, under a Release, on a version or commit the brief does not name.
 
 ## Change
 
-- The yes covers this Publish's survey, at its version and scope: under a Release, the Release's `designed`, given on its plan, and the Publish takes no label; alone, `designed` applied to the Publish after Plan's comment, the label and never a comment naming it.
+- The yes covers this Publish's survey, at its version and scope: under a Release, the Release's `designed`, given on its plan, and the Publish takes no label; alone, `designed` applied to the Publish after Plan's comment, by the person, or, for a library or plugin or skills, by the agent under a standing grant the person gave the cutting session that Plan's comment quotes, naming this repository and covering this bump; the label is the yes, never a comment saying so. No grant covers 1.0.0.
 - The agent tags the commit and pushes the tag, as [Release from a tag](../dev-ci-github/SKILL.md#release-from-a-tag) says, and the credential its kind names publishes: CI from the tag, never a workstation, or, for desired state in production, the person applying at the tag through [`human-steps`](../human-steps/SKILL.md#commands).
 - The run ends green, [waited on](../sdlc-author/SKILL.md#waiting), and the comment links it with the digest or integrity hash it printed. A transient failure (a runner, a registry 5xx, a rate limit) reruns: `gh run rerun RUN --failed`.
 
