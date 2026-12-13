@@ -34,7 +34,7 @@ The body holds the end state its Goal names, and a row per phase, a layer of the
 
 As few phases one-way as the end state allows, each as late as it can be. The last phase is the cleanup: flags removed, dual paths off, old code deleted, old versions retired.
 
-The Rollout's Exposure sizes every gate: soak windows, minimum waits, re-reads before an apply, a staging step where staging already runs the digest, and approvals per small change. Each wait states what it covers and why its Exposure needs it. Each Release files with its Exposure at its phase, live or greenfield, and its soak in its Done when. At greenfield, a static site takes no soak, no wait runs past about five minutes without a stated reason, and one approval carries a small change through merge and tag.
+The Rollout's Exposure sizes every gate: soak windows, minimum waits, re-reads before an apply, a staging step where staging already runs the digest, and approvals per small change. Each wait states what it covers and why its Exposure needs it. Each Release files with its Exposure at its phase, anything but greenfield reading as live, and its soak in its Done when. At greenfield, a static site takes no soak, no wait runs past about five minutes without a stated reason, and one approval carries a small change through merge and tag.
 
 At every Exposure, the phase that first goes public has its Releases blocked by a [`launch-review`](../launch-review/SKILL.md) and a security audit, each a gate Task, never run once it is live.
 
