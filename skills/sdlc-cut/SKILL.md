@@ -3,7 +3,7 @@ name: sdlc-cut
 description: Carry a Publish from its plan to served — one repository's artifact or desired state at one version, tagged at a pinned commit, built by CI or applied, read back from where it serves. Trigger when cutting, tagging or publishing a version, when a Release starts a cut or a person hands over a Publish, when a release run fails, and when checking what a registry serves.
 ---
 
-The cut's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, their comments on the Publish. Its [`delegator`](../sdlc/SKILL.md#roles) is whoever started it: an `sdlc-ship` run under a Release, else the person who handed it the Publish. A Publish takes minutes; it is [one-way](../sdlc-ship/SKILL.md#plan) only where a desired-state plan names a one-way step, which [needs a Release](../sdlc/references/production.md#the-tiers). Under a Release it has no gate of its own: the Release's yes covers its tag, and a cut never asks a person for a yes.
+The cut's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, their comments on the Publish. Its [`delegator`](../sdlc/SKILL.md#roles) is whoever started it: an `sdlc-ship` run under a Release, else the person who handed it the Publish. A Publish takes minutes; it is [one-way](../sdlc-ship/SKILL.md#plan) only where a desired-state plan names a one-way step, which [needs a Release](../sdlc/references/production.md#the-tiers). Under a Release it has no gate of its own: the Release's yes covers its tag, and a cut never asks a person for a yes. A lone Publish of a library or of plugin or skills takes its yes from the person, or from a standing grant the person gave the session that cuts, naming the repositories and the largest bump it covers; anything else waits on the person.
 
 Each stage first checks whether its result already holds, and then does not act again. Plan's comment is Change's intent and Change's is Verify's, so a replacement agent resumes from the last comment and what the world shows. Where one session runs Change and Verify, it posts one comment headed `sdlc-cut · Change · Verify`, Change's checks then Verify's.
 
@@ -34,7 +34,7 @@ Each repository's kind is its row in [`sdlc-mapping.md`](../sdlc/references/mapp
 
 ## Change
 
-- The yes covers this Publish's survey, at its version and scope: under a Release, the Release's `designed`, given on its plan, and the Publish takes no label; alone, `designed` applied to the Publish after Plan's comment, the label and never a comment naming it.
+- The yes covers this Publish's survey, at its version and scope: under a Release, the Release's `designed`, given on its plan, and the Publish takes no label; alone, `designed` applied to the Publish after Plan's comment, the label and never a comment naming it: by the person, or by the agent under a standing grant that names this repository and bump, Plan's comment quoting it.
 - The agent tags the commit and pushes the tag, as [Release from a tag](../dev-ci-github/SKILL.md#release-from-a-tag) says, and the credential its kind names publishes: CI from the tag, never a workstation, or, for desired state in production, the person applying at the tag through [`human-steps`](../human-steps/SKILL.md#commands).
 - The run ends green, [waited on](../sdlc-author/SKILL.md#waiting), and the comment links it with the digest or integrity hash it printed. A transient failure (a runner, a registry 5xx, a rate limit) reruns: `gh run rerun RUN --failed`.
 
