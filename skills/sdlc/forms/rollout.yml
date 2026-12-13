@@ -29,6 +29,6 @@ body:
     id: exposure
     attributes:
       label: Exposure
-      description: Who a fault reaches, such as greenfield, live users or regulated.
+      description: Who a fault reaches across the Rollout, such as greenfield, live users or regulated, and the Release where that changes. Each Release records its own, live or greenfield.
     validations:
       required: true
