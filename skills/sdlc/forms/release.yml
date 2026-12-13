@@ -32,3 +32,14 @@ body:
     attributes:
       label: Deploys
       description: Each environment it changes and the desired state that changes it, a Terraform root's apply as a Publish; none for a library or plugin.
+
+  - type: dropdown
+    id: exposure
+    attributes:
+      label: Exposure
+      description: "Live: users or data exist that a fault reaches. Greenfield: none yet. Under a Rollout, its Exposure at this Release's phase."
+      options:
+        - live
+        - greenfield
+    validations:
+      required: true
