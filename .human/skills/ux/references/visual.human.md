@@ -12,7 +12,7 @@
 
 - Grays tinted slightly blue; text on color tinted in its hue.
 - One hue per color across shades.
-- Dark mode: brand colors desaturated and dimmed; wiring in `dev-ui`.
+- Dark mode: brand colors desaturated, contrast kept; wiring in `dev-ui`.
 
 ## Space and depth
 
