@@ -62,6 +62,38 @@ Under Claude Code [auto mode](https://code.claude.com/docs/en/auto-mode-config),
 
 `"$defaults"` keeps the built-in entries, and `claude auto-mode config` shows the result. The check still runs on every call: the entry only marks those repositories as trusted infrastructure, not their actions as approved.
 
+### The undrawn-reply hook
+
+[`scripts/hold-undrawn.mts`](scripts/hold-undrawn.mts) is a `Stop` hook the plugin does not register. Whoever wants it adds it to their own user settings, `~/.claude/settings.json`, with the script's absolute path in a checkout of this repository:
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "node /ABSOLUTE/PATH/TO/skills/scripts/hold-undrawn.mts \"$HOME/.claude/hold-undrawn.jsonl\" --log-only"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+It measures each turn-ending reply: its words, the distinct things in it a person judges by eye, its issue-tree words, and whether it ends on an ask. The script's constants hold the thresholds. With `--log-only` it prints nothing. Without it, a reply over them is held once, with the measure and an instruction to draw, when the turn's prompt named no form and no tool in the turn drew.
+
+Each `Stop` appends one JSON line to the file the command names: `at`, `session`, `words`, `looks`, `tree`, `ask`, `asked_form`, `drew`, `after_hold`, `held` and `blocked`. `held` is the measure's verdict and `blocked` whether the reply was in fact held; a held turn stops twice, and `after_hold` marks its second line. `asked_form` is whether the turn's prompt named a form, so it is the person's answer to the line before it in the same session. `drew` is null when the transcript cannot be read, and such a turn is never held.
+
+```bash
+jq -c 'select(.held)' ~/.claude/hold-undrawn.jsonl
+```
+
+To remove it, delete that `Stop` entry. The log is the one file it leaves.
+
 ## Changing a skill
 
 Run `claude --plugin-dir .` from a checkout to load your working tree in place of the installed plugin. A change reaches consumers only in a release, which raises `version` in [`plugin.json`](.claude-plugin/plugin.json).
