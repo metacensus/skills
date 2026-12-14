@@ -17,7 +17,7 @@ How a page behaves as it loads, takes input, waits and fails: the mechanics that
 
 ## Waiting and failing
 
-- **Every request has an error state with a retry**: the timeout from [`dev-ui`'s session seam](../../dev-ui/SKILL.md#generated-clients-only) ends the spinner, the message says what failed, and a retry button sends the request again, since an endless spinner leaves the task open with no way to finish it, the [Zeigarnik effect](laws.md#zeigarnik-effect), and failure is a moment the whole visit is remembered by, the [Peak-end rule](laws.md#peak-end-rule).
+- **Every request has an error state with a retry**: the timeout from [`dev-ui`'s session seam](../../dev-ui/SKILL.md#generated-clients-only) ends the spinner, the message says what failed, and a retry sends the request again. An endless spinner leaves the task open ([Zeigarnik effect](laws.md#zeigarnik-effect)), and failure is what the visit is remembered by ([Peak-end rule](laws.md#peak-end-rule)).
 - **A toast's timer pauses while it is hovered or holds focus**, so it cannot vanish under the person reading it, and resumes when they leave.
-- **A toast's duration defaults to scale with its text**: about 1 second per 3 words and never under 4 seconds, which a surface tunes to its readers.
+- **A toast stays about 1 second per 3 words, never under 4 seconds**, by default; a surface tunes it to its readers.
 - **An error that needs action is never a toast**: it stays in place, beside what it concerns, in a `role="alert"` notice until it is resolved, since a message that times out cannot be acted on.

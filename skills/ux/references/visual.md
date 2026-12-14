@@ -1,6 +1,6 @@
 # Visual craft
 
-Small rules of type, color, space and layout that make a screen look deliberate and read in the right order. Where a value is marked a default, it is a starting point the design system may move.
+Small rules of type, color, space and layout that make a screen look deliberate and read in the right order.
 
 ## Type
 

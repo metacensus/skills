@@ -20,7 +20,7 @@ When to animate, how fast, along which curve, and the touches that make movement
 ## Origin and path
 
 - **Start a scale-in from 0.9–0.95 by default, with opacity from 0**, since nothing real grows from a point, and an element scaled from 0 reads as popping out of nowhere.
-- **Grow a popover from the button that opened it**: its `transform-origin` sits on the trigger's side, which a positioning library usually exposes as a variable, since the motion ties the panel to its cause, as [Uniform connectedness](laws.md#uniform-connectedness) says a link does.
+- **Grow a popover from the button that opened it**: its `transform-origin` sits on the trigger's side, which a positioning library usually exposes as a variable, since the motion ties the panel to its cause.
 - **Swap elements in place**: a copy icon becoming a check, or one label replacing another, crossfades within the same box, since the eye stays on one spot and the layout holds still.
 - **Blur through an icon change**: the outgoing and incoming icons crossfade with a brief blur of a few pixels and a slight scale, since the blur hides the frames where both shapes overlap and the change reads as one shape becoming another, as the [Law of Prägnanz](laws.md#law-of-prägnanz) predicts.
 - **Move along an arc**: something travelling across the screen animates its x and y on different curves so its path bends, since thrown things arc and a straight diagonal looks mechanical.
@@ -35,7 +35,7 @@ When to animate, how fast, along which curve, and the touches that make movement
 
 ## Finishing touches
 
-- **Roll a changing number like an odometer**: each digit slides vertically to its new value, set in `font-variant-numeric: tabular-nums` so the width holds, since the direction shows whether it rose or fell, and details like this make an interface feel more usable, as the [Aesthetic-usability effect](laws.md#aesthetic-usability-effect) says.
+- **Roll a changing number like an odometer**: each digit slides vertically to its new value, set in `font-variant-numeric: tabular-nums` so the width holds, since the direction shows whether it rose or fell.
 - **Fix shaky animation at its cause**, since a jitter undoes the care of every rule above:
   - animate `transform` and `opacity` only, which the compositor runs off the main thread without laying the page out again each frame;
   - set `will-change: transform` only on an element that still jitters, and drop it when the animation ends, since each one holds a layer in memory;

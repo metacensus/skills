@@ -5,6 +5,8 @@ description: Shape what a person reads so its layout carries the information bef
 
 **A person sees the shape before reading the words.**
 
+An interface's screens and the copy on its controls are [`ux`](../ux/SKILL.md)'s.
+
 ## Families
 
 | Family | Members | Device | Form |
