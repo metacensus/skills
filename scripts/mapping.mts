@@ -1,20 +1,24 @@
 #!/usr/bin/env node
 /* The one reader of markdown a script takes as data. A script names a section, the table under a
- * `## <section>` heading; its rows are the lines after that table's separator, each cell trimmed and its
- * backticks stripped. A row with a cell beginning with `Hole`, past any emphasis, is undecided: it comes
- * back apart from the rows, and the script takes its schema's default for it and reports it. `—` is an
- * empty cell, whose meaning is the schema's. Nothing outside a named section's table is read. */
+ * `## <section>` heading; its columns are the line above that table's separator and its rows the lines
+ * after, each cell trimmed and its backticks stripped. A row with a cell beginning with `Hole`, past any
+ * emphasis, is undecided: it comes back apart from the rows, and the script takes its schema's default
+ * for it and reports it. `—` is an empty cell, whose meaning is the schema's. Nothing outside a named
+ * section's table is read. */
 import { readFileSync, realpathSync } from "node:fs";
 
 const lines = (text: string) => text.replace(/\r\n/g, "\n").split("\n");
 
+export const isHole = (cell: string) => cell.replace(/^[*_]+/, "").startsWith("Hole");
+
 /** The first table under `## <section>`; a later one in the section is not read. */
-export function table(text: string, section: string): { rows: string[][]; holes: string[][] } {
+export function table(text: string, section: string): { columns: string[]; rows: string[][]; holes: string[][] } {
+  let columns: string[] = [];
   const rows: string[][] = [];
   const holes: string[][] = [];
   const all = lines(text);
   let at = all.indexOf(`## ${section}`) + 1;
-  if (!at) return { rows, holes };
+  if (!at) return { columns, rows, holes };
   while (at < all.length && !all[at].startsWith("|") && !all[at].startsWith("## ")) at++;
   let body = false;
   for (; at < all.length && all[at].startsWith("|"); at++) {
@@ -22,11 +26,11 @@ export function table(text: string, section: string): { rows: string[][]; holes:
       body = true;
       continue;
     }
-    if (!body) continue;
     const cells = all[at].replace(/^\||\|$/g, "").split("|").map((c) => c.trim().replaceAll("`", ""));
-    (cells.some((c) => c.replace(/^[*_]+/, "").startsWith("Hole")) ? holes : rows).push(cells);
+    if (!body) columns = cells;
+    else (cells.some(isHole) ? holes : rows).push(cells);
   }
-  return { rows, holes };
+  return { columns, rows, holes };
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === import.meta.filename) {

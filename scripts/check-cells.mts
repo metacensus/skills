@@ -6,10 +6,12 @@
  * `mapping.mts`: a location type from the grid's location key, then its path globs. Every location
  * type needs a row; one with no globs, or a hole, is reached by no path; the longest matching glob wins.
  *
- * It also runs `check-twins.mts`, this repository's twin rule. */
+ * It also runs `check-twins.mts`, this repository's twin rule, and `check-docset.mts`, the docset skill's
+ * mapping rule over that repository's `docset-mapping.md`. */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { MAX_WORDS as DOCSET_MAX_WORDS, docsetErrors } from "./check-docset.mts";
 import { twinErrors } from "./check-twins.mts";
 import { table } from "./mapping.mts";
 
@@ -203,6 +205,11 @@ for (const file of files) {
 const twins = twinErrors();
 for (const [where, msg] of twins.errors) err(where, msg);
 
+/* ---------------------------------------------------------- the docset map */
+
+const docset = docsetErrors(ROOT);
+for (const [where, msg] of docset.errors) err(where, msg);
+
 /* ------------------------------------------------------------------ --diff */
 
 const defaultBranch = () => git("symbolic-ref", "--short", "refs/remotes/origin/HEAD").trim().replace(/^origin\//, "") || "main";
@@ -272,6 +279,7 @@ if (unreachable.length) console.log(`\n  no path reaches ${unreachable.join(", "
 console.log(
   `\n${cellCount} cells · ${files.length} files · ${linkCount} links · ` +
     `${mappingFound ? `map ${mapWords}/${MAPPING.maxWords} words` : "no mapping"} · ${twins.twins} twins · ` +
+    `${docset.words === null ? "no docset map" : `docset map ${docset.words}/${DOCSET_MAX_WORDS} words`} · ` +
     `${errors.length} error(s)`,
 );
 process.exit(errors.length ? 1 : 0);
