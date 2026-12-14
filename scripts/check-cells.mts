@@ -11,7 +11,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { MAX_WORDS as DOCSET_MAX_WORDS, docsetErrors } from "./check-docset.mts";
+import { docsetErrors } from "./check-docset.mts";
 import { twinErrors } from "./check-twins.mts";
 import { table, words } from "./mapping.mts";
 
@@ -279,7 +279,7 @@ if (unreachable.length) console.log(`\n  no path reaches ${unreachable.join(", "
 console.log(
   `\n${cellCount} cells · ${files.length} files · ${linkCount} links · ` +
     `${mappingFound ? `map ${mapWords}/${MAPPING.maxWords} words` : "no mapping"} · ${twins.twins} twins · ` +
-    `${docset.words === null ? "no docset map" : `docset map ${docset.words}/${DOCSET_MAX_WORDS} words`} · ` +
+    `${docset.summary} · ` +
     `${errors.length} error(s)`,
 );
 process.exit(errors.length ? 1 : 0);

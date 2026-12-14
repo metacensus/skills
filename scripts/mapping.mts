@@ -29,18 +29,20 @@ export function headings(text: string): { level: number; title: string; at: numb
   return found;
 }
 
-/** The first table under the section's heading; a later one in the section is not read. */
+/** The first table in the section, its subsections included; a later one is not read. */
 export function table(text: string, section: string): { columns: string[]; rows: string[][]; holes: string[][] } {
   let columns: string[] = [];
   const rows: string[][] = [];
   const holes: string[][] = [];
   const all = lines(text);
-  const heading = headings(text).find((h) => h.title === section);
-  if (!heading) return { columns, rows, holes };
-  let at = heading.at + 1;
-  while (at < all.length && !all[at].startsWith("|") && !/^#{1,6}\s/.test(all[at])) at++;
+  const found = headings(text);
+  const i = found.findIndex((h) => h.title === section);
+  if (i < 0) return { columns, rows, holes };
+  const end = found.slice(i + 1).find((h) => h.level <= found[i].level)?.at ?? all.length;
+  let at = found[i].at + 1;
+  while (at < end && !all[at].startsWith("|")) at++;
   let body = false;
-  for (; at < all.length && all[at].startsWith("|"); at++) {
+  for (; at < end && all[at].startsWith("|"); at++) {
     if (/^[\s|:-]+$/.test(all[at])) {
       body = true;
       continue;

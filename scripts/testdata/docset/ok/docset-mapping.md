@@ -25,6 +25,10 @@ A fenced heading is not a section.
 
 ## Settings
 
+```sh
+# A fenced heading between a section and its table does not end the section.
+```
+
 | Setting | Value |
 |---|---|
 | `renderer` | the docs site |

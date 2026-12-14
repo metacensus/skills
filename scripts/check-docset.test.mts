@@ -25,3 +25,9 @@ test("a malformed mapping fails on each fault, naming its row", () => {
     '## Settings row ordering: Setting is "ordering"; it is one of renderer, order, reference',
   ].sort());
 });
+
+test("a Roots table with wrong columns is refused once, its panes not with it", () => {
+  assert.deepEqual(fixture("roots-columns"), [
+    "## Roots's columns are [Root, Name, Layout, Members, Address, Holds]; they are [Root, Name, Layout, Members, Address, Holds, Says]",
+  ]);
+});
