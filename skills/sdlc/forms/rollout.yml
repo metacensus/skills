@@ -7,7 +7,7 @@ body:
       value: |
         Conventions: [the `sdlc` skill](https://github.com/metacensus/skills/blob/main/skills/sdlc/SKILL.md).
 
-        Its Releases are sub-issues (`gh issue edit RELEASE --parent THIS`), each blocked by exactly the earlier Release or gate Task it needs; it takes no parent. Its plan lives in the body.
+        Its Releases are sub-issues (`gh issue edit RELEASE --parent THIS`), each blocked by exactly the earlier Release or gate Task it needs; its parent, if any, is a Triumph. Its plan lives in the body.
 
   - type: textarea
     id: goal
