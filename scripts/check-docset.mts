@@ -38,7 +38,7 @@ function rule(): Rule | string {
   const bullet = (start: string) => page.split("\n").find((l) => l.startsWith(`- ${start}`)) ?? "";
   const keysOf = (label: string) => [...bullet(`**${label}**:`).matchAll(/`([^`]+)`/g)].map((m) => m[1]);
   const columns: Record<string, string[]> = Object.fromEntries(
-    table(page, "The mapping").rows.map(([section, cell]) => [section.replace(/^## /, ""), columnNames(cell)]),
+    table(page, "The mapping").rows.map(([section, cell]) => [section.replace(/^## /, ""), columnNames(cell ?? "")]),
   );
   const found: Rule = {
     columns,

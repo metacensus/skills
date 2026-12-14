@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* The one reader of markdown a script takes as data. A script names a section, the table under its
- * heading, at any level and outside a fenced block; its columns are the line above that table's
- * separator and its rows the lines after, each cell trimmed, its backticks stripped and `\|` read as `|`.
+ * heading outside a fenced block, a `##` one if any matches and else one at any level; its columns are
+ * the line above that table's separator and its rows the lines after, each cell trimmed, its backticks
+ * stripped and `\|` read as `|`.
  * A row with a cell beginning with `Hole`, past any emphasis, is undecided: it comes back apart from the
  * rows, and the script takes its schema's default for it and reports it. `—` is an empty cell, whose
  * meaning is the schema's. Nothing outside a named section's table is read. */
@@ -36,7 +37,8 @@ export function table(text: string, section: string): { columns: string[]; rows:
   const holes: string[][] = [];
   const all = lines(text);
   const found = headings(text);
-  const i = found.findIndex((h) => h.title === section);
+  const level2 = found.findIndex((h) => h.title === section && h.level === 2);
+  const i = level2 >= 0 ? level2 : found.findIndex((h) => h.title === section);
   if (i < 0) return { columns, rows, holes };
   const end = found.slice(i + 1).find((h) => h.level <= found[i].level)?.at ?? all.length;
   let at = found[i].at + 1;

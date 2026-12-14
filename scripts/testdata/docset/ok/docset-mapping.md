@@ -6,6 +6,10 @@
 A fenced heading is not a section.
 ```
 
+### Roots
+
+A lower heading with a section's title is not that section.
+
 ## Roots
 
 | Root | Name | Layout | Members | Address | Holds | Says |
