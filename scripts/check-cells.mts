@@ -13,7 +13,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { MAX_WORDS as DOCSET_MAX_WORDS, docsetErrors } from "./check-docset.mts";
 import { twinErrors } from "./check-twins.mts";
-import { table } from "./mapping.mts";
+import { table, words } from "./mapping.mts";
 
 const SKILL = join(import.meta.dirname, "..", "skills", "elegance");
 
@@ -171,7 +171,7 @@ const needsReview = (location: string) => enforcementOfLocation.get(location) !=
 
 let mapWords = 0;
 if (mappingFound) {
-  mapWords = mappingSrc.replace(/\]\([^)]*\)/g, "]").split(/\s+/).filter(Boolean).length;
+  mapWords = words(mappingSrc);
   if (mapWords > MAPPING.maxWords) err(mappingName, `${mapWords} words; a map holds at most ${MAPPING.maxWords}`);
 }
 
