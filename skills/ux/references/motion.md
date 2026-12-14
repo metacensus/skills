@@ -28,7 +28,7 @@ When to animate, how fast, along which curve, and the touches that make movement
 
 ## Touch and hover
 
-- **Scale a pressed button to 0.97** on `:active`, over about 100–150 ms, since the press answers the finger before anything else happens.
+- **Scale a pressed button to 0.97** on `:active`, over about 100–150 ms by default, since the press answers the finger before anything else happens.
 - **Put the hover on a parent that does not move**: the hover selector sits on a still wrapper and the transform on its child, since an element that moves under the cursor slides out from under it and flickers between hovered and not.
 - **Scope hover styles to `@media (hover: hover) and (pointer: fine)`**, since a touchscreen applies hover on tap and leaves it stuck afterwards.
 - **A small control's tap area** is [the behaviour chapter's](behaviour.md).
@@ -39,5 +39,5 @@ When to animate, how fast, along which curve, and the touches that make movement
 - **Fix shaky animation at its cause**, since a jitter undoes the care of every rule above:
   - animate `transform` and `opacity` only, which the compositor runs off the main thread without laying the page out again each frame;
   - set `will-change: transform` only on an element that still jitters, and drop it when the animation ends, since each one holds a layer in memory;
-  - keep translations on whole pixels, and let an element that scales own its layer, since text re-rasterized at fractional positions shimmers;
+  - keep translations on whole pixels, since text re-rasterized at fractional positions shimmers;
   - animate a stable parent rather than an element whose own size or content is changing.
