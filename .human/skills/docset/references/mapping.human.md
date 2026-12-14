@@ -8,3 +8,5 @@
 |Checks|Check, Command, Where|
 
 `Hole`: undecided; default applies, reported. A check without a row is done by hand.
+
+`check-cells.mts` refuses a malformed mapping, naming the row.
