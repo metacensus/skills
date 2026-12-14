@@ -1,12 +1,13 @@
 ---
 name: sdlc
-description: The issue lifecycle on the Initiative/Epic/Task/Bug ladder, and the `sdlc-mapping.md` that binds it. Trigger when setting a repository up for issues, writing or auditing an `sdlc-mapping.md`, asking how issues, labels, boards or status work or whether an issue is ready, and reporting up to a person.
+description: The issue lifecycle on the Triumph/Initiative/Epic/Task/Bug ladder, and the `sdlc-mapping.md` that binds it. Trigger when setting a repository up for issues, writing or auditing an `sdlc-mapping.md`, asking how issues, labels, boards or status work or whether an issue is ready, and reporting up to a person.
 ---
 
 ## The ladder
 
 | Jira | GitHub | Notes |
 |---|---|---|
+| **Triumph** | Issue `type: Triumph` | A named outcome, a stage of the roadmap: the Initiatives that build it and the Rollouts that put it live; the only parent an Initiative or Rollout takes, and it takes none. Body: [its form](forms/triumph.yml). |
 | **Initiative** | Issue `type: Initiative` | A finish line: one outcome. Holds the Epics that exist for it, two or more by preference; the only parent an Epic takes. One held for a later stage holds only work that waits for it. Body: [its form](forms/initiative.yml). |
 | **Epic** | Issue `type: Epic` | Weeks. Holds Tasks. |
 | **Story / Task** | Issue `type: Task` | Minutes to days. One PR. |
@@ -23,8 +24,8 @@ A Task files where its PR lands, unless whoever carries the Epic keeps it beside
 
 | Mechanism | Carries |
 |---|---|
-| **Type** | Initiative / Epic / Task / Bug, and Publish / Release / Rollout, set org-wide; no others. Outside an organization, the title states it. |
-| **Parent / sub-issue** | An Epic's parent, if any, is an Initiative; a Task's or Bug's, an Epic: `gh issue edit N --parent P`, cross-repo within one account. |
+| **Type** | Triumph / Initiative / Epic / Task / Bug, and Publish / Release / Rollout, set org-wide; no others. Outside an organization, the title states it. |
+| **Parent / sub-issue** | An Initiative's or Rollout's parent, if any, is a Triumph; an Epic's, an Initiative; a Task's or Bug's, an Epic: `gh issue edit N --parent P`, cross-repo within one account. |
 | **Dependency** | `blocked by` / `blocking`: the issue cannot start while its blocker is open, `gh issue edit N --add-blocked-by M`. A wait to finish is never linked; it is checked where the issue closes. An agent reads a blocker typed Publish, Release or Rollout by title and state alone, and never walks its blockers. |
 | **Production** | Work relates to a Publish, Release or Rollout by `blocked by` alone, as [production](references/production.md) says: read it when work ships in, adopts, or is blocked by one. |
 | **Label** | Three roles, named by the [mapping](#the-mapping): `ready` (see [Ready](#status)), `designed` (a person can read the issue alone and know what will be built) and `deviated` (see [Closing](#closing)). |

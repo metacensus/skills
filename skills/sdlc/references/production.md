@@ -8,7 +8,7 @@ The tiers that change production, beside [the ladder](../SKILL.md#the-ladder)'s 
 |---|---|---|
 | **Publish** (version) | Issue `type: Publish` | Task tier: one repository's artifact out at one version, of [a kind](../../sdlc-cut/SKILL.md#kinds), carried by [`sdlc-cut`](../../sdlc-cut/SKILL.md). Its parent is a Release where one is needed, always where its plan names a one-way step; else it stands alone, handed over by a person, its yes `designed` on it, and its adoption tracked by its consumers' adopt Tasks. The work it ships blocks it. |
 | **Release** (cross-project release) | Issue `type: Release` | Epic tier, optional: one cohesive change to production, its Publishes plus deploys in one go, carried by [`sdlc-ship`](../../sdlc-ship/SKILL.md). Used where its Publishes, code and apply, must hold their order or rollback as one change, or a version's yes or adoption needs a record of its own: a cold `plan-check`, or a Done when for `live-check`. It records its Exposure, live or greenfield. Its parent, if any, is a Rollout. |
-| **Rollout** | Issue `type: Rollout` | Initiative tier, optional, used only where Releases need ordering: Releases with time and conditions between them, carried by [`sdlc-campaign`](../../sdlc-campaign/SKILL.md). No parent. |
+| **Rollout** | Issue `type: Rollout` | Initiative tier, optional, used only where Releases need ordering: Releases with time and conditions between them, carried by [`sdlc-campaign`](../../sdlc-campaign/SKILL.md). Its parent, if any, is a Triumph. |
 
 | Edge | From → to | Kind |
 |---|---|---|
@@ -16,7 +16,7 @@ The tiers that change production, beside [the ladder](../SKILL.md#the-ladder)'s 
 | ships | Publish → the Epic it ships, or its Tasks where they ship apart | `blocked by` |
 | adopts | a consumer's Task → the Publish it adopts | `blocked by` |
 
-A Publish's parent, if any, is a Release, and a Release's, if any, a Rollout; a Rollout takes none, and none of the three parents work. A Publish files in the repository it publishes; a Release or Rollout, as an Initiative does. One Publish holds one repository version: a version moving to another Release takes its Publish along, re-parented, and a second filed for it closes as a duplicate of the first.
+A Publish's parent, if any, is a Release, and a Release's, if any, a Rollout; a Rollout's, if any, a Triumph, and none of the three parents work. A Publish files in the repository it publishes; a Release or Rollout, as an Initiative does. One Publish holds one repository version: a version moving to another Release takes its Publish along, re-parented, and a second filed for it closes as a duplicate of the first.
 
 ## Shipping
 
