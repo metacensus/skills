@@ -1,9 +1,9 @@
 ---
 name: ux
-description: How an interface looks, reads and behaves for the person using it — the laws of UX, visual craft, persuasion held back, interaction behaviour, motion. Trigger when designing, building, reviewing or critiquing a UI's layout, type, color, spacing, forms and controls, the copy on its controls, or its loading, error and empty states; when adding or tuning an animation or transition; and when a design or its copy may lean on a persuasion lever.
+description: How an interface looks, reads and behaves for the person using it. Trigger when designing, building, reviewing or critiquing a UI's layout, type, color, spacing, forms, controls and their copy, or its loading, error and empty states; when adding or tuning an animation; and when a design or its copy may lean on a persuasion lever.
 ---
 
-Each chapter holds its rules; the laws are the reasons the other four cite. How a UI is built, served and tested is [`dev-ui`](../dev-ui/SKILL.md)'s.
+Each chapter holds its rules; a value marked a default is a starting point the design system may move; the laws are the reasons the others cite where a rule has one. How a UI is built, served and tested is [`dev-ui`](../dev-ui/SKILL.md)'s.
 
 | Chapter | Holds | Read when |
 |---|---|---|

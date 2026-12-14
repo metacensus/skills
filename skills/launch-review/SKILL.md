@@ -21,7 +21,7 @@ Every response carries them, the 404 included.
 ## Canonical host
 
 - **The origin is set once in config** (`https://www.example.org`). Each page's `rel=canonical` and `og:url` derive from it and the path, with the trailing slash the server redirects to; the 404 names none.
-- **Every shared page shows a preview**: `og:title`, `og:description` and an `og:image`, a 1200×630 default set once site-wide and overridable per page, so a link pasted anywhere shows a card.
+- **Every shared page shows a preview**: `og:title`, `og:description` and an `og:image` at an absolute URL, a 1200×630 default set once site-wide and overridable per page, so a link pasted anywhere shows a card.
 - The apex redirects to the canonical host.
 - Each page has its own `<title>`.
 - **Proof**: a build test over every built page.

@@ -1,4 +1,4 @@
-> How an interface looks, reads and behaves; the laws are the reasons.
+> How an interface looks, reads and behaves; the laws give reasons, and a default may move.
 
 |Chapter|Read when|
 |---|---|
