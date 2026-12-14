@@ -4,7 +4,7 @@
 
 Test: would they still choose it seeing the lever? Is every claim true now? Then one per screen, never stacked.
 
-| Lever | Honest only when |
+| Lever | Honest when |
 |---|---|
 | Variable reward | content arrives on its own schedule |
 | Loss aversion | the loss is real |
@@ -14,12 +14,12 @@ Test: would they still choose it seeing the lever? Is every claim true now? Then
 | IKEA effect | the work leaves with the person |
 | Decoy effect | never |
 | Commitment | each step is fair alone |
-| Sunk cost | never as pressure |
+| Sunk cost | never |
 | Endowed progress | the progress is real |
 | Curiosity gap | the summary answers |
 | Framing | it is the frame needed to judge |
 | Loading the trigger | the default serves the person |
-| Fresh start | the person asked for the reset |
+| Fresh start | a skippable offer; no data reset |
 | Tamagotchi effect | never |
 | Scarcity | the limit is real |
 | Status | it records real contribution |
