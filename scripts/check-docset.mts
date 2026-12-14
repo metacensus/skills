@@ -1,11 +1,6 @@
-/* The `docset` skill's mapping rule. The page that states it, `skills/docset/references/mapping.md`,
- * gives the sections and their columns in its table, the Settings and Checks keys in its bullets, and the
- * word limit; a `docset-mapping.md` at a repository's root is held to them, read through `mapping.mts`.
- * The values a Roots or Panes cell may take are held here. A cell beginning with `Hole` takes any value;
- * its row is still held to its key and its count of cells. The page is read only where a mapping exists,
- * and a page no longer in the form read here is that mapping's one error.
- *
- * Importing it runs nothing; `check-cells.mts` calls `docsetErrors`. */
+/* The `docset` skill's mapping rule: the sections, columns, Settings and Checks keys and word limit come from
+ * `skills/docset/references/mapping.md`; the values a Roots or Panes cell may take are held here.
+ * A cell beginning with `Hole` takes any value; its row is still held to its key and its count of cells. */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { headings, isHole, table, words as countWords } from "./mapping.mts";
