@@ -9,6 +9,7 @@ Fires: a front-end repo's build config, base path, Dockerfile, styling, dependen
 |[`dev-ui-react`](../dev-ui-react/SKILL.human.md)|React apps and plugins|
 |[`dev-ui-testing`](../dev-ui-testing/SKILL.human.md)|testing a UI|
 |[`dev-ci-github`](../dev-ci-github/SKILL.human.md)|CI and release|
+|[`ux`](../ux/SKILL.human.md)|how an interface looks, reads and behaves|
 
 ```
 Image → Base path → Headers → Tokens → Versions → Clients → Forms → Build gate → Align

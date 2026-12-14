@@ -21,6 +21,7 @@ Every response carries them, the 404 included.
 ## Canonical host
 
 - **The origin is set once in config** (`https://www.example.org`). Each page's `rel=canonical` and `og:url` derive from it and the path, with the trailing slash the server redirects to; the 404 names none.
+- **Every shared page shows a preview**: `og:title`, `og:description` and an `og:image`, a 1200×630 default set once site-wide and overridable per page, so a link pasted anywhere shows a card.
 - The apex redirects to the canonical host.
 - Each page has its own `<title>`.
 - **Proof**: a build test over every built page.
@@ -74,7 +75,7 @@ Every response carries them, the 404 included.
 
 ## Visual pass
 
-- **A person walks every route on staging**, enumerated as [`dev-ui`](../dev-ui/SKILL.md#aligning-a-surface-to-a-design-system) does: desktop and 375px, light and dark, print, every link followed and every form sent.
+- **A person walks every route on staging**, enumerated as [`dev-ui`](../dev-ui/SKILL.md#aligning-a-surface-to-a-design-system) does: desktop and 375px, light and dark, print, every link followed and every form sent, each screen read against [`ux`](../ux/SKILL.md).
 - Each finding is fixed or filed.
 - **Proof**: the person's sign-off.
 
