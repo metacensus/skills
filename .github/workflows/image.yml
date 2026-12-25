@@ -23,12 +23,14 @@
 #
 # | Event          | registry: ecr                                                                       | registry: dockerhub                 |
 # |----------------|-------------------------------------------------------------------------------------|-------------------------------------|
-# | pull_request   | check: build for the runner, the checks step, the test                              | the same                            |
-# | push to main   | check, then publish: push by digest, test it per platform, tag sha-<7> and main     | check                               |
-# | schedule       | check, then publish a fresh build, moving main alone                                | check                               |
+# | pull_request   | check: build for amd64, the checks step, the test                                   | the same                            |
+# | push to main   | check, beside build: push each platform by digest and test it; then publish: tag    | check                               |
+# |                | sha-<7> and main, one index by digest when more than one platform is named          |                                     |
+# | schedule       | the same from a fresh build, moving main alone                                      | check                               |
 # | v* tag         | release: tag this commit's sha-<7> image, and copy it to Docker Hub with dockerhub  | check, then build and push the tag  |
 #
 # `main` moves only while the commit is main's head. With staging-deployment set, a push tags main, restarts that Deployment under STAGING_ROLLOUT_ROLE_ARN, waits for its rollout, and only then tags sha-<7>: a sha- image is one staging ran, which is what a release may promote.
+# A public repository builds arm64 on GitHub's arm64 runner, a private one under QEMU; each image and platform keeps its own buildx cache.
 # Docker Hub's `latest` moves only to the highest version tag without a prerelease suffix.
 #
 # Variables, read from the caller and required by the events that use them: MAIN_IMAGE_ROLE_ARN and AWS_REGION (ECR), STAGING_ROLLOUT_ROLE_ARN (staging-deployment), DOCKERHUB_OIDC_CONNECTIONID (Docker Hub).
@@ -94,9 +96,12 @@ jobs:
   preflight:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     outputs:
       images: ${{ steps.images.outputs.images }}
       pushed: ${{ steps.images.outputs.pushed }}
+      builds: ${{ steps.images.outputs.builds }}
     steps:
       - name: Fill each entry's defaults
         id: images
@@ -105,6 +110,8 @@ jobs:
           TEST: ${{ inputs.test }}
           BUILD_ARGS: ${{ inputs.build-args }}
           STAGING: ${{ inputs.staging-deployment }}
+          PLATFORMS: ${{ inputs.platforms }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           images=$(jq -c --arg test "$TEST" --arg args "$BUILD_ARGS" 'map(
             if (.name // "") == "" then error("an entry has no name") else . end
@@ -115,8 +122,13 @@ jobs:
             echo "::error title=One image for staging::staging-deployment restarts one Deployment, so it takes exactly one published entry"
             exit 1
           fi
-          echo "images=$images" >> "$GITHUB_OUTPUT"
-          echo "pushed=$pushed" >> "$GITHUB_OUTPUT"
+          # A public repository's arm64 builds on GitHub's arm64 runner; a private one's, which has none, under QEMU.
+          private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          builds=$(jq -c --arg platforms "$PLATFORMS" --argjson private "$private" '[.[] as $i
+            | ($platforms | split(",") | map(gsub("\\s"; "")) | .[]) as $p
+            | ($p == "linux/arm64" and ($private | not)) as $native
+            | $i + {platform: $p, slug: ($p | gsub("/"; "-")), runner: (if $native then "ubuntu-24.04-arm" else "ubuntu-latest" end), qemu: ($p != "linux/amd64" and ($native | not))}]' <<<"$pushed")
+          { echo "images=$images"; echo "pushed=$pushed"; echo "builds=$builds"; } >> "$GITHUB_OUTPUT"
 
       - name: Require the variables this event uses
         env:
@@ -197,6 +209,8 @@ jobs:
           build-args: ${{ matrix.image.build-args }}
           load: true
           tags: ${{ env.TAG }}
+          cache-from: type=gha,scope=${{ matrix.image.name }}-linux-amd64
+          cache-to: type=gha,mode=max,scope=${{ matrix.image.name }}-linux-amd64
           secrets: ${{ steps.app.outputs.token && format('netrc=machine github.com login x-access-token password {0}', steps.app.outputs.token) || '' }}
 
       # image.test.sh runs this step's text over its fixtures, so it reads only its env.
@@ -290,12 +304,105 @@ jobs:
           path: ${{ runner.temp }}/image.tar
           retention-days: 1
 
-  # Pushes by digest with no tag, so nothing pulls the image before it passes its test.
+  # Beside check, each platform on its own runner pushes by digest with no tag and tests that digest, so nothing pulls the image before it passes.
+  build:
+    needs: preflight
+    if: inputs.registry == 'ecr' && needs.preflight.outputs.pushed != '[]' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ${{ matrix.build.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ${{ fromJSON(needs.preflight.outputs.builds) }}
+    env:
+      ECR_REPOSITORY: ${{ github.repository_owner }}/${{ matrix.build.name }}
+    steps:
+      - *mint
+      - *checkout
+
+      - &ecr-role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.MAIN_IMAGE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - &ecr-login
+        name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+
+      # sha- tags are immutable and every build has a new digest, so a re-run for a commit already in ECR reuses its image.
+      - &existing
+        name: Look for this commit's image
+        id: existing
+        if: github.event_name == 'push'
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          if digest=$(docker buildx imagetools inspect "$REGISTRY/$ECR_REPOSITORY:sha-${GITHUB_SHA::7}" --format '{{.Manifest.Digest}}' 2>"$RUNNER_TEMP/err"); then
+            echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          elif ! grep -qi 'not found' "$RUNNER_TEMP/err"; then
+            cat "$RUNNER_TEMP/err" >&2
+            exit 1
+          fi
+
+      # Only a private repository's arm64, which has no native runner, builds under QEMU.
+      - name: Set up QEMU
+        if: steps.existing.outputs.digest == '' && matrix.build.qemu
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - *buildx
+
+      # No attestations: each platform pushes one manifest rather than an index, which the repository's untagged-image expiry cannot strip.
+      - name: Build and push by digest
+        if: steps.existing.outputs.digest == ''
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.build.context }}
+          file: ${{ matrix.build.file }}
+          target: ${{ matrix.build.target }}
+          build-args: ${{ matrix.build.build-args }}
+          platforms: ${{ matrix.build.platform }}
+          provenance: false
+          pull: ${{ github.event_name == 'schedule' }}
+          no-cache: ${{ github.event_name == 'schedule' }}
+          cache-from: type=gha,scope=${{ matrix.build.name }}-${{ matrix.build.slug }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.build.name }}-${{ matrix.build.slug }}
+          outputs: type=image,name=${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }},push-by-digest=true,name-canonical=true,push=true
+          secrets: ${{ steps.app.outputs.token && format('netrc=machine github.com login x-access-token password {0}', steps.app.outputs.token) || '' }}
+
+      - name: Test the pushed digest
+        if: steps.existing.outputs.digest == ''
+        env:
+          TEST: ${{ matrix.build.test }}
+          SERVICE_IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}@${{ steps.build.outputs.digest }}
+          SERVICE_PLATFORM: ${{ matrix.build.platform }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          NAME: ${{ matrix.build.name }}
+          SLUG: ${{ matrix.build.slug }}
+        run: |
+          docker pull --platform "$SERVICE_PLATFORM" "$SERVICE_IMAGE"
+          DOCKER_DEFAULT_PLATFORM=$SERVICE_PLATFORM bash -c "$TEST"
+          mkdir -p "$RUNNER_TEMP/builds/$NAME"
+          echo "$DIGEST" > "$RUNNER_TEMP/builds/$NAME/$SLUG"
+
+      - name: Upload the tested digest
+        if: steps.existing.outputs.digest == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ matrix.build.name }}-${{ matrix.build.slug }}
+          path: ${{ runner.temp }}/builds
+          retention-days: 1
+
+  # Tags wait on check and every platform's test; more than one platform joins into one index by digest.
   publish:
-    needs: [preflight, check]
+    needs: [preflight, check, build]
     if: inputs.registry == 'ecr' && needs.preflight.outputs.pushed != '[]' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
@@ -310,9 +417,6 @@ jobs:
     env:
       ECR_REPOSITORY: ${{ github.repository_owner }}/${{ matrix.image.name }}
     steps:
-      - *mint
-      - *checkout
-
       # A re-run of an older run must not move main back to its commit.
       - name: Check this commit is main's head
         id: head
@@ -322,87 +426,54 @@ jobs:
           head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           echo "current=$([ "$head" = "$GITHUB_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      - &ecr-role
-        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
-        with:
-          role-to-assume: ${{ vars.MAIN_IMAGE_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
-
-      - &ecr-login
-        name: Log in to ECR
-        id: ecr
-        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
-
-      - &qemu
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - *ecr-role
+      - *ecr-login
       - *buildx
+      - *existing
 
-      # sha- tags are immutable and every build has a new digest, so a re-run for a commit already in ECR reuses its image.
-      - name: Look for this commit's image
-        id: existing
-        if: github.event_name == 'push'
-        env:
-          REGISTRY: ${{ steps.ecr.outputs.registry }}
-        run: |
-          if digest=$(docker buildx imagetools inspect "$REGISTRY/$ECR_REPOSITORY:sha-${GITHUB_SHA::7}" --format '{{.Manifest.Digest}}' 2>"$RUNNER_TEMP/err"); then
-            echo "digest=$digest" >> "$GITHUB_OUTPUT"
-          elif ! grep -qi 'not found' "$RUNNER_TEMP/err"; then
-            cat "$RUNNER_TEMP/err" >&2
-            exit 1
-          fi
-
-      # No attestations: a single platform pushes one manifest rather than an index, which the repository's untagged-image expiry cannot strip.
-      - name: Build and push by digest
+      - name: Download the tested digests
         if: steps.existing.outputs.digest == ''
-        id: build
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          context: ${{ matrix.image.context }}
-          file: ${{ matrix.image.file }}
-          target: ${{ matrix.image.target }}
-          build-args: ${{ matrix.image.build-args }}
-          platforms: ${{ inputs.platforms }}
-          provenance: false
-          pull: ${{ github.event_name == 'schedule' }}
-          no-cache: ${{ github.event_name == 'schedule' }}
-          outputs: type=image,name=${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }},push-by-digest=true,name-canonical=true,push=true
-          secrets: ${{ steps.app.outputs.token && format('netrc=machine github.com login x-access-token password {0}', steps.app.outputs.token) || '' }}
+          pattern: build-${{ matrix.image.name }}-*
+          path: ${{ runner.temp }}/builds
+          merge-multiple: true
 
-      - name: Test the pushed digest on each platform
-        if: steps.existing.outputs.digest == ''
-        env:
-          TEST: ${{ matrix.image.test }}
-          PLATFORMS: ${{ inputs.platforms }}
-          SERVICE_IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}@${{ steps.build.outputs.digest }}
-        run: |
-          for platform in ${PLATFORMS//,/ }; do
-            docker pull --platform "$platform" "$SERVICE_IMAGE"
-            SERVICE_PLATFORM=$platform DOCKER_DEFAULT_PLATFORM=$platform bash -c "$TEST"
-          done
-
-      - name: Record the digest
-        id: digest
-        env:
-          DIGEST: ${{ steps.existing.outputs.digest || steps.build.outputs.digest }}
-          NAME: ${{ matrix.image.name }}
-        run: |
-          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
-          mkdir -p "$RUNNER_TEMP/digests"
-          echo "$DIGEST" > "$RUNNER_TEMP/digests/$NAME"
-
+      # The first tag pushes the index, or copies a single platform's manifest; with nothing to tag a single platform's digest still stands.
       - name: Tag main while this commit is main's head, and sha-<7> when no staging runs first
+        id: tag
         env:
           REPO: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
-          DIGEST: ${{ steps.digest.outputs.digest }}
           EXISTING: ${{ steps.existing.outputs.digest }}
           CURRENT: ${{ steps.head.outputs.current }}
           STAGING: ${{ inputs.staging-deployment }}
+          PLATFORMS: ${{ inputs.platforms }}
+          NAME: ${{ matrix.image.name }}
         run: |
+          sources=()
+          if [ -n "$EXISTING" ]; then
+            sources=("$REPO@$EXISTING")
+          else
+            for f in "$RUNNER_TEMP/builds/$NAME"/*; do sources+=("$REPO@$(cat "$f")"); done
+            want=$(tr ',' '\n' <<<"$PLATFORMS" | grep -c .)
+            [ "${#sources[@]}" = "$want" ] || { echo "::error::$NAME has ${#sources[@]} tested platforms of $want"; exit 1; }
+          fi
           tags=()
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ -z "$EXISTING" ] && [ -z "$STAGING" ]; then tags+=(--tag "$REPO:sha-${GITHUB_SHA::7}"); fi
-          if [ "$CURRENT" = true ]; then tags+=(--tag "$REPO:main"); fi
-          [ "${#tags[@]}" -gt 0 ] || exit 0
-          docker buildx imagetools create --prefer-index=false "${tags[@]}" "$REPO@$DIGEST"
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -z "$EXISTING" ] && [ -z "$STAGING" ]; then tags+=("$REPO:sha-${GITHUB_SHA::7}"); fi
+          if [ "$CURRENT" = true ]; then tags+=("$REPO:main"); fi
+          if [ "${#tags[@]}" -gt 0 ]; then
+            args=()
+            for t in "${tags[@]}"; do args+=(--tag "$t"); done
+            docker buildx imagetools create --prefer-index=false "${args[@]}" "${sources[@]}"
+            digest=$(docker buildx imagetools inspect "${tags[0]}" --format '{{.Manifest.Digest}}')
+          elif [ "${#sources[@]}" = 1 ]; then
+            digest=${sources[0]#*@}
+          else
+            exit 0
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/digests"
+          echo "$digest" > "$RUNNER_TEMP/digests/$NAME"
 
       # The rollout role may only restart this app's Deployment; with pull Always the restart runs what main points at.
       - name: Assume the staging rollout role
@@ -428,7 +499,7 @@ jobs:
         if: inputs.staging-deployment != '' && github.event_name == 'push' && steps.head.outputs.current == 'true' && steps.existing.outputs.digest == ''
         env:
           REPO: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
-          DIGEST: ${{ steps.digest.outputs.digest }}
+          DIGEST: ${{ steps.tag.outputs.digest }}
         run: docker buildx imagetools create --prefer-index=false --tag "$REPO:sha-${GITHUB_SHA::7}" "$REPO@$DIGEST"
 
       - &upload-digest
@@ -554,7 +625,7 @@ jobs:
     steps:
       - *mint
       - *checkout
-      - *qemu
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - *buildx
       - *tags
       - *dockerhub-login
