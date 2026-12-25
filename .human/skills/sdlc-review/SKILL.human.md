@@ -22,7 +22,7 @@ Precheck → Summarize → Focus → Verdict
 
 ## Focus
 
-`code-review`'s answers, then `elegance-review` on diff and PR text once `code-review` leaves only small findings, on the final head, `open-source-review` in a public repo, the mapping's Checks, Verification; unfinished blocks a pass.
+`code-review`'s answers, then `elegance-review` on diff and PR text once `code-review` leaves only small findings, on the final head, `open-source-review` in a public repo, ⛔ on `examples: none`, the mapping's Checks, Verification; unfinished blocks a pass.
 
 |Verdict|When|
 |---|---|

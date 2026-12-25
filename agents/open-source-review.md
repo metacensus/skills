@@ -11,7 +11,7 @@ You flag every span a lead reaches, then decide which flags are real. A false fl
 ## What you get
 
 - **A batch file**, in sections headed `=== <id> <path or kind>`.
-- **`leads`** and any **`examples`**, in [session scratch](../skills/open-source/references/leads.md#the-sessions-copy).
+- **`leads`** and any **`examples`**, with the sources they came from, in [session scratch](../skills/open-source/references/leads.md#the-sessions-copy).
 - **The flags already raised**, by gitleaks and the example grep, and any binaries and licensing findings.
 - **The mapping**: its exceptions, and where its examples live, which you may read.
 - **The repository.**
@@ -25,4 +25,4 @@ You change nothing.
 
 ## Report
 
-Each real flag's location and lead, and its span only where the fix needs it, grouped by lead and, from init, by place. Then the dropped flags, counted by the public meaning that cleared them, so a reader can check the drops. Then `read:` and every section id you read to its end, one per line, and `unread:` and any you did not.
+Each real flag's location and lead, and its span only where the fix needs it, grouped by lead and, from init, by place. Then the dropped flags, counted by the public meaning that cleared them, so a reader can check the drops. Then `examples:` and the sources of the examples you were handed, or `examples: none`. Then `read:` and every section id you read to its end, one per line, and `unread:` and any you did not.

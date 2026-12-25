@@ -30,7 +30,7 @@ Start [`code-review`](../../agents/code-review.md), and with it Focus's agents b
 The comment carries `code-review`'s answer to each of [its questions](../../agents/code-review.md#what-you-do). Then the checks, hardest where the answers point:
 
 - [`elegance-review`](../../agents/elegance-review.md) over the diff, title and body, on the final head only: it starts once `code-review` returns no finding but small ones, and is unchecked until then.
-- In a public repository, [`open-source`'s review](../open-source/references/review.md) over the diff, commits, names and host text: its Secrets, Examples and Licensing run here, and [`open-source-review`](../../agents/open-source-review.md) takes its Leads and Triage over one batch file, its `unread:` empty; a pull request past one agent's context splits as [Units](#a-repository-going-public) says.
+- In a public repository, [`open-source`'s review](../open-source/references/review.md) over the diff, commits, names and host text: its Secrets, Examples and Licensing run here, and [`open-source-review`](../../agents/open-source-review.md) takes its Leads and Triage over one batch file, its `unread:` empty, and its `examples: none` an escalation, since a review that read no examples has not shown the change clean; a pull request past one agent's context splits as [Units](#a-repository-going-public) says.
 - The [mapping's](../sdlc/SKILL.md#the-mapping) Checks rows scoped to review.
 - The host's `/code-review` command, where one exists.
 - The issue's Verification block exits 0 on the PR's head.

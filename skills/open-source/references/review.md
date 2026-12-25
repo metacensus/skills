@@ -10,7 +10,7 @@
 ## Order
 
 1. **Secrets** — `gitleaks git --log-opts="<base>..HEAD"`, and `gitleaks dir` over what is not yet committed.
-2. **Examples**, where there are any — the same text through `grep -F -i -f <(cut -f2 examples)`.
+2. **Examples** — the same text through `grep -F -i -f <(cut -f2 examples)`. The report names the sources the examples came from, or says `examples: none` when the mapping names none or they could not be read.
 3. **Leads** — every span a lead reaches in the same text, flagged without weighing it, an example in another form among them: an abbreviation, initials, a first name or surname alone, a slug, a handle, a misspelling. No line is left unread.
 4. **Licensing** — when the change adds a dependency, a license file, a manifest, or code from elsewhere, against [licensing.md](licensing.md).
 5. **Triage** — each flag, any binaries the change adds, and the licensing findings, judged as [What a finding is](../SKILL.md#what-a-finding-is) says.
