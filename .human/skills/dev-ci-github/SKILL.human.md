@@ -44,7 +44,7 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 - Dev-only findings: reported, never fail.
 - Workflows in `metacensus/skills`, called by SHA: `vulnerability-scan.yml`, `image-scan.yml`, `license-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`, `gitleaks.yml`.
 - `dependabot.yml`: every ecosystem; `groups` with `applies-to: version-updates`, so security PRs stand alone.
-- Auto-merge: `fetch-metadata` (`alert-lookup: true`, an App installation token or a PAT; `GITHUB_TOKEN` cannot) `ghsa-id` non-empty + `update-type` `version-update:semver-patch` + green; job needs `contents: write`, `pull-requests: write`, "Allow auto-merge" on; aggregate check required; ⛔ language runtime, base image.
+- Auto-merge: a green security patch (`ghsa-id` set, `semver-patch`), read by `fetch-metadata` with `alert-lookup: true` and an App token or PAT, never `GITHUB_TOKEN`; "Allow auto-merge" on, aggregate check required; ⛔ language runtime, base image.
 - Release-age wait: trusted publishers skip it.
 - ⚠️ Where auto-merge cannot run: `security-patch` label, a person merges.
 
@@ -56,7 +56,6 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 
 - A ruleset sets it at each repository's creation; org admins bypass; no reviews.
 - ⚠️ GitHub Free 403s private repositories until the plan allows.
-- ⛔ Never ask whether CI should block merges.
 
 ## Secrets
 
