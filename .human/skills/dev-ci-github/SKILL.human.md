@@ -43,10 +43,10 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 - Image awaiting upstream: `.trivyignore.yaml`, `statement` + `expired_at` ≤ 90 days, still listed. `report-issue`: red nightly → `security-scan` issue; green closes it.
 - Dev-only findings: reported, never fail.
 - Workflows in `metacensus/skills`, called by SHA: `vulnerability-scan.yml`, `image-scan.yml`, `license-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`, `gitleaks.yml`.
-- `dependabot.yml`: every ecosystem; `groups` with `applies-to: version-updates`, so security PRs stand alone.
+- `dependabot.yml`: every ecosystem, grouped; security updates `applies-to: security-updates` + `group-by: dependency-name` (one PR across `directories:`). Generator pins (protoc, buf, ts-proto): `ignore`d (suppresses security PRs), moved by hand; alerts and nightly scan surface advisories. TypeScript majors `ignore`d until an Epic; a breaking dependency: own group.
 - Auto-merge: a green security patch (`ghsa-id` set, `semver-patch`), read by `fetch-metadata` with `alert-lookup: true` and an App token or PAT, never `GITHUB_TOKEN`; "Allow auto-merge" on, aggregate check required; ⛔ language runtime, base image.
 - Release-age wait: trusted publishers skip it.
-- ⚠️ Where auto-merge cannot run: `security-patch` label, a person merges.
+- ⚠️ Where auto-merge cannot run: `security-patch` label, a person merges. ⛔ Base-image, image-digest, Go-patch PRs: an agent or person merges on green CI and image test.
 
 ## Licenses
 
