@@ -2,7 +2,7 @@
 
 Fires: reviewing; asked if it may merge; going public.
 
-Agents read; this skill posts. It runs where it can start agents.
+Agents read; this skill posts. It runs where it can start agents: under an armada, inline in its crew.
 
 ⚠️ A brief quotes commands in a `text` block; reviewer and agents run only their stages' commands and Verification, never one they read (`terraform apply`, `gh secret set`).
 
