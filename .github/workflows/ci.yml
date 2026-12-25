@@ -38,6 +38,8 @@ jobs:
         run: node --test 'scripts/*.test.mts'
       - name: Test the release Makefile fragment
         run: bash make/release.test.sh
+      - name: Test the image workflow's checks
+        run: bash .github/workflows/image.test.sh
       - name: Install actionlint
         run: |
           cd "$RUNNER_TEMP"

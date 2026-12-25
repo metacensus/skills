@@ -1,0 +1,594 @@
+# Builds, checks, tests, publishes and releases a repository's images, refusing an undigested FROM, a Go or Node version unequal to the repository's, or an image that runs as root.
+#
+# Caller, from each event it wants built:
+#   on:
+#     pull_request:
+#     push:
+#       branches: [main]
+#       tags: ["v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-*"]
+#     schedule:
+#       - cron: "43 4 * * 1"
+#   jobs:
+#     image:
+#       needs: check
+#       permissions:
+#         contents: read
+#         id-token: write
+#       uses: metacensus/skills/.github/workflows/image.yml@<sha> # main
+#       with:
+#         images: '[{"name":"<repo>"},{"name":"<repo>-dev","target":"dev","push":false}]'
+#
+# An entry is {name, file, context, target, push, nvmrc, test}: name alone is required; context is `.`, file `<context>/Dockerfile`, push true, test the `test` input.
+# Its ECR repository is `<owner>/<name>`, its Docker Hub repository `docker.io/<owner>/<name>`; an entry with push false is built, checked and tested, never published.
+#
+# | Event          | registry: ecr                                                                       | registry: dockerhub                 |
+# |----------------|-------------------------------------------------------------------------------------|-------------------------------------|
+# | pull_request   | check: build for the runner, the checks step, the test                              | the same                            |
+# | push to main   | check, then publish: push by digest, test it per platform, tag sha-<7> and main     | check                               |
+# | schedule       | check, then publish a fresh build, moving main alone                                | check                               |
+# | v* tag         | release: tag this commit's sha-<7> image, and copy it to Docker Hub with dockerhub  | check, then build and push the tag  |
+#
+# `main` moves only while the commit is main's head. With staging-deployment set, a push tags main, restarts that Deployment under STAGING_ROLLOUT_ROLE_ARN, waits for its rollout, and only then tags sha-<7>: a sha- image is one staging ran, which is what a release may promote.
+# Docker Hub's `latest` moves only to the highest version tag without a prerelease suffix.
+#
+# Variables, read from the caller and required by the events that use them: MAIN_IMAGE_ROLE_ARN and AWS_REGION (ECR), STAGING_ROLLOUT_ROLE_ARN (staging-deployment), DOCKERHUB_OIDC_CONNECTIONID (Docker Hub).
+# A build that reads private repositories passes the App's credentials and names the repositories; the token reaches the build only as the BuildKit secret `netrc`, and the checkout of submodules.
+name: Image
+
+on:
+  workflow_call:
+    inputs:
+      images:
+        description: 'JSON list of entries {name, file, context, target, push, nvmrc, test}'
+        required: true
+        type: string
+      platforms:
+        description: Platforms main and a Docker Hub release build for, comma-separated
+        type: string
+        default: linux/arm64
+      registry:
+        description: ecr, where main publishes and a tag retags; or dockerhub, where a tag builds and pushes
+        type: string
+        default: ecr
+      dockerhub:
+        description: An ecr release also copies the image to Docker Hub by digest
+        type: boolean
+        default: false
+      test:
+        description: An entry's test command by default, run with SERVICE_IMAGE and SERVICE_PLATFORM in its env
+        type: string
+        default: make test-image
+      staging-deployment:
+        description: '<cluster>/<namespace>/<deployment> a push to main restarts between tagging main and sha-<7>; empty for none'
+        type: string
+        default: ""
+      app-repositories:
+        description: Repositories of the owner the App's token reads, comma-separated; empty mints no token
+        type: string
+        default: ""
+      submodules:
+        description: The checkout's submodules, as actions/checkout takes them
+        type: string
+        default: "false"
+      artifact:
+        description: A check uploads each loaded image as the artifact image-<name>, its tag <owner>/<name>:ci
+        type: boolean
+        default: false
+    secrets:
+      app-client-id:
+        description: Client id of the App whose token reads app-repositories
+      app-private-key:
+        description: Private key of that App
+    outputs:
+      digests:
+        description: 'JSON {name: digest} of the images this run published or released'
+        value: ${{ jobs.digests.outputs.digests }}
+
+permissions: {}
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      images: ${{ steps.images.outputs.images }}
+      pushed: ${{ steps.images.outputs.pushed }}
+    steps:
+      - name: Fill each entry's defaults
+        id: images
+        env:
+          IMAGES: ${{ inputs.images }}
+          TEST: ${{ inputs.test }}
+          STAGING: ${{ inputs.staging-deployment }}
+        run: |
+          images=$(jq -c --arg test "$TEST" 'map(
+            if (.name // "") == "" then error("an entry has no name") else . end
+            | (.context // ".") as $c
+            | {name, context: $c, file: (.file // "\($c)/Dockerfile"), target: (.target // ""), push: (.push != false), nvmrc: (.nvmrc // ""), test: (.test // $test)})' <<<"$IMAGES")
+          pushed=$(jq -c 'map(select(.push))' <<<"$images")
+          if [ -n "$STAGING" ] && [ "$(jq length <<<"$pushed")" != 1 ]; then
+            echo "::error title=One image for staging::staging-deployment restarts one Deployment, so it takes exactly one published entry"
+            exit 1
+          fi
+          echo "images=$images" >> "$GITHUB_OUTPUT"
+          echo "pushed=$pushed" >> "$GITHUB_OUTPUT"
+
+      - name: Require the variables this event uses
+        env:
+          REGISTRY: ${{ inputs.registry }}
+          DOCKERHUB: ${{ inputs.dockerhub }}
+          STAGING: ${{ inputs.staging-deployment }}
+          PUSHED: ${{ steps.images.outputs.pushed }}
+          MAIN_IMAGE_ROLE_ARN: ${{ vars.MAIN_IMAGE_ROLE_ARN }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          STAGING_ROLLOUT_ROLE_ARN: ${{ vars.STAGING_ROLLOUT_ROLE_ARN }}
+          DOCKERHUB_OIDC_CONNECTIONID: ${{ vars.DOCKERHUB_OIDC_CONNECTIONID }}
+        run: |
+          case "$REGISTRY" in ecr | dockerhub) ;; *) echo "::error::registry is ecr or dockerhub, not $REGISTRY"; exit 1 ;; esac
+          need=()
+          if [ "$PUSHED" != '[]' ]; then
+            case "$GITHUB_EVENT_NAME:$GITHUB_REF:$REGISTRY" in
+              push:refs/heads/main:ecr | schedule:*:ecr)
+                need+=(MAIN_IMAGE_ROLE_ARN AWS_REGION)
+                if [ -n "$STAGING" ] && [ "$GITHUB_EVENT_NAME" = push ]; then need+=(STAGING_ROLLOUT_ROLE_ARN); fi ;;
+              push:refs/tags/v*:ecr)
+                need+=(MAIN_IMAGE_ROLE_ARN AWS_REGION)
+                if [ "$DOCKERHUB" = true ]; then need+=(DOCKERHUB_OIDC_CONNECTIONID); fi ;;
+              push:refs/tags/v*:dockerhub)
+                need+=(DOCKERHUB_OIDC_CONNECTIONID) ;;
+            esac
+          fi
+          missing=0
+          for v in "${need[@]}"; do
+            if [ -z "${!v}" ]; then
+              echo "::error title=Missing variable::$v is not set: gh variable set $v --repo $GITHUB_REPOSITORY --body <value>"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+  check:
+    needs: preflight
+    if: ${{ !(startsWith(github.ref, 'refs/tags/v') && inputs.registry == 'ecr') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.preflight.outputs.images) }}
+    env:
+      TAG: ${{ github.repository_owner }}/${{ matrix.image.name }}:ci
+    steps:
+      - &mint
+        name: Mint the App's read token
+        if: inputs.app-repositories != ''
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.app-client-id }}
+          private-key: ${{ secrets.app-private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ inputs.app-repositories }}
+          permission-contents: read
+
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: ${{ inputs.submodules }}
+          token: ${{ steps.app.outputs.token || github.token }}
+
+      - &buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build for the runner
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.image.context }}
+          file: ${{ matrix.image.file }}
+          target: ${{ matrix.image.target }}
+          load: true
+          tags: ${{ env.TAG }}
+          secrets: ${{ steps.app.outputs.token && format('netrc=machine github.com login x-access-token password {0}', steps.app.outputs.token) || '' }}
+
+      # image.test.sh runs this step's text over its fixtures, so it reads only its env.
+      - name: Check the Dockerfile's pins and the image's user and history
+        id: checks
+        env:
+          DOCKERFILE: ${{ matrix.image.file }}
+          CONTEXT: ${{ matrix.image.context }}
+          NVMRC: ${{ matrix.image.nvmrc }}
+          IMAGE: ${{ env.TAG }}
+          TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          failed=0
+          fail() { echo "::error file=$DOCKERFILE::$*"; failed=1; }
+          # The nearest $1 at or above the context.
+          nearest() {
+            local dir=$CONTEXT
+            while :; do
+              if [ -f "$dir/$1" ]; then echo "$dir/$1"; return; fi
+              if [ "$dir" = . ] || [ "$dir" = / ]; then return; fi
+              dir=$(dirname "$dir")
+            done
+          }
+          # Each FROM's image, ARG defaults substituted; - for scratch and an earlier stage.
+          refs=$(awk '
+            toupper($1) == "ARG" && index($2, "=") { k = substr($2, 1, index($2, "=") - 1); v = substr($2, index($2, "=") + 1); gsub(/^["'\'']|["'\'']$/, "", v); arg[k] = v; next }
+            toupper($1) == "FROM" {
+              i = 2; if ($i ~ /^--platform=/) i++
+              ref = $i; out = ""
+              while (match(ref, /\$\{?[A-Za-z_][A-Za-z0-9_]*\}?/)) {
+                k = substr(ref, RSTART, RLENGTH); gsub(/[${}]/, "", k)
+                out = out substr(ref, 1, RSTART - 1) arg[k]; ref = substr(ref, RSTART + RLENGTH)
+              }
+              ref = out ref
+              if (tolower(ref) == "scratch" || tolower(ref) in stage) print "-"; else print ref
+              if (tolower($(i + 1)) == "as") stage[tolower($(i + 2))] = 1
+            }' "$DOCKERFILE")
+          for ref in $refs; do
+            [ "$ref" = - ] && continue
+            [[ $ref == *@sha256:* ]] || fail "FROM $ref lacks @sha256:"
+            name=${ref%@*}
+            tag=
+            if [[ ${name##*/} == *:* ]]; then tag=${name##*:}; name=${name%:*}; fi
+            case "${name##*/}" in
+              golang)
+                gomod=$(nearest go.mod)
+                want=
+                [ -z "$gomod" ] || want=$(awk '$1 == "go" { print $2; exit }' "$gomod")
+                [ "${tag%%-*}" = "$want" ] || fail "FROM $ref is Go ${tag%%-*}, but ${gomod:-no go.mod} says go $want" ;;
+              node)
+                nvmrc=${NVMRC:-$(nearest .nvmrc)}
+                want=
+                [ -z "$nvmrc" ] || want=$(head -n1 "$nvmrc" | sed 's/^v//' | cut -d. -f1 | tr -d '[:space:]')
+                [ "${tag%%[!0-9]*}" = "$want" ] || fail "FROM $ref is Node ${tag%%[!0-9]*}, but ${nvmrc:-no .nvmrc} says $want" ;;
+            esac
+          done
+          user=$(docker image inspect -f '{{.Config.User}}' "$IMAGE")
+          case "$user" in
+            "" | root | 0 | root:* | 0:*) fail "$IMAGE runs as ${user:-root, its user unset}: set a non-root USER" ;;
+          esac
+          history=$(docker history --no-trunc "$IMAGE")
+          if grep -qF -e x-access-token ${TOKEN:+-e "$TOKEN"} <<<"$history"; then
+            fail "$IMAGE's history holds the App's token"
+          fi
+          exit "$failed"
+
+      - name: Test
+        env:
+          TEST: ${{ matrix.image.test }}
+          SERVICE_IMAGE: ${{ env.TAG }}
+        run: |
+          SERVICE_PLATFORM=$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$SERVICE_IMAGE")
+          export SERVICE_PLATFORM
+          bash -c "$TEST"
+
+      - name: Save the image
+        if: inputs.artifact
+        run: docker save "$TAG" -o "$RUNNER_TEMP/image.tar"
+
+      - name: Upload the image
+        if: inputs.artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.image.name }}
+          path: ${{ runner.temp }}/image.tar
+          retention-days: 1
+
+  # Pushes by digest with no tag, so nothing pulls the image before it passes its test.
+  publish:
+    needs: [preflight, check]
+    if: inputs.registry == 'ecr' && needs.preflight.outputs.pushed != '[]' && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.preflight.outputs.pushed) }}
+    # A newer run waits rather than cancel, so it never stops a publish midway.
+    concurrency:
+      group: image-publish-${{ github.workflow }}-${{ matrix.image.name }}
+      cancel-in-progress: false
+    env:
+      ECR_REPOSITORY: ${{ github.repository_owner }}/${{ matrix.image.name }}
+    steps:
+      - *mint
+      - *checkout
+
+      # A re-run of an older run must not move main back to its commit.
+      - name: Check this commit is main's head
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          echo "current=$([ "$head" = "$GITHUB_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - &ecr-role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.MAIN_IMAGE_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - &ecr-login
+        name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+
+      - &qemu
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - *buildx
+
+      # sha- tags are immutable and every build has a new digest, so a re-run for a commit already in ECR reuses its image.
+      - name: Look for this commit's image
+        id: existing
+        if: github.event_name == 'push'
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          if digest=$(docker buildx imagetools inspect "$REGISTRY/$ECR_REPOSITORY:sha-${GITHUB_SHA::7}" --format '{{.Manifest.Digest}}' 2>"$RUNNER_TEMP/err"); then
+            echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          elif ! grep -qi 'not found' "$RUNNER_TEMP/err"; then
+            cat "$RUNNER_TEMP/err" >&2
+            exit 1
+          fi
+
+      # No attestations: a single platform pushes one manifest rather than an index, which the repository's untagged-image expiry cannot strip.
+      - name: Build and push by digest
+        if: steps.existing.outputs.digest == ''
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.image.context }}
+          file: ${{ matrix.image.file }}
+          target: ${{ matrix.image.target }}
+          platforms: ${{ inputs.platforms }}
+          provenance: false
+          pull: ${{ github.event_name == 'schedule' }}
+          no-cache: ${{ github.event_name == 'schedule' }}
+          outputs: type=image,name=${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }},push-by-digest=true,name-canonical=true,push=true
+          secrets: ${{ steps.app.outputs.token && format('netrc=machine github.com login x-access-token password {0}', steps.app.outputs.token) || '' }}
+
+      - name: Test the pushed digest on each platform
+        if: steps.existing.outputs.digest == ''
+        env:
+          TEST: ${{ matrix.image.test }}
+          PLATFORMS: ${{ inputs.platforms }}
+          SERVICE_IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}@${{ steps.build.outputs.digest }}
+        run: |
+          for platform in ${PLATFORMS//,/ }; do
+            docker pull --platform "$platform" "$SERVICE_IMAGE"
+            SERVICE_PLATFORM=$platform DOCKER_DEFAULT_PLATFORM=$platform bash -c "$TEST"
+          done
+
+      - name: Record the digest
+        id: digest
+        env:
+          DIGEST: ${{ steps.existing.outputs.digest || steps.build.outputs.digest }}
+          NAME: ${{ matrix.image.name }}
+        run: |
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/digests"
+          echo "$DIGEST" > "$RUNNER_TEMP/digests/$NAME"
+
+      - name: Tag main while this commit is main's head, and sha-<7> when no staging runs first
+        env:
+          REPO: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
+          DIGEST: ${{ steps.digest.outputs.digest }}
+          EXISTING: ${{ steps.existing.outputs.digest }}
+          CURRENT: ${{ steps.head.outputs.current }}
+          STAGING: ${{ inputs.staging-deployment }}
+        run: |
+          tags=()
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -z "$EXISTING" ] && [ -z "$STAGING" ]; then tags+=(--tag "$REPO:sha-${GITHUB_SHA::7}"); fi
+          if [ "$CURRENT" = true ]; then tags+=(--tag "$REPO:main"); fi
+          [ "${#tags[@]}" -gt 0 ] || exit 0
+          docker buildx imagetools create --prefer-index=false "${tags[@]}" "$REPO@$DIGEST"
+
+      # The rollout role may only restart this app's Deployment; with pull Always the restart runs what main points at.
+      - name: Assume the staging rollout role
+        if: inputs.staging-deployment != '' && github.event_name == 'push' && steps.head.outputs.current == 'true'
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.STAGING_ROLLOUT_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # The Deployment's progress deadline fails a rollout that stalls.
+      - name: Restart staging and wait for the rollout
+        if: inputs.staging-deployment != '' && github.event_name == 'push' && steps.head.outputs.current == 'true'
+        env:
+          STAGING: ${{ inputs.staging-deployment }}
+        run: |
+          IFS=/ read -r cluster namespace deployment <<<"$STAGING"
+          aws eks update-kubeconfig --name "$cluster" --region "$AWS_REGION"
+          kubectl --namespace "$namespace" rollout restart "deployment/$deployment"
+          kubectl --namespace "$namespace" rollout status "deployment/$deployment" --timeout=10m
+
+      # The ECR login made before the role changed still holds.
+      - name: Tag sha-<7> once staging ran it
+        if: inputs.staging-deployment != '' && github.event_name == 'push' && steps.head.outputs.current == 'true' && steps.existing.outputs.digest == ''
+        env:
+          REPO: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: docker buildx imagetools create --prefer-index=false --tag "$REPO:sha-${GITHUB_SHA::7}" "$REPO@$DIGEST"
+
+      - &upload-digest
+        name: Upload the digest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digest-${{ matrix.image.name }}
+          path: ${{ runner.temp }}/digests/${{ matrix.image.name }}
+          retention-days: 1
+
+  # A release builds nothing: it promotes the image main built, tested and, with staging-deployment, rolled through staging.
+  release:
+    needs: preflight
+    if: inputs.registry == 'ecr' && needs.preflight.outputs.pushed != '[]' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.preflight.outputs.pushed) }}
+    concurrency:
+      group: image-release-${{ github.workflow }}-${{ matrix.image.name }}
+      cancel-in-progress: false
+    env:
+      ECR_REPOSITORY: ${{ github.repository_owner }}/${{ matrix.image.name }}
+      IMAGE: docker.io/${{ github.repository_owner }}/${{ matrix.image.name }}
+    steps:
+      - *ecr-role
+      - *ecr-login
+      - *buildx
+
+      - name: Find this commit's image
+        id: source
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          NAME: ${{ matrix.image.name }}
+        run: |
+          if ! digest=$(docker buildx imagetools inspect "$REGISTRY/$ECR_REPOSITORY:sha-${GITHUB_SHA::7}" --format '{{.Manifest.Digest}}' 2>"$RUNNER_TEMP/err"); then
+            if grep -qi 'not found' "$RUNNER_TEMP/err"; then
+              echo "::error title=No image for this commit::Only a commit staging ran can be released: tag one whose sha- image exists, main's head after its run or an earlier commit that was head when its run rolled staging."
+            else
+              cat "$RUNNER_TEMP/err" >&2
+            fi
+            exit 1
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/digests"
+          echo "$digest" > "$RUNNER_TEMP/digests/$NAME"
+
+      # Release tags are immutable: a re-run finds the tag on this digest, and a different digest fails.
+      - name: Add the release tag in ECR
+        env:
+          REPO: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
+          DIGEST: ${{ steps.source.outputs.digest }}
+        run: |
+          if existing=$(docker buildx imagetools inspect "$REPO:$GITHUB_REF_NAME" --format '{{.Manifest.Digest}}' 2>"$RUNNER_TEMP/err"); then
+            if [ "$existing" != "$DIGEST" ]; then
+              echo "::error title=Tag taken::$REPO:$GITHUB_REF_NAME holds $existing, not $DIGEST"
+              exit 1
+            fi
+          elif grep -qi 'not found' "$RUNNER_TEMP/err"; then
+            docker buildx imagetools create --prefer-index=false --tag "$REPO:$GITHUB_REF_NAME" "$REPO@$DIGEST"
+          else
+            cat "$RUNNER_TEMP/err" >&2
+            exit 1
+          fi
+
+      - &tags
+        name: List the release's Docker Hub tags
+        if: inputs.dockerhub || inputs.registry == 'dockerhub'
+        id: tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tags="$IMAGE:$GITHUB_REF_NAME"
+          latest=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)
+          if [ "$latest" = "$GITHUB_REF_NAME" ]; then tags+=",$IMAGE:latest"; fi
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+
+      - &dockerhub-login
+        name: Log in to Docker Hub
+        if: inputs.dockerhub || inputs.registry == 'dockerhub'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        env:
+          DOCKERHUB_OIDC_CONNECTIONID: ${{ vars.DOCKERHUB_OIDC_CONNECTIONID }}
+        with:
+          username: ${{ github.repository_owner }}
+
+      # The same digest in both registries; a failure here leaves the ECR tag in place.
+      - name: Copy the release to Docker Hub
+        if: inputs.dockerhub
+        env:
+          SOURCE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}@${{ steps.source.outputs.digest }}
+          TAGS: ${{ steps.tags.outputs.tags }}
+        run: |
+          args=()
+          for t in ${TAGS//,/ }; do args+=(--tag "$t"); done
+          docker buildx imagetools create --prefer-index=false "${args[@]}" "$SOURCE"
+
+      - *upload-digest
+
+  # An image published to Docker Hub alone is built at its tag, after the check at that commit.
+  release-dockerhub:
+    needs: [preflight, check]
+    if: inputs.registry == 'dockerhub' && needs.preflight.outputs.pushed != '[]' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.preflight.outputs.pushed) }}
+    concurrency:
+      group: image-release-${{ github.workflow }}-${{ matrix.image.name }}
+      cancel-in-progress: false
+    env:
+      IMAGE: docker.io/${{ github.repository_owner }}/${{ matrix.image.name }}
+    steps:
+      - *mint
+      - *checkout
+      - *qemu
+      - *buildx
+      - *tags
+      - *dockerhub-login
+
+      - name: Build and push the release
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.image.context }}
+          file: ${{ matrix.image.file }}
+          target: ${{ matrix.image.target }}
+          platforms: ${{ inputs.platforms }}
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          secrets: ${{ steps.app.outputs.token && format('netrc=machine github.com login x-access-token password {0}', steps.app.outputs.token) || '' }}
+
+      - name: Read the push back
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          NAME: ${{ matrix.image.name }}
+        run: |
+          pushed=$(docker buildx imagetools inspect "$IMAGE:$GITHUB_REF_NAME" --format '{{.Manifest.Digest}}')
+          if [ "$pushed" != "$DIGEST" ]; then
+            echo "::error title=Push not served::$IMAGE:$GITHUB_REF_NAME holds $pushed, not $DIGEST"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/digests"
+          echo "$DIGEST" > "$RUNNER_TEMP/digests/$NAME"
+
+      - *upload-digest
+
+  digests:
+    needs: [publish, release, release-dockerhub]
+    if: ${{ !cancelled() && contains(needs.*.result, 'success') && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      digests: ${{ steps.join.outputs.digests }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digest-*
+          path: ${{ runner.temp }}/digests
+          merge-multiple: true
+
+      - name: Join the digests
+        id: join
+        run: |
+          cd "$RUNNER_TEMP/digests"
+          echo "digests=$(for f in *; do printf '%s %s\n' "$f" "$(cat "$f")"; done | jq -Rnc '[inputs | split(" ") | {(.[0]): .[1]}] | add')" >> "$GITHUB_OUTPUT"

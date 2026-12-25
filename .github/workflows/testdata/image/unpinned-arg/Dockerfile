@@ -1,0 +1,4 @@
+ARG BASE=alpine:3.25
+FROM ${BASE} AS base
+FROM scratch
+USER 65532:65532
