@@ -35,7 +35,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Vulnerabilities
 
-- **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml` and `gitleaks.yml`.
+- **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `license-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml` and `gitleaks.yml`.
 - **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls, fix or not: that is exposure.
 - **Node** runs `npm audit --omit=dev --json` (`pnpm audit --prod --json` for a pnpm lockfile) in the gate and nightly, and fails on a `high` or `critical` entry whose `fixAvailable` is not `false` (pnpm: `patched_versions` is not `<0.0.0`); `--audit-level` cannot filter on fix availability, so the filter reads the JSON.
 - **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild, from a `schedule:` the repository adds to its build workflow, runs that build and never deploys.
@@ -47,6 +47,10 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 - **A release-age wait** (pnpm `minimumReleaseAge`, Dependabot `cooldown`, or the manager's equivalent) holds a new version back for a stated time; packages from publishers the repository trusts (`minimumReleaseAgeExclude`, `cooldown.exclude`) skip it, so adopting a version of one's own does not wait.
 - **The auto-merge job grants itself `contents: write` and `pull-requests: write`**, and needs the repository's "Allow auto-merge" setting on.
 - **Where auto-merge cannot run**, as in a private repository on GitHub Free, the PR takes the `security-patch` label and waits for a person.
+
+## Licenses
+
+- **`license-scan.yml` fails on a dependency whose license is outside the repository's allow-list**, an unknown license included, on every pull request and nightly; every manifest, dev tooling included, is held to the one list, since the scan cannot tell what ships. The allow-list starts from the default `metacensus/skills` keeps for the root license, and an added id, or a license override in `osv-scanner.toml`, lands through a reviewed pull request carrying its why.
 
 ## CI blocks every merge
 
@@ -95,4 +99,4 @@ In a public repository (`gh repo view --json visibility`), `gitleaks git --log-o
 - **A run that fails or queues with no step output** is checked against Actions billing first: a spending limit stops jobs from starting.
 - **A Terraform plan runs on its pull request; the apply is run by a person**, never by a job a merge triggers.
 
-**Hole:** license checks, and advisories for Terraform providers and modules — metacensus/skills#13.
+**Hole:** advisories for Terraform providers and modules — metacensus/skills#13.
