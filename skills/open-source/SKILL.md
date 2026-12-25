@@ -26,7 +26,7 @@ If the repository under check has none, ask the user where the organization's is
 - **review** — a change before it lands in a public repository: its diff, commits, and the text written for the host. Its scope is small, so it fixes and tells. [`sdlc-review`](../sdlc-review/SKILL.md#focus) runs it at a pull request's Review. [review.md](references/review.md).
 - **port** — a sample taken from a private repository into a public one: only the sources the request lists, copied whole, then stripped. [port.md](references/port.md).
 
-**Host text is read before it posts.** In a public repository, the text of `gh pr create`, `gh issue create`, `gh issue comment` and every other post is read against the leads as [review's step 3](references/review.md#order) reads, and a hit is fixed before the command runs. The plugin's `PreToolUse` hook, [`host-text-hook.sh`](../../scripts/host-text-hook.sh), blocks such a post when its text names one of the owner's private or internal repositories, as `OWNER/NAME` or `NAME#N`; every other lead is the writer's read.
+**Host text is read before it posts.** In a public repository, the text of `gh pr create`, `gh issue create`, `gh issue comment` and every other `gh` post is read against the leads as [review's step 3](references/review.md#order) reads, and a hit is fixed before the command runs. The plugin's `PreToolUse` hook, [`host-text-hook.sh`](../../scripts/host-text-hook.sh), blocks such a post when its text names one of the owner's private or internal repositories, as `OWNER/NAME` or `NAME#N`; every other lead is the writer's read.
 
 None gives license advice of its own. [licensing.md](references/licensing.md).
 
