@@ -1,0 +1,20 @@
+{
+  "lockfileVersion": 3,
+  "packages": {
+    "node_modules/@astrojs/react": {
+      "version": "7.1.11"
+    },
+    "node_modules/astro": {
+      "version": "7.5.3"
+    },
+    "node_modules/css-select": {
+      "version": "6.0.0"
+    },
+    "node_modules/domutils": {
+      "version": "3.2.2"
+    },
+    "node_modules/svgo": {
+      "version": "4.1.0"
+    }
+  }
+}
