@@ -39,6 +39,7 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 | Terraform | — | version updates only | never |
 
 - Image: weekly rebuild, no deploy, from a `schedule:` in the repository's build workflow.
+- Image awaiting upstream: `.trivyignore.yaml`, `statement` + `expired_at` ≤ 90 days, still listed. `report-issue`: red nightly → `security-scan` issue; green closes it.
 - Dev-only findings: reported, never fail.
 - Workflows in `metacensus/skills`, called by SHA: `vulnerability-scan.yml`, `image-scan.yml`, `license-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`, `gitleaks.yml`.
 - `dependabot.yml`: every ecosystem; `groups` with `applies-to: version-updates`, so security PRs stand alone.
