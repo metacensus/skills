@@ -65,7 +65,7 @@ A **remit** hands choices down short of its **stops**: by default a person's fac
 
 ## Escalation
 
-A delegate ⛔ escalates a choice it cannot own, one tier at a time. A refusal climbs too, never retried below: a tier runs it once if its work needs it and its grant reaches, else fixes the brief; the person only when no grant does. An unresumable delegate restarts from GitHub.
+A delegate ⛔ escalates a choice it cannot own, one tier at a time. A refusal stops its method, not its goal: a method its reason doesn't reach goes first, never the command again by any identity or script. Else it climbs, never retried below: a tier runs it once if its work needs it and its grant reaches, else fixes the brief; the person only when no grant does. An unresumable delegate restarts from GitHub.
 
 ## Handoff
 

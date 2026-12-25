@@ -4,7 +4,7 @@ Fires: picking up or landing an issue; answering its review; a first edit, commi
 
 Precheck → Design → Implement → Self-review → Open → Respond ⟲ → Land
 
-Stages run [the hub protocol](../sdlc/SKILL.human.md#stages); each fixes what it can first. A change with no issue runs Implement through Open. ⚠️ A refused action goes up; another path never retries it.
+Stages run [the hub protocol](../sdlc/SKILL.human.md#stages); each fixes what it can first. A change with no issue runs Implement through Open. ⚠️ A refused action is never retried, nor reached by another identity, script or tool; a different method its reason doesn't reach goes first, else it goes up.
 
 |Stage|Pass →|⛔|⏸️|
 |---|---|---|---|

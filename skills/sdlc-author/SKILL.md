@@ -3,7 +3,7 @@ name: sdlc-author
 description: Carry an issue from pickup to closed, and any change in a shared repository from its first edit to merged. Trigger when picking up, starting, working, finishing or landing an issue, answering its review, or asking what work is ready; before the first edit of a change, and before any commit, push or PR; when waiting on CI or a background agent; and when merging a PR, or a merge is refused.
 ---
 
-The author's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, the mapping's Checks rows included. A stage fixes what it can before it reports, in an earlier stage's work if that is where the fix lies. A change with no issue runs Implement, Self-review and Open's checks, and stops where Open escalates. An action the environment refuses is not retried: it goes up [as the hub says](../sdlc/SKILL.md#escalation), never through another tool, script, identity or path.
+The author's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, the mapping's Checks rows included. A stage fixes what it can before it reports, in an earlier stage's work if that is where the fix lies. A change with no issue runs Implement, Self-review and Open's checks, and stops where Open escalates. An action the environment refuses is not retried, nor reached through another tool, script, identity or path; a different method to the same end, one the refusal's reason does not reach, under its own grant, goes first, else it goes up, both [as the hub says](../sdlc/SKILL.md#escalation).
 
 ## Precheck
 
