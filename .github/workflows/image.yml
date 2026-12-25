@@ -18,7 +18,7 @@
 #       with:
 #         images: '[{"name":"<repo>"},{"name":"<repo>-dev","target":"dev","push":false}]'
 #
-# An entry is {name, file, context, target, push, nvmrc, test}: name alone is required; context is `.`, file `<context>/Dockerfile`, push true, test the `test` input.
+# An entry is {name, file, context, target, push, nvmrc, test, build-args}: name alone is required; context is `.`, file `<context>/Dockerfile`, push true, test and build-args the inputs of those names.
 # Its ECR repository is `<owner>/<name>`, its Docker Hub repository `docker.io/<owner>/<name>`; an entry with push false is built, checked and tested, never published.
 #
 # | Event          | registry: ecr                                                                       | registry: dockerhub                 |
@@ -39,7 +39,7 @@ on:
   workflow_call:
     inputs:
       images:
-        description: 'JSON list of entries {name, file, context, target, push, nvmrc, test}'
+        description: 'JSON list of entries {name, file, context, target, push, nvmrc, test, build-args}'
         required: true
         type: string
       platforms:
@@ -58,6 +58,10 @@ on:
         description: An entry's test command by default, run with SERVICE_IMAGE and SERVICE_PLATFORM in its env
         type: string
         default: make test-image
+      build-args:
+        description: An entry's build arguments by default, one KEY=value a line, passed to every build of it
+        type: string
+        default: ""
       staging-deployment:
         description: '<cluster>/<namespace>/<deployment> a push to main restarts between tagging main and sha-<7>; empty for none'
         type: string
@@ -99,12 +103,13 @@ jobs:
         env:
           IMAGES: ${{ inputs.images }}
           TEST: ${{ inputs.test }}
+          BUILD_ARGS: ${{ inputs.build-args }}
           STAGING: ${{ inputs.staging-deployment }}
         run: |
-          images=$(jq -c --arg test "$TEST" 'map(
+          images=$(jq -c --arg test "$TEST" --arg args "$BUILD_ARGS" 'map(
             if (.name // "") == "" then error("an entry has no name") else . end
             | (.context // ".") as $c
-            | {name, context: $c, file: (.file // "\($c)/Dockerfile"), target: (.target // ""), push: (.push != false), nvmrc: (.nvmrc // ""), test: (.test // $test)})' <<<"$IMAGES")
+            | {name, context: $c, file: (.file // "\($c)/Dockerfile"), target: (.target // ""), push: (.push != false), nvmrc: (.nvmrc // ""), test: (.test // $test), "build-args": (."build-args" // $args)})' <<<"$IMAGES")
           pushed=$(jq -c 'map(select(.push))' <<<"$images")
           if [ -n "$STAGING" ] && [ "$(jq length <<<"$pushed")" != 1 ]; then
             echo "::error title=One image for staging::staging-deployment restarts one Deployment, so it takes exactly one published entry"
@@ -189,6 +194,7 @@ jobs:
           context: ${{ matrix.image.context }}
           file: ${{ matrix.image.file }}
           target: ${{ matrix.image.target }}
+          build-args: ${{ matrix.image.build-args }}
           load: true
           tags: ${{ env.TAG }}
           secrets: ${{ steps.app.outputs.token && format('netrc=machine github.com login x-access-token password {0}', steps.app.outputs.token) || '' }}
@@ -200,6 +206,7 @@ jobs:
           DOCKERFILE: ${{ matrix.image.file }}
           CONTEXT: ${{ matrix.image.context }}
           NVMRC: ${{ matrix.image.nvmrc }}
+          BUILD_ARGS: ${{ matrix.image.build-args }}
           IMAGE: ${{ env.TAG }}
           TOKEN: ${{ steps.app.outputs.token }}
         run: |
@@ -214,9 +221,14 @@ jobs:
               dir=$(dirname "$dir")
             done
           }
-          # Each FROM's image, ARG defaults substituted; - for scratch and an earlier stage.
+          # Each FROM's image, its ARGs substituted, a build argument over a default; - for scratch and an earlier stage.
           refs=$(awk '
-            toupper($1) == "ARG" && index($2, "=") { k = substr($2, 1, index($2, "=") - 1); v = substr($2, index($2, "=") + 1); gsub(/^["'\'']|["'\'']$/, "", v); arg[k] = v; next }
+            BEGIN { n = split(ENVIRON["BUILD_ARGS"], l, "\n"); for (j = 1; j <= n; j++) if (index(l[j], "=")) given[substr(l[j], 1, index(l[j], "=") - 1)] = substr(l[j], index(l[j], "=") + 1) }
+            toupper($1) == "ARG" {
+              e = index($2, "="); k = e ? substr($2, 1, e - 1) : $2; v = e ? substr($2, e + 1) : ""
+              gsub(/^["'\'']|["'\'']$/, "", v)
+              arg[k] = (k in given) ? given[k] : v; next
+            }
             toupper($1) == "FROM" {
               i = 2; if ($i ~ /^--platform=/) i++
               ref = $i; out = ""
@@ -348,6 +360,7 @@ jobs:
           context: ${{ matrix.image.context }}
           file: ${{ matrix.image.file }}
           target: ${{ matrix.image.target }}
+          build-args: ${{ matrix.image.build-args }}
           platforms: ${{ inputs.platforms }}
           provenance: false
           pull: ${{ github.event_name == 'schedule' }}
@@ -553,6 +566,7 @@ jobs:
           context: ${{ matrix.image.context }}
           file: ${{ matrix.image.file }}
           target: ${{ matrix.image.target }}
+          build-args: ${{ matrix.image.build-args }}
           platforms: ${{ inputs.platforms }}
           push: true
           tags: ${{ steps.tags.outputs.tags }}
