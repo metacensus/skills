@@ -10,9 +10,9 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 ## One toolchain, read from a committed file
 
 - **Go** comes from `go-version-file: go.mod`.
-- **Tools** — buf, protoc plugins, mockery — are `tool` directives in the `go.mod` of a module consumers never import, installed into a repo-local `.bin` that heads `PATH` for generation.
+- **Tools** — buf, protoc plugins, mockery — are `tool` directives in the `go.mod` of a module consumers never import, installed into a repo-local `.bin` that heads `PATH` for generation; any other tool is a checksummed release binary. A run never `go install`s or `go run`s `…@v` a tool.
 - **Generation runs under `GOWORK=off` and `GOTOOLCHAIN`** read from that `go.mod`, with a guard that fails when the value reads empty. `GOWORK=off` keeps a workspace member from rebuilding the generators at another version, which protoc-gen-go stamps into every file; `GOTOOLCHAIN` pins the compiler exactly, since a newer gofmt reformats generated comments; Go accepts an empty `GOTOOLCHAIN=` silently.
-- **A tool that is slow to build is cached** on the files that pin it — `go.sum`, `go.mod`, `Makefile`.
+- **A cache key carries the job's name and the files that pin it** — `go.sum`, `go.mod`, `Makefile` — so parallel jobs never overwrite one cache; a tool that is slow to build is cached the same way, built once.
 - **Node** comes from `node-version-file: .nvmrc`, and the Dockerfile's `node` base carries the same major; dependencies install with `npm ci` from the committed lockfile, and tools run from `node_modules`, never a global install.
 - **The lockfile is written on Linux**, in a `node` container of that major: one written on macOS can drop other platforms' nested optional dependencies, which `npm ci` refuses.
 - **Third-party images a workflow runs**, service containers and `container:` jobs included, are pinned by digest.
@@ -21,7 +21,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 - **Generated code and build output**: CI regenerates and builds, then fails on `git diff --exit-code` and on any untracked file.
 - **Modules**: `go mod tidy` leaves `go.mod` and `go.sum` unchanged.
-- **Formatting and vet**: `gofmt -l` prints nothing and `prettier --check` passes; `go vet` covers `integration`- and `artifact`-tagged code too.
+- **Formatting and vet**: `gofmt -l` prints nothing and `prettier --check` passes; `go vet` runs as golangci-lint's `govet` linter, with the `integration` and `artifact` build tags, not as a separate step.
 - **Lint**: golangci-lint runs from a committed config.
 - **Pre-commit hooks reach tools through `make`, check, never rewrite, and exclude generated paths**; installing them is opt-in, and CI is the enforcement.
 
@@ -61,7 +61,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Test the artifact CI built
 
-The build job builds the image once with buildx `load: true` under a CI tag and passes that tag to the artifact suite as `SERVICE_IMAGE`.
+The build job builds the image once with buildx `load: true` under a CI tag and passes that tag to the artifact suite as `SERVICE_IMAGE`; a pull request builds it for amd64 only.
 
 ## Secrets
 
@@ -75,7 +75,8 @@ In a public repository (`gh repo view --json visibility`), `gitleaks git --log-o
 
 ## Where each build publishes
 
-- **Every push to `main` builds the image once**, for the platforms production runs (the Dockerfile compiles on `$BUILDPLATFORM` and cross-compiles to `TARGETOS/TARGETARCH`), pushes it to the app's private ECR repository, tests that pushed digest, and tags it `sha-<7>` and `main`, logging in over OIDC to a push role that a preflight step requires. The run that rolls staging alone pushes the `sha-` tag, so a `sha-` image exists only for a commit that passed CI and reached staging. The `main` tag moves only while the commit is still `main`'s head (`git ls-remote`), so a re-run of an older run never moves it back.
+- **Every push to `main` builds the image once**, for the platforms production runs (the Dockerfile compiles on `$BUILDPLATFORM` and cross-compiles to `TARGETOS/TARGETARCH`; a public repository builds arm64 on GitHub's native arm64 runners, not QEMU), and pushes it by digest to the app's private ECR repository beside `check`, not after it, logging in over OIDC to a push role that a preflight step requires. The image test runs on that digest; tagging it `sha-<7>` and `main` and rolling staging wait on `check` and that test, and staging runs `check` beside publish, so a refused manifest stops `main` from moving. The run that rolls staging alone pushes the `sha-` tag, so a `sha-` image exists only for a commit that passed CI and reached staging. The `main` tag moves only while the commit is still `main`'s head (`git ls-remote`), so a re-run of an older run never moves it back.
+- **Image builds cache** through buildx `type=gha` scoped per image and platform (`scope=<image>-<platform>`) and BuildKit cache mounts for the module and build caches; only the weekly rebuild sets `no-cache`.
 - **Docker Hub receives releases only**; `main` never publishes there.
 - **Every release lands in ECR**, the registry production pulls from, as a semver tag on `main`'s `sha-` image; every ECR tag but `main` is immutable.
 

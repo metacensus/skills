@@ -14,7 +14,7 @@ Each check is a `make` target; `make check` is CI minus the freshness diff.
 
 | Thing | Pinned by |
 |---|---|
-| Go, tools | `go.mod` |
+| Go, tools | `go.mod`; a checksummed binary, never `…@v` per run |
 | Generation | `GOWORK=off` + `GOTOOLCHAIN`; ⚠️ empty passes silently |
 | Node | `.nvmrc`; lockfile written on Linux |
 | Third-party images | digest |
@@ -70,7 +70,8 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 
 | Build | Docker Hub | ECR |
 |---|---|---|
-| `main` | — | `sha-<7>`; `main` while head |
+| `main` | — | `sha-<7>`; `main` while head; pushed beside `check`, tagged after it |
+| PR | — | — (amd64, loaded and tested only) |
 | release | tag, short sha, `latest` | tag only |
 
 ## Release from a tag
