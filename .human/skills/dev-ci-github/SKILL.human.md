@@ -38,7 +38,7 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 | `uv`/`pip` | — | Dependabot alerts | never |
 | Terraform | — | version updates only | never |
 
-- Scans run on a PR touching a manifest, lockfile, Node pin, Dockerfile or the scan workflow, and nightly; the caller sits outside the aggregate check.
+- A scan's caller filters its PR trigger by `paths` to the scan's triggers (manifests, lockfiles, Node pins, Dockerfiles, the caller's own file; `.github/**` for the actions audit; bun lockfiles and Dockerfiles only trigger, the scan does not read them); on push to main, nightly and on dispatch it runs unfiltered, so new advisories are still caught. The caller sits outside the aggregate check.
 - Image: weekly rebuild, no deploy, from a `schedule:` in the repository's build workflow.
 - Image awaiting upstream: `.trivyignore.yaml`, `statement` + `expired_at` ≤ 90 days, still listed. `report-issue`: red nightly → `security-scan` issue; green closes it.
 - Dev-only findings: reported, never fail.
