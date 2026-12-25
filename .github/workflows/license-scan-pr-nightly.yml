@@ -1,0 +1,17 @@
+name: License scan checks
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  license-scan:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/license-scan.yml # zizmor: ignore[self-repository]
+    with:
+      allow-list: .github/license-allow/agpl-3.0.txt

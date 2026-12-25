@@ -1,0 +1,23 @@
+# Licenses a dependency of an AGPL-3.0 work may carry, each an SPDX id and why it is compatible.
+# Verdicts are the FSF's, https://www.gnu.org/licenses/license-list.html, unless the line names another source.
+AGPL-3.0-only       # the root license itself
+AGPL-3.0-or-later   # the root license itself, at version 3
+GPL-3.0-only        # AGPLv3 section 13 and GPLv3 section 13 permit combining the two
+GPL-3.0-or-later    # as GPL-3.0-only
+LGPL-3.0-only       # FSF: compatible with GPLv3, so with AGPLv3 through section 13
+LGPL-3.0-or-later   # as LGPL-3.0-only
+LGPL-2.1-only       # FSF: compatible with GPLv3; its section 3 converts it to the GPL
+LGPL-2.1-or-later   # as LGPL-2.1-only
+MPL-2.0             # FSF: section 3.3 gives indirect compatibility with AGPLv3, unless the file is marked Incompatible With Secondary Licenses
+Apache-2.0          # FSF: compatible with GPLv3
+MIT                 # FSF, as the Expat license: lax permissive, compatible with the GNU GPL
+X11                 # FSF: lax permissive, compatible with the GNU GPL
+ISC                 # FSF: compatible with the GNU GPL
+BSD-2-Clause        # FSF, as the FreeBSD license: lax permissive, compatible with the GNU GPL
+BSD-3-Clause        # FSF, as the Modified BSD license: lax permissive, compatible with the GNU GPL
+0BSD                # FSF: can operate as a license compatible with the GNU GPL
+Zlib                # FSF: compatible with the GPL
+BSL-1.0             # FSF, as the Boost Software License: lax permissive, compatible with the GNU GPL
+Unlicense           # FSF: the dedication and its fallback license are compatible with the GNU GPL
+CC0-1.0             # FSF: the dedication and its fallback license are compatible with the GNU GPL
+CC-BY-4.0           # FSF: compatible with all versions of the GNU GPL; met on data packages, not code
