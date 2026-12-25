@@ -30,7 +30,7 @@
 #
 # The caller's job is named `check`, so the required aggregate reads `check / Check success`.
 # The repository's Makefile holds `deps`, `check`, `fresh`, `test-image` (taking `SERVICE_IMAGE` and `BASE_PATH`) and `test-browser`, whose recipe must pass `$(PLAYWRIGHT_ARGS)` to `playwright test` (a script it calls forwards `"$@"`), over projects that are colour schemes in Chromium; without them the browser job fails at its report merge.
-# A pull request builds the image for the runner's platform only, because the cross-platform build runs under emulation and costs minutes a pull request does not need; it loads the image and tests it, pushing nothing. Each build reads and writes a gha layer cache scoped per app and platform, a pull request also reading main's, which pays off for build stages written `FROM --platform=$BUILDPLATFORM`. A push to main or a scheduled run builds for `platform`, pushes by digest with no tag and tests that digest; only a push restarts staging and tags `sha-<7>`.
+# A pull request builds the image for the runner's platform only, because the cross-platform build runs under emulation and costs minutes a pull request does not need; it loads the image and tests it, pushing nothing. main writes a gha layer cache scoped per app and `platform`; a pull request reads it and writes none, and, where `platform` is not the runner's, hits it only for build stages written `FROM --platform=$BUILDPLATFORM`. A push to main or a scheduled run builds for `platform`, pushes by digest with no tag and tests that digest; only a push restarts staging and tags `sha-<7>`.
 name: Astro site
 
 on:
@@ -141,15 +141,11 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      # A pull request builds for the runner's platform, main for `platform`; a platform's builds share one scope.
+      # main writes the layer cache for `platform`; a pull request reads it and writes none, since no other pull request could read its scope.
       - name: Name the cache scope
-        run: |
-          platform=linux/amd64
-          [ "$MAIN" = true ] && platform=$PLATFORM
-          echo "CACHE_SCOPE=$APP-${platform//\//-}" >> "$GITHUB_ENV"
-          echo "MAIN_CACHE_SCOPE=$APP-${PLATFORM//\//-}" >> "$GITHUB_ENV"
+        run: echo "CACHE_SCOPE=$APP-${PLATFORM//\//-}" >> "$GITHUB_ENV"
 
-      # A build that cannot read the layer cache runs again without it; the cache write never fails a build.
+      # A build that cannot read the layer cache runs again without it; main's cache write never fails a build.
       - name: Build the image
         id: pr-build
         if: env.MAIN != 'true'
@@ -159,11 +155,8 @@ jobs:
           context: .
           load: true
           tags: ${{ inputs.app }}:ci
-          # main's scope warms a new pull request's first run for every stage built `FROM --platform=$BUILDPLATFORM`.
-          cache-from: |
-            type=gha,scope=${{ env.CACHE_SCOPE }}
-            type=gha,scope=${{ env.MAIN_CACHE_SCOPE }}
-          cache-to: type=gha,scope=${{ env.CACHE_SCOPE }},mode=max,ignore-error=true
+          # Where `platform` is not the runner's, only stages built `FROM --platform=$BUILDPLATFORM` hit main's layers.
+          cache-from: type=gha,scope=${{ env.CACHE_SCOPE }}
 
       - name: Build the image without the cache
         if: steps.pr-build.outcome == 'failure'
