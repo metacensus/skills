@@ -18,7 +18,7 @@ A render to a string is not a DOM test: nothing clicks it.
 
 ## Every route in a real browser
 
-- **axe (`@axe-core/playwright`) runs on every route, in light and dark**, and fails on any WCAG 2.2 A or AA violation, impact ignored: the tags already drop best-practice rules, and a moderate failure is still a failure of the standard. axe tags each rule by the WCAG version that introduced it, so the list names every one: `withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])`.
+- **axe (`@axe-core/playwright`) runs on every route, in light and dark**, both schemes in one page load (emulate the scheme, run axe, switch, run again), and fails on any WCAG 2.2 A or AA violation, impact ignored: the tags already drop best-practice rules, and a moderate failure is still a failure of the standard. axe tags each rule by the WCAG version that introduced it, so the list names every one: `withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])`.
 - **Routes are globbed, never listed**: the route files for an app, every built `*.html` for a static site. The spec fails when the glob finds none, so a moved output cannot pass as empty.
 - **axe runs again with each form state shown and each dialog, menu and disclosure open**, since a closed one is not in the tree.
 - **axe over built HTML in jsdom is not this check**: nothing is laid out, so contrast, hydrated islands and keyboard go unseen.
@@ -63,10 +63,12 @@ A role in no pair fails, so a new role is paired when added. axe in the browser 
 
 ## One harness
 
-- **A shared Playwright preset from a package** holds the light and dark projects, the axe helper, the route glob, the console and CSP listener, and blocks every origin but the served one, so no test depends on a third party.
+- **A shared Playwright preset from a package** holds a light project, a dark project for the specs a colour scheme can change, the axe helper that sweeps both schemes, the route glob, the console and CSP listener, and blocks every origin but the served one, so no test depends on a third party.
 - **A suite is the preset and its specs**: no runner on `playwright-core` with axe injected by hand.
 - **Browser tests run against the built output, never the dev server**, since the build is what ships.
 - **`test-browser` runs through `metacensus/skills`'s reusable `playwright.yml`** (`uses: metacensus/skills/.github/workflows/playwright.yml@<sha>`), an engine-and-shard matrix with one merged report; the aggregate check depends on its jobs; its header names the inputs.
 - **A browser test that fails flakily twice is quarantined**: it moves behind a `@quarantine` tag, which the gating run excludes (`--grep-invert`) and a non-required job outside the aggregate's `needs` still runs. An issue is filed to bring it back, its number in the test title, and the tag leaves when that issue closes.
 - **Every suite runs in CI as a `make` target** ([`dev-ci-github`](../dev-ci-github/SKILL.md#ci-runs-make)): `test` for logic and DOM, `test-browser`, `test-artifact`.
+- **A colour scheme is tested where it can change the result**: an app with no dark theme replaces its dark-scheme functional duplicates with that one axe sweep per route, and a walk that does not depend on colour runs in light only.
+- **On CI every runner sets its workers explicitly**: Playwright `workers: 2` with `fullyParallel: true`, vitest `maxWorkers: 2`, `node --test --test-concurrency=3`; the default under-uses a four-core hosted runner or oversubscribes it.
 - **Browsers come from Playwright's install**, never a path on one machine.

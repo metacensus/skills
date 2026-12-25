@@ -31,6 +31,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 - **One aggregate job**, the only required status check, depends on every check under `if: always()` and fails unless each result is `success`, since a skipped required job reports as passing.
 - **`concurrency` grouped by workflow and ref, with `cancel-in-progress`**; a workflow whose run changes something outside itself (applies infrastructure, deploys, rolls out, releases) sets `cancel-in-progress: false` so runs queue, grouped by what it changes rather than by ref.
 - **`permissions: contents: read`** at the top; a job that needs more grants it to itself.
+- **Test runners set their workers explicitly**, as [`dev-ui-testing`](../dev-ui-testing/SKILL.md#one-harness) counts them.
 - **`timeout-minutes`** on every job; **path filters** where a repository holds several deployables.
 
 ## Vulnerabilities

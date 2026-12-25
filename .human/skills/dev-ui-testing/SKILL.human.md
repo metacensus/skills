@@ -17,7 +17,7 @@ Layer → Routes → Keyboard → Image → SSR → Contrast → Harness
 
 ## Every route in a real browser
 
-axe on every globbed route, light and dark, open dialogs and form states included; any WCAG 2.2 A or AA violation fails. ⚠️ Not jsdom; a gap is one rule's `test.fail()` naming its issue, never an allow-list.
+axe on every globbed route, light and dark in one page load, open dialogs and form states included; any WCAG 2.2 A or AA violation fails. ⚠️ Not jsdom; a gap is one rule's `test.fail()` naming its issue, never an allow-list.
 
 ## Keyboard paths are tests
 
@@ -37,4 +37,4 @@ The built package renders with browser globals as throwing getters.
 
 ## One harness
 
-One shared Playwright preset against the build, third parties blocked; `make test` · `test-browser` · `test-artifact`. `test-browser` runs through the shared `playwright.yml`: engine × shard, one merged report. ⚠️ Flaky twice: `@quarantine`, excluded from the gate and the aggregate, an issue in the title, back when it closes. No hand-built runner, no machine-local browser path.
+One shared Playwright preset against the build, third parties blocked; `make test` · `test-browser` · `test-artifact`. `test-browser` runs through the shared `playwright.yml`: engine × shard, one merged report. ⚠️ Flaky twice: `@quarantine`, excluded from the gate and the aggregate, an issue in the title, back when it closes. ⚠️ Colour-independent walks run light only; with no dark theme, one axe sweep per route replaces dark duplicates. ✅ CI workers: Playwright `workers: 2` + `fullyParallel`, vitest `maxWorkers: 2`, `node --test --test-concurrency=3`. No hand-built runner, no machine-local browser path.
