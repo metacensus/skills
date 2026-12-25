@@ -3,7 +3,7 @@ name: sdlc-author
 description: Carry an issue from pickup to closed, and any change in a shared repository from its first edit to merged. Trigger when picking up, starting, working, finishing or landing an issue, answering its review, or asking what work is ready; before the first edit of a change, and before any commit, push or PR; when waiting on CI or a background agent; and when merging a PR, or a merge is refused.
 ---
 
-The author's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, the mapping's Checks rows included. A stage fixes what it can before it reports, in an earlier stage's work if that is where the fix lies. A change with no issue runs Implement, Self-review and Open's checks, and stops where Open escalates. An action the environment refuses is not retried: it goes up [as the hub says](../sdlc/SKILL.md#escalation), never through another tool, script, identity or path.
+The author's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, the mapping's Checks rows included. A stage fixes what it can before it reports, in an earlier stage's work if that is where the fix lies. A change with no issue runs Implement, Self-review and Open's checks, and stops where Open escalates. An action the environment refuses is not retried, nor reached through another tool, script, identity or path; a different method to the same end, one the refusal's reason does not reach, under its own grant, goes first, else it goes up, both [as the hub says](../sdlc/SKILL.md#escalation).
 
 ## Precheck
 
@@ -16,7 +16,7 @@ Ready work: [the hub's query](../sdlc/SKILL.md#status).
 - A Task that bumps a dependency, an image or a submodule to a version a [Publish](../sdlc/references/production.md#shipping) carries is blocked by that Publish, the edge added where missing.
 - Its card, if any, sits in its status's column, then [`sdlc-status --apply`](../sdlc/SKILL.md#status).
 
-**Pass** goes to Design, or to Implement on an issue carrying `designed`. **Escalate** on a fix the author may not [make](../sdlc/SKILL.md#roles), such as a missing field in another's body, which is the delegator's [Frame](../sdlc/SKILL.md#phases), or on a version to adopt that no Publish carries and no registry serves. **Stop** when it is assigned to another, blocked, under a closed parent, or past In progress.
+**Pass** goes to Design, or to Implement on an issue carrying `designed`. **Escalate** on a fix the author may not [make](../sdlc/SKILL.md#roles), such as a missing field in another's body, which is the delegator's [Frame](../sdlc/SKILL.md#phases), or on a version to adopt that no Publish carries and no registry serves. **Stop** when it is assigned to another, blocked, under a closed parent, past In progress, or an Idea, whatever its labels or assignee.
 
 ## Design
 
@@ -87,7 +87,7 @@ Ready work: [the hub's query](../sdlc/SKILL.md#status).
 
 `git fetch origin`; a branch behind `origin/<default>` brings it in:
 
-- Rebase while the branch is the author's alone and unreviewed; merge once another has pulled it or review has begun, and never force-push over them.
+- Rebase only before the branch's first push; after it, merge, so no push is ever forced.
 - A conflict in a generated file, a lockfile or generated code, is regenerated, never merged by hand.
 - `git diff origin/<default>...HEAD` shows only the change.
 

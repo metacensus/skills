@@ -12,6 +12,6 @@ Each tracked path takes the license of the longest glob matching it in this repo
 - **Manifests** — every package manifest's license field (`package.json`, `Cargo.toml`, `pyproject.toml`) names the licenses of the paths it ships, as an SPDX expression where they differ.
 - **Forks** — under `upstream`, the license text and any `NOTICE` equal the parent's; `gh api repos/<owner>/<name>` names the parent.
 - **Copied code** — code from another project keeps its license and attribution; ScanCode finds copies a declared license hides.
-- **Dependencies** — each dependency's license, from the ecosystem's tool (`go-licenses report ./...`, `npx license-checker --summary`), reported where it is unknown, absent, or marked incompatible with the license of the path that imports it.
+- **Dependencies** — each dependency's license, read by [`license-scan.yml`](https://github.com/metacensus/skills/blob/main/.github/workflows/license-scan.yml) against the repository's allow-list, reported where it is unknown, absent, or incompatible with the license of the path that imports it.
 - **Contributor terms** — what the mapping requires, a DCO or a CLA, is present and enforced: stated in `CONTRIBUTING`, and checked on pull requests.
 - **Patents** — nothing in the repository states a patent position beyond the mapping's and the licenses' own terms.

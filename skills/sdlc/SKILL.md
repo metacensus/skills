@@ -1,12 +1,15 @@
 ---
 name: sdlc
-description: The issue lifecycle on the Initiative/Epic/Task/Bug ladder, and the `sdlc-mapping.md` that binds it. Trigger when setting a repository up for issues, writing or auditing an `sdlc-mapping.md`, asking how issues, labels, boards or status work or whether an issue is ready, and reporting up to a person.
+description: The issue lifecycle on the Triumph/Initiative/Epic/Task/Bug ladder, and the `sdlc-mapping.md` that binds it. Trigger when setting a repository up for issues, writing or auditing an `sdlc-mapping.md`, asking how issues, labels, boards or status work or whether an issue is ready, and reporting up to a person.
 ---
+
+**The ladder exists for focus.** Each tier holds one scope and only the context that scope needs, so every agent decides with what its choice turns on and nothing more; that protection of focus and context is what makes outcomes better and decisions clearer. A tier that does a lower tier's work spends its context on detail it does not own and blurs whose decision each is, so a delegator hands work down and decides, and 99 times in 100 does none of it itself.
 
 ## The ladder
 
 | Jira | GitHub | Notes |
 |---|---|---|
+| **Theme** | Issue `type: Triumph` | A stage of the roadmap carried to done. Holds its Initiatives and the Rollout that ships them, and takes no parent. Body: [its form](forms/triumph.yml). |
 | **Initiative** | Issue `type: Initiative` | A finish line: one outcome. Holds the Epics that exist for it, two or more by preference; the only parent an Epic takes. One held for a later stage holds only work that waits for it. Body: [its form](forms/initiative.yml). |
 | **Epic** | Issue `type: Epic` | Weeks. Holds Tasks. |
 | **Story / Task** | Issue `type: Task` | Minutes to days. One PR. |
@@ -14,8 +17,9 @@ description: The issue lifecycle on the Initiative/Epic/Task/Bug ladder, and the
 | **Bug** | Issue `type: Bug` | Same size as Task. |
 | **Publish** · **Release** · **Rollout** | Issue `type: Publish`, `Release`, `Rollout` | Production: one version out, one change to production, Releases in order. [production](references/production.md). |
 | **Sub-task** | *none* | A Task wanting children is an Epic. |
+| **Idea** | Issue `type: Idea` | Not work: no parent, no children, never `ready`, never built from. It becomes work only when accepted, by a retype and a parent set in one step. Body: [its form](forms/idea.yml). |
 
-Bars come from `elegance`: [3A design](../elegance/references/cells/3A-design.md) for Initiative, [4A plan](../elegance/references/cells/4A-plan.md) for Epic, [5A criteria](../elegance/references/cells/5A-criteria.md) for Task and Bug.
+Bars come from `elegance`: [2A roadmap](../elegance/references/cells/2A-roadmap.md) for Triumph, [3A design](../elegance/references/cells/3A-design.md) for Initiative, [4A plan](../elegance/references/cells/4A-plan.md) for Epic, [5A criteria](../elegance/references/cells/5A-criteria.md) for Task and Bug.
 
 A Task files where its PR lands, unless whoever carries the Epic keeps it beside the Epic; then its Verification names the repo it runs in. An Epic files where most of its work lands; an Initiative, where its delegator names, else the home the mapping suggests.
 
@@ -23,8 +27,8 @@ A Task files where its PR lands, unless whoever carries the Epic keeps it beside
 
 | Mechanism | Carries |
 |---|---|
-| **Type** | Initiative / Epic / Task / Bug, and Publish / Release / Rollout, set org-wide; no others. Outside an organization, the title states it. |
-| **Parent / sub-issue** | An Epic's parent, if any, is an Initiative; a Task's or Bug's, an Epic: `gh issue edit N --parent P`, cross-repo within one account. |
+| **Type** | Triumph / Initiative / Epic / Task / Bug, Idea, and Publish / Release / Rollout, set org-wide; no others. Outside an organization, the title states it. |
+| **Parent / sub-issue** | An Initiative's or Rollout's parent, if any, is a Triumph; an Epic's, an Initiative; a Task's or Bug's, an Epic: `gh issue edit N --parent P`, cross-repo within one account. An Idea takes none; its `Serves` field links the goal it would serve. |
 | **Dependency** | `blocked by` / `blocking`: the issue cannot start while its blocker is open, `gh issue edit N --add-blocked-by M`. A wait to finish is never linked; it is checked where the issue closes. An agent reads a blocker typed Publish, Release or Rollout by title and state alone, and never walks its blockers. |
 | **Production** | Work relates to a Publish, Release or Rollout by `blocked by` alone, as [production](references/production.md) says: read it when work ships in, adopts, or is blocked by one. |
 | **Label** | Three roles, named by the [mapping](#the-mapping): `ready` (see [Ready](#status)), `designed` (a person can read the issue alone and know what will be built) and `deviated` (see [Closing](#closing)). |
@@ -51,6 +55,8 @@ Derived from GitHub facts alone by `node ${CLAUDE_PLUGIN_ROOT}/scripts/sdlc-stat
 | Done | closed **completed** |
 | Dropped | closed **not planned** |
 
+An Idea has no status and goes on no board; its list is `type:Idea is:open`.
+
 Work starts only on a Task or Bug in Ready, highest Priority first, `gh issue list --search 'label:<ready> no:assignee -is:blocked type:Task,Bug'` with the type in the title outside an organization, or on one assigned to the acting identity.
 
 ## Roles
@@ -62,7 +68,9 @@ Work starts only on a Task or Bug in Ready, highest Priority first, `gh issue li
 
 A **remit** is what a delegator writes when handing work down: the choices the delegate owns. A comment relying on one cites it. Each grant it carries names its exact action and target, "merge PR #N into main", and covers that one action unless it says it is standing: a permission check weighs a delegate's calls against its own brief, so a grant naming only a verb clears nothing, and a command chaining writes with `&&`, `;` or a loop is weighed as a whole and clears none: each write is its own command. A choice is the delegate's when nobody outside its unit has to agree, [`elegance`'s scope test](../elegance/references/scope.md#which-tier-is-this), or when the remit hands it down; otherwise it escalates. Changing how the plan is carried out stays with the delegate; changing the plan escalates. Deferring scope is a person's word; inside its remit an agent decides reversible operational calls itself, neither deferring nor escalating them.
 
-A remit hands choices down short of its **stops**, the kinds of choice, or the issues by name, that escalate however much else it hands over. Unless the remit names its own, they are a fact only a person knows, canon or ontology, policy, a message to others, a choice a person raised or its giver decided, and closing an Initiative. `designed` is applied by the issue's delegator, never by the agent whose Design proposed it.
+A remit hands choices down short of its **stops**, the kinds of choice, or the issues by name, that escalate however much else it hands over. Unless the remit names its own, they are a fact only a person knows, canon or ontology, policy, a message to others, a choice a person raised or its giver decided, and closing an Initiative or a Triumph. `designed` is applied by the issue's delegator, never by the agent whose Design proposed it.
+
+An agent three tiers below a session has no Agent tool, so the checks and reviews it would start are started by its delegator.
 
 An agent acts, or escalates in a comment:
 
@@ -83,7 +91,11 @@ What goes up is sized to the receiver's scope: the choice, its options and a rec
 
 An escalation climbs one tier at a time. Each tier answers it within its remit or hands it to its own `delegator`, and a person, the last tier, receives only what no agent's remit reaches.
 
-A refusal climbs the same way, to the nearest `delegator` whose session holds a grant over it, which runs it.
+A refusal stops the method it names, not the goal. An agent never retries the refused command, nor reaches it by another identity, script or tool; a different method to the same end, one the refusal's reason does not reach, run under the agent's own grant, goes first: a tracked foreground run for a refused detached one, one git step per call for a refused chained commit and push.
+
+A refused action no such method reaches climbs one tier at a time, and no sibling or lower agent retries it. Each tier reads its target and judges it against its own work. An action that work needs, inside the delegate's remit and the tier's grant, it runs once in its own session. An action the work does not need stays refused, and the tier corrects the brief. An action no agent's grant reaches goes to the person once.
+
+A delegate that cannot be resumed, its session gone or its context lost, is restarted by its delegator from what GitHub holds: its issue, its children, its PRs and their heads. The delegator does not take the work over, 99 times in 100.
 
 ## Handoff
 
@@ -143,7 +155,8 @@ Design meets the bar [the ladder](#the-ladder) names; an Epic's or Initiative's 
 |---|---|---|
 | Task, Bug | [`sdlc-crew`](../sdlc-crew/SKILL.md#delegate), else a person | [`sdlc-author`](../sdlc-author/SKILL.md) |
 | Epic | [`sdlc-fleet`](../sdlc-fleet/SKILL.md#delegate), else a person | [`sdlc-crew`](../sdlc-crew/SKILL.md) |
-| Initiative | a person | [`sdlc-fleet`](../sdlc-fleet/SKILL.md) |
+| Initiative | [`sdlc-armada`](../sdlc-armada/SKILL.md#frame), else a person; its close a person's | [`sdlc-fleet`](../sdlc-fleet/SKILL.md) |
+| Triumph | a person | [`sdlc-armada`](../sdlc-armada/SKILL.md) |
 
 A production tier runs Plan, Change and Verify instead, as [production](references/production.md#phases) says.
 

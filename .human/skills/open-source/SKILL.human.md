@@ -12,6 +12,8 @@ Fires: going public; writing a commit, PR, issue or comment in a public repo; le
 
 `sdlc-review` runs init before going public, and review at a PR's Review.
 
+Host text (`gh pr create`, `gh issue create`, `gh issue comment`) is read against the leads before it posts; the plugin's hook ⛔ blocks one naming a private repo.
+
 `open-source-mapping.md`, one per organization in a private repo, holds:
 
 | Section | Rows |

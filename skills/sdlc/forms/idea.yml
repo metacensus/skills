@@ -1,0 +1,32 @@
+name: Idea
+description: Something someone might take on that nobody has framed as work. Not work, and never built from.
+type: Idea
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Conventions: [the `sdlc` skill](https://github.com/metacensus/skills/blob/main/skills/sdlc/SKILL.md).
+
+        An Idea takes no parent and no children. Anything someone could start fixing now is a Task or Bug instead. To accept it, retype it and set its parent in one step (`gh issue edit THIS --type Task --parent EPIC`).
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: The idea or ask, in a paragraph.
+    validations:
+      required: true
+
+  - type: input
+    id: from
+    attributes:
+      label: From
+      description: Who raised it, and where — a meeting, a review, a chat, a contributor's own words.
+    validations:
+      required: true
+
+  - type: input
+    id: serves
+    attributes:
+      label: Serves
+      description: The URL of the goal issue it would serve, a Triumph or an Initiative, never a heading anchor, then the part of that goal in your own words. Blank when no goal owns it.

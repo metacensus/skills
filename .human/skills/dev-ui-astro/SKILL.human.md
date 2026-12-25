@@ -32,4 +32,4 @@ Per [`dev-ui`](../dev-ui/SKILL.human.md#submitting-a-form); ✅ honeypot, privac
 
 ## Sibling sites
 
-Kit, CI and config from a package. ⚠️ Styles stay in their components.
+Kit and config from a package; CI from the shared `astro-site.yml`: check, browser and image in parallel, then main, staging, `sha-`. ⚠️ Styles stay in their components.

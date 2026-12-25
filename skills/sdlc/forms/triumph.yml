@@ -1,0 +1,64 @@
+name: Triumph
+description: A stage of the roadmap, held as the Initiatives that carry it.
+type: Triumph
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Conventions: [the `sdlc` skill](https://github.com/metacensus/skills/blob/main/skills/sdlc/SKILL.md); carried by [`sdlc-armada`](https://github.com/metacensus/skills/blob/main/skills/sdlc-armada/SKILL.md).
+
+        Initiatives and its Rollout are sub-issues (`gh issue edit N --parent THIS`). The body describes the present: it is rewritten whole, never appended to.
+
+  - type: input
+    id: roadmap
+    attributes:
+      label: Roadmap
+      description: The roadmap entry that owns its narrative.
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: "One paragraph — what is true when it closes, with its date, if one is committed. Then one line per open Initiative: its link, its appetite, the part of the goal it carries. A landed Initiative's line leaves."
+    validations:
+      required: true
+
+  - type: textarea
+    id: non-goals
+    attributes:
+      label: Non-goals
+      description: Each part of the goal ruled out, one line each with its reason; a person's word.
+    validations:
+      required: true
+
+  - type: textarea
+    id: decided
+    attributes:
+      label: Decided
+      description: Rulings on the whole Triumph, one line each. A ruling on one Initiative lives on it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: stops
+    attributes:
+      label: Stops
+      description: "What always waits on a person, beyond the hub's default stops."
+    validations:
+      required: true
+
+  - type: textarea
+    id: owed
+    attributes:
+      label: Owed
+      description: Steps the goal needs that no Initiative holds.
+    validations:
+      required: true
+
+  - type: textarea
+    id: releases
+    attributes:
+      label: Releases
+      description: The Rollout or Releases that put it in production, each linked.

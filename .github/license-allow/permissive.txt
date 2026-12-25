@@ -1,0 +1,18 @@
+# Licenses a dependency of a permissively licensed work (MIT, Apache-2.0, BSD) may carry, as SPDX ids.
+# A bare id is a permissive license or a public-domain dedication: its terms cover copies of the dependency and never relicense the work that uses it.
+MPL-2.0             # file-level copyleft: Mozilla's MPL 2.0 FAQ lets a Larger Work under other terms use it unmodified, its own files' source kept available
+CC-BY-4.0           # attribution only, and not a software license; met on data packages
+BlueOak-1.0.0       # OSI-approved permissive license: pass its notice on, and its patent license ends for whoever claims the software infringes a patent
+Apache-2.0
+MIT
+MIT-0
+X11
+ISC
+BSD-2-Clause
+BSD-2-Clause-Views
+BSD-3-Clause
+0BSD
+Zlib
+BSL-1.0
+Unlicense
+CC0-1.0

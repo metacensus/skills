@@ -4,7 +4,7 @@ Fires: before a change lands in a public repo.
 
 Scope: added lines · commits · names · host text, as a draft.
 
-Secrets → Examples → Leads → [Licensing](licensing.human.md) → Triage → Fix ↺
+Secrets → Examples (their sources, or `examples: none`) → Leads → [Licensing](licensing.human.md) → Triage → Fix ↺
 
 Licensing only when the change adds a dependency, license, manifest, or outside code.
 

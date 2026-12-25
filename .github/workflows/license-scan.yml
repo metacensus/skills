@@ -1,0 +1,104 @@
+# Scans every Go module and every npm or pnpm lockfile in a repository with osv-scanner and fails on a dependency whose license is outside the repository's allow-list, an unknown or missing license among them.
+#
+# Caller:
+#   on:
+#     pull_request:
+#     schedule:
+#       - cron: "17 4 * * *"
+#     workflow_dispatch:
+#   permissions: {}
+#   jobs:
+#     license-scan:
+#       permissions:
+#         contents: read
+#       uses: metacensus/skills/.github/workflows/license-scan.yml@<sha> # main
+#
+# The defaults, one per root license, are metacensus/skills' `.github/license-allow/agpl-3.0.txt` and `.github/license-allow/permissive.txt`.
+# An allow-list holds one SPDX id per line, with a `# why` wherever the id is not plainly permissive; comments, blank lines and the space around an id are dropped, and an `UNKNOWN` entry is refused.
+# A dependency's license expression passes when the allowed ids satisfy it, so `MIT OR GPL-2.0-only` passes on MIT alone.
+# Licenses come from deps.dev, so a private module reads UNKNOWN; an `osv-scanner.toml` beside its manifest overrides its license, and is reviewed like the allow-list.
+name: License scan
+
+on:
+  workflow_call:
+    inputs:
+      allow-list:
+        description: Path of the caller's allow-list file
+        default: .github/license-allow.txt
+        type: string
+      path:
+        description: Directory whose manifests are scanned
+        default: .
+        type: string
+
+permissions: {}
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      # The checksum is from osv-scanner_SHA256SUMS in the release, for osv-scanner_linux_amd64.
+      OSV_SCANNER_VERSION: 2.8.1
+      OSV_SCANNER_SHA256: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install osv-scanner
+        run: |
+          mkdir "$RUNNER_TEMP/osv-scanner"
+          curl -fsSL -o "$RUNNER_TEMP/osv-scanner/osv-scanner" "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          echo "$OSV_SCANNER_SHA256  $RUNNER_TEMP/osv-scanner/osv-scanner" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/osv-scanner/osv-scanner"
+          echo "$RUNNER_TEMP/osv-scanner" >> "$GITHUB_PATH"
+
+      - name: Scan the licenses and write the findings to the step summary
+        env:
+          ALLOW_LIST: ${{ inputs.allow-list }}
+          SCAN_PATH: ${{ inputs.path }}
+        run: |
+          set -o pipefail
+          echo "### License scan" >> "$GITHUB_STEP_SUMMARY"
+          [ -f "$ALLOW_LIST" ] || { echo "::error::the allow-list $ALLOW_LIST does not exist"; exit 1; }
+          allow=$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$ALLOW_LIST" | { grep -v '^$' || true; } | paste -sd, -)
+          [ -n "$allow" ] || { echo "::error file=$ALLOW_LIST::the allow-list names no license"; exit 1; }
+          if tr ',' '\n' <<< "$allow" | grep -qix unknown; then
+            echo "::error file=$ALLOW_LIST::UNKNOWN cannot be allowed: a license osv-scanner cannot read fails the scan"
+            exit 1
+          fi
+          find "$SCAN_PATH" \( -name node_modules -o -name vendor -o -name testdata -o -name .git \) -prune -o \( -name go.mod -o -name package-lock.json -o -name pnpm-lock.yaml \) -type f -print | sort > "$RUNNER_TEMP/manifests.txt"
+          if [ ! -s "$RUNNER_TEMP/manifests.txt" ]; then
+            echo "No Go module or Node lockfile found." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          args=()
+          while IFS= read -r f; do args+=(-L "$f"); done < "$RUNNER_TEMP/manifests.txt"
+          status=0
+          osv-scanner scan source --x-disable-plugins=vulns --no-call-analysis=all --licenses="$allow" --all-packages \
+            --format json --output-file "$RUNNER_TEMP/licenses.json" "${args[@]}" 2> "$RUNNER_TEMP/stderr.txt" || status=$?
+          cat "$RUNNER_TEMP/stderr.txt" >&2
+          # 1 is a violation; 127 follows a license expression it cannot parse, which it also reports as a violation.
+          if [ "$status" = 127 ] && grep -q '^license .* is invalid' "$RUNNER_TEMP/stderr.txt"; then status=1; fi
+          case "$status" in 0|1) ;; *) echo "::error::osv-scanner exited $status"; exit 1 ;; esac
+          jq -e 'has("results")' "$RUNNER_TEMP/licenses.json" > /dev/null
+          jq -r --arg root "$PWD/" '.results[] | (.source.path | ltrimstr($root)) as $f | .packages[] | select(.license_violations)
+            | [$f, .package.ecosystem, .package.name, .package.version, (.license_violations | join(", "))] | @tsv' \
+            "$RUNNER_TEMP/licenses.json" | sort -u > "$RUNNER_TEMP/violations.tsv"
+          awk -F'\t' '{print "::error file=" $1 "::" $3 "@" $4 " (" $2 ") carries " $5 ", outside the allow-list"}' "$RUNNER_TEMP/violations.tsv"
+          {
+            echo "Allow-list \`$ALLOW_LIST\`, over $(jq '[.results[].packages[]] | length' "$RUNNER_TEMP/licenses.json") packages in:"
+            sed -e 's/^\.\///' -e 's/^/- /' "$RUNNER_TEMP/manifests.txt"
+            if [ -s "$RUNNER_TEMP/violations.tsv" ]; then
+              printf 'Failing, a license outside the allow-list:\n\n'
+              echo "| Manifest | Ecosystem | Package | Version | License outside the list |"
+              echo "|---|---|---|---|---|"
+              awk -F'\t' '{print "| " $1 " | " $2 " | " $3 " | " $4 " | " $5 " |"}' "$RUNNER_TEMP/violations.tsv"
+            else
+              echo "Every dependency's license is on the allow-list."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          test ! -s "$RUNNER_TEMP/violations.tsv"

@@ -1,0 +1,23 @@
+name: License scan checks
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  license-scan:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/license-scan.yml # zizmor: ignore[self-repository]
+    with:
+      allow-list: .github/license-allow/agpl-3.0.txt
+      # The fixture gives the scan a package to read; the summary's package count shows it did.
+      path: .github/testdata/license-scan

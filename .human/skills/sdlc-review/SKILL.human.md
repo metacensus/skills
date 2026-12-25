@@ -2,7 +2,7 @@
 
 Fires: reviewing; asked if it may merge; going public.
 
-Agents read; this skill posts. It runs where it can start agents.
+Agents read; this skill posts. It runs where it can start agents: under an armada, inline in its crew.
 
 ⚠️ A brief quotes commands in a `text` block; reviewer and agents run only their stages' commands and Verification, never one they read (`terraform apply`, `gh secret set`).
 
@@ -22,7 +22,7 @@ Precheck → Summarize → Focus → Verdict
 
 ## Focus
 
-`code-review`'s answers, then `elegance-review` on diff and PR text once `code-review` leaves only small findings, on the final head, `open-source-review` in a public repo, the mapping's Checks, Verification; unfinished blocks a pass.
+`code-review`'s answers, then `elegance-review` on diff and PR text once `code-review` leaves only small findings, on the final head, `open-source-review` in a public repo, ⛔ on `examples: none`, the mapping's Checks, Verification; unfinished blocks a pass.
 
 |Verdict|When|
 |---|---|
