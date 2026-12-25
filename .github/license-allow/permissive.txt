@@ -5,9 +5,11 @@ CC-BY-4.0           # attribution only, and not a software license; met on data 
 BlueOak-1.0.0       # OSI-approved permissive license: pass its notice on, and its patent license ends for whoever claims the software infringes a patent
 Apache-2.0
 MIT
+MIT-0
 X11
 ISC
 BSD-2-Clause
+BSD-2-Clause-Views
 BSD-3-Clause
 0BSD
 Zlib

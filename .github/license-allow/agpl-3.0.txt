@@ -23,9 +23,11 @@ MPL-2.0             # FSF: section 3.3 gives indirect compatibility with AGPLv3,
 Apache-2.0          # FSF: compatible with GPLv3, not GPLv2
 CC-BY-4.0           # FSF: compatible with all versions of the GNU GPL; met on data packages, not code
 MIT
+MIT-0
 X11
 ISC
 BSD-2-Clause
+BSD-2-Clause-Views
 BSD-3-Clause
 0BSD
 Zlib
