@@ -14,7 +14,7 @@
 #   permissions:
 #     contents: read
 #   jobs:
-#     ci:
+#     check:
 #       permissions:
 #         contents: read
 #         id-token: write
@@ -28,8 +28,9 @@
 #         rollout-role-arn: ${{ vars.STAGING_ROLLOUT_ROLE_ARN }}
 #         cluster: <cluster>
 #
-# The repository's Makefile holds `deps`, `check`, `fresh`, `test-image` (taking `SERVICE_IMAGE` and `BASE_PATH`) and `test-browser`, whose recipe forwards `$(PLAYWRIGHT_ARGS)` to `playwright test` over projects that are colour schemes in Chromium.
-# A pull request builds the image for the runner's platform, loads it and tests it, pushing nothing. A push to main or a scheduled run builds for `platform`, pushes by digest with no tag and tests that digest; only a push restarts staging and tags `sha-<7>`.
+# The caller's job is named `check`, so the required aggregate reads `check / Check success`.
+# The repository's Makefile holds `deps`, `check`, `fresh`, `test-image` (taking `SERVICE_IMAGE` and `BASE_PATH`) and `test-browser`, whose recipe must pass `$(PLAYWRIGHT_ARGS)` to `playwright test` (a script it calls forwards `"$@"`), over projects that are colour schemes in Chromium; without them the browser job fails at its report merge.
+# A pull request builds the image for the runner's platform only, because the cross-platform build runs under emulation and costs minutes a pull request does not need; it loads the image and tests it, pushing nothing. A push to main or a scheduled run builds for `platform`, pushes by digest with no tag and tests that digest; only a push restarts staging and tags `sha-<7>`.
 name: Astro site
 
 on:
@@ -92,6 +93,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          cache: npm
       - run: make deps
       - run: make check
       - run: make fresh
