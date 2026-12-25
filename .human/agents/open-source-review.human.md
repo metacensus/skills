@@ -10,4 +10,4 @@ Read it all, then judge each flag in context; from init, locate and group. It ch
 
 ## Report
 
-Real flags, dropped flags by reason, sections read and unread.
+Real flags, dropped flags by reason, the examples' sources or `examples: none`, sections read and unread.

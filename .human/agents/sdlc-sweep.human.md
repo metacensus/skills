@@ -12,4 +12,4 @@ An Idea takes only `misparented` for any parent, `duplicate`, `leak`, `wrong-hom
 
 ## Report
 
-One flag per line, less those a comment it read already answers, then a count of what it read, the root issues, and any short read.
+One flag per line, less those a comment it read already answers, then a count of what it read, the root issues, any short read, and in a public repo the recent leak-fix commits, counted.
