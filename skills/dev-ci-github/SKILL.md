@@ -50,7 +50,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Licenses
 
-- **`license-scan.yml` fails on a dependency whose license is outside the repository's allow-list**, an unknown license included: osv-scanner reads every Go module and npm or pnpm lockfile, with licenses from deps.dev, on every pull request and nightly, and a finding fails the run and so blocks the merge. The allow-list is a file in the repository, `.github/license-allow.txt` by default, copied from the default `metacensus/skills` keeps for its root license (`.github/license-allow/agpl-3.0.txt` or `permissive.txt`), one SPDX id per line with why it is compatible; an added id, or a license override in `osv-scanner.toml`, lands through a pull request reviewed like code, its why read against the root license.
+- **`license-scan.yml` fails on a dependency whose license is outside the repository's allow-list**, an unknown license included, on every pull request and nightly; every manifest, dev tooling included, is held to the one list, since the scan cannot tell what ships. The allow-list starts from the default `metacensus/skills` keeps for the root license, and an added id, or a license override in `osv-scanner.toml`, lands through a reviewed pull request carrying its why.
 
 ## CI blocks every merge
 

@@ -1,15 +1,16 @@
-# Licenses a dependency of a permissively licensed work (MIT, Apache-2.0, BSD) may carry, each an SPDX id and why it is compatible.
-# Each is OSI-approved, https://opensource.org/licenses, or a public-domain dedication; its terms bind the dependency and never relicense the work that uses it.
-Apache-2.0          # permissive: notice and patent terms that travel with the dependency
-MIT                 # permissive: keep the notice
-X11                 # permissive: keep the notice
-ISC                 # permissive: keep the notice
-BSD-2-Clause        # permissive: keep the notice
-BSD-3-Clause        # permissive: keep the notice, no endorsement
-0BSD                # permissive, with no conditions
-Zlib                # permissive: keep the notice, mark altered versions
-BSL-1.0             # permissive: keep the notice in source copies
-Unlicense           # public-domain dedication with a fallback permissive license
-CC0-1.0             # public-domain dedication with a fallback permissive license; met on data packages
-CC-BY-4.0           # attribution only; met on data packages, not code
+# Licenses a dependency of a permissively licensed work (MIT, Apache-2.0, BSD) may carry, as SPDX ids.
+# A bare id is a permissive license or a public-domain dedication: its terms cover copies of the dependency and never relicense the work that uses it.
 MPL-2.0             # file-level copyleft: Mozilla's MPL 2.0 FAQ lets a Larger Work under other terms use it unmodified, its own files' source kept available
+CC-BY-4.0           # attribution only, and not a software license; met on data packages
+BlueOak-1.0.0       # OSI-approved permissive license: pass its notice on
+Apache-2.0
+MIT
+X11
+ISC
+BSD-2-Clause
+BSD-3-Clause
+0BSD
+Zlib
+BSL-1.0
+Unlicense
+CC0-1.0

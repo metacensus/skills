@@ -48,7 +48,7 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 
 ## Licenses
 
-`license-scan.yml`, every PR and nightly: ⛔ a dependency license outside `.github/license-allow.txt`, unknown included. Start from skills' `agpl-3.0.txt` or `permissive.txt`; an added id or an `osv-scanner.toml` override is a reviewed PR.
+`license-scan.yml`, every PR and nightly: ⛔ a dependency license outside the allow-list, unknown included, dev tooling too. Start from skills' default for the root license; an added id or an `osv-scanner.toml` override is a reviewed PR with its why.
 
 ## CI blocks every merge
 
