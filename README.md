@@ -66,10 +66,10 @@ Under Claude Code [auto mode](https://code.claude.com/docs/en/auto-mode-config),
 
 Run `claude --plugin-dir .` from a checkout to load your working tree in place of the installed plugin. A change reaches consumers only in a release, which raises `version` in [`plugin.json`](.claude-plugin/plugin.json).
 
-A release is a `vX.Y.Z` tag, which callers of the reusable workflows pin as `@<sha> # vX.Y.Z` and Dependabot moves. Once the `version` bump has merged, tag its merge commit on `main` and push the tag; a tag never moves.
+A release is a `vX.Y.Z` tag, which callers of the reusable workflows pin as `@<sha> # vX.Y.Z` and Dependabot moves. Once the `version` bump has merged, tag its merge commit and push the tag; a tag never moves.
 
 ```bash
-git fetch origin && git tag -a vX.Y.Z -m "vX.Y.Z" origin/main && git push origin vX.Y.Z
+git tag -a vX.Y.Z -m "vX.Y.Z" <merge-sha> && git push origin vX.Y.Z
 ```
 
 [CI](.github/workflows/ci.yml) is the gate. Its scripts need Node 22.18 or later, which runs TypeScript directly. Markdown prose is one line per paragraph; `node scripts/check-md.mts` unwraps it. A twin holds at most a third of its AI document's words, frontmatter excluded, and carries no `#` heading; `check-cells.mts` checks both.

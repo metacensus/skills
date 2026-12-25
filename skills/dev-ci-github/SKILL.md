@@ -35,21 +35,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Vulnerabilities
 
-- **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml` and `actions-audit.yml`.
-- **`image.yml` is the reusable image workflow**: it builds, tests, pushes and releases a repository's image as § Where each build publishes and § Release from a tag say, and checks that every `FROM` carries a digest and the built image runs as a non-root user.
-- **`bump-consumers.yml` is the reusable workflow that opens a bump PR in each consumer** of a repository's release.
-- **A caller pins a skills workflow to a release**: `uses: metacensus/skills/.github/workflows/image.yml@<sha> # vX.Y.Z`, `<sha>` the commit the tag `vX.Y.Z` names. A Dependabot `github-actions` group moves every such pin with the other actions in one PR:
-
-```yaml
-- package-ecosystem: "github-actions"
-  directory: "/"
-  schedule:
-    interval: "weekly"
-  groups:
-    github-actions:
-      applies-to: "version-updates"
-      patterns: ["*"]
-```
+- **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`, `image.yml` (builds, tests, pushes and releases an image) and `bump-consumers.yml` (opens a bump PR in each consumer of a release).
 - **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls, fix or not: that is exposure.
 - **Node** runs `npm audit --omit=dev --json` (`pnpm audit --prod --json` for a pnpm lockfile) in the gate and nightly, and fails on a `high` or `critical` entry whose `fixAvailable` is not `false` (pnpm: `patched_versions` is not `<0.0.0`); `--audit-level` cannot filter on fix availability, so the filter reads the JSON.
 - **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild, from a `schedule:` the repository adds to its build workflow, runs that build and never deploys.
@@ -102,6 +88,18 @@ In a public repository (`gh repo view --json visibility`), `gitleaks git --log-o
 - **Docker Hub login is OIDC**: `docker/login-action` with the organization as `username`, `DOCKERHUB_OIDC_CONNECTIONID` in its env, and `id-token: write`. Each repository has its own connection, its subject GitHub's immutable `repo:<org>@<owner_id>/<repo>@<repo_id>:ref:refs/tags/v*` (set `use_immutable_subject`).
 - **Packages** publish through npm trusted publishing (OIDC) with provenance, from npm 11.5.1 and Node 22.14 or later; a job holding `id-token: write` installs with `--ignore-scripts`, and `repository.url` in `package.json` names the publishing repository, which publishing checks.
 - **Before the first release**, an owner creates the Docker Hub repository, private for a private repository, and publishes the first npm version by hand, then registers the GitHub repository and the release workflow's filename as its trusted publisher: OIDC creates neither.
+- **A caller pins a skills workflow to a release**: `uses: metacensus/skills/.github/workflows/image.yml@<sha> # vX.Y.Z`, `<sha>` the commit the tag `vX.Y.Z` names, and a Dependabot `github-actions` group moves every such pin with the other actions in one PR:
+
+```yaml
+- package-ecosystem: "github-actions"
+  directory: "/"
+  schedule:
+    interval: "weekly"
+  groups:
+    github-actions:
+      applies-to: "version-updates"
+      patterns: ["*"]
+```
 
 ## Where CI stops
 
