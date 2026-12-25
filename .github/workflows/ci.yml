@@ -8,10 +8,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # From the release's actionlint_<v>_checksums.txt.
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,8 +36,16 @@ jobs:
         run: node scripts/check-md.mts --check
       - name: Test the release Makefile fragment
         run: bash make/release.test.sh
+      - name: Install actionlint
+        run: |
+          cd "$RUNNER_TEMP"
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/$archive"
+          echo "$ACTIONLINT_SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" actionlint
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Lint the workflows for mistakes
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+        run: actionlint
       # zizmor needs a token for its online audits.
       - name: Audit the workflows for security
         env:
