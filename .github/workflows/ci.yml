@@ -51,3 +51,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: pipx run zizmor==1.33.1 .github/workflows
+      - name: Test the consumer bump workflow's text logic
+        run: bash scripts/bump-consumers.test.sh

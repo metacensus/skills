@@ -1,0 +1,454 @@
+# Moves every repository that depends on a library to the library's new release: a `deps/<package>-<version>` pull request in each, merged once its checks pass, left open with a comment when they fail or none run.
+#
+# Caller, the library's release job once the version is published:
+#   bump:
+#     needs: [prepare, github-release]
+#     permissions: {}
+#     uses: metacensus/skills/.github/workflows/bump-consumers.yml@<sha> # main
+#     with:
+#       ecosystem: gomod
+#       package: github.com/<owner>/<library>
+#       version: v1.2.3
+#     secrets:
+#       app-id: ${{ vars.RELEASE_BOT_APP_ID }}
+#       private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+#
+# Consumers are the repositories the App's installation reaches, but archived ones, forks, the caller and those `exclude` names, whose `go.mod` or `package.json` requires the package. The App needs Contents read & write, Pull requests read & write, Checks read and Commit statuses read. A consumer's red bump warns and leaves this run green: the release is already published.
+name: Bump consumers
+
+on:
+  workflow_call:
+    inputs:
+      ecosystem:
+        description: gomod, npm, or pnpm-git (a pnpm git subdirectory source pinned to a commit).
+        type: string
+        required: true
+      package:
+        description: The Go module path or npm package name consumers require.
+        type: string
+        required: true
+      version:
+        description: The release, v1.2.3 for gomod and 1.2.3 for npm; a 40-hex commit for pnpm-git or an untagged gomod.
+        type: string
+        required: true
+      exclude:
+        description: Repository names never bumped, space-separated, such as one whose merge applies to production.
+        type: string
+        default: ''
+      merge-method:
+        description: How a green bump merges, one of merge, squash or rebase.
+        type: string
+        default: squash
+      dry-run:
+        description: Edit each consumer and show the diff, pushing nothing.
+        type: boolean
+        default: false
+    secrets:
+      app-id:
+        description: The release-bot App's id.
+        required: true
+      private-key:
+        description: That App's private key.
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: bump-consumers-${{ inputs.package }}
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      consumers: ${{ steps.match.outputs.consumers }}
+    steps:
+      - name: Check the inputs
+        env:
+          ECOSYSTEM: ${{ inputs.ecosystem }}
+          PACKAGE: ${{ inputs.package }}
+          VERSION: ${{ inputs.version }}
+          MERGE_METHOD: ${{ inputs.merge-method }}
+        run: |
+          refuse() { echo "::error::$1"; exit 1; }
+          commit='^[0-9a-f]{40}$'
+          case "$ECOSYSTEM" in
+            gomod) [[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ || $VERSION =~ $commit ]] || refuse "gomod takes v1.2.3 or a 40-hex commit, not '$VERSION'" ;;
+            npm) [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || refuse "npm takes 1.2.3, not '$VERSION'" ;;
+            pnpm-git) [[ $VERSION =~ $commit ]] || refuse "pnpm-git takes a 40-hex commit, not '$VERSION'" ;;
+            *) refuse "ecosystem must be gomod, npm or pnpm-git, not '$ECOSYSTEM'" ;;
+          esac
+          [[ $PACKAGE =~ ^@?[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ ]] || refuse "'$PACKAGE' is not a package name"
+          case "$MERGE_METHOD" in
+            merge|squash|rebase) ;;
+            *) refuse "merge-method must be merge, squash or rebase, not '$MERGE_METHOD'" ;;
+          esac
+
+      - id: token
+        name: Mint an owner-wide read token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.app-id }}
+          private-key: ${{ secrets.private-key }}
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app] consumers are every repository the installation reaches
+          permission-contents: read
+
+      # Code search misses most repositories, so every reachable tree is read.
+      - name: Fetch every reachable go.mod and package.json
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          OWNER: ${{ github.repository_owner }}
+          CALLER: ${{ github.repository }}
+          EXCLUDE: ${{ inputs.exclude }}
+          ECOSYSTEM: ${{ inputs.ecosystem }}
+          MANIFESTS: ${{ runner.temp }}/manifests
+        run: |
+          [ "$ECOSYSTEM" = gomod ] && file=go.mod || file=package.json
+          reached=$(gh api --paginate /installation/repositories \
+            --jq '.repositories[] | select((.archived or .fork) | not) | .full_name' | sort)
+          for repo in $reached; do
+            [ "$repo" != "$CALLER" ] && [[ " $EXCLUDE " != *" ${repo#*/} "* ]] || continue
+            # An empty repository has no tree.
+            tree=$(gh api "repos/$repo/git/trees/HEAD?recursive=1" \
+              --jq '.tree[] | select(.type == "blob") | "\(.sha) \(.path)"' 2>/dev/null) || continue
+            while read -r sha path; do
+              [[ /$path == */$file && /$path != */node_modules/* && /$path != */vendor/* && /$path != */testdata/* ]] || continue
+              mkdir -p "$MANIFESTS/${repo#*/}/$(dirname "$path")"
+              gh api "repos/$repo/git/blobs/$sha" -H 'Accept: application/vnd.github.raw' >"$MANIFESTS/${repo#*/}/$path"
+            done <<<"$tree"
+          done
+          public=$(gh api --paginate "orgs/$OWNER/repos?type=public" \
+            --jq '.[] | select((.archived or .fork) | not) | .full_name' | sort)
+          for repo in $(comm -23 <(echo "$public") <(echo "$reached")); do
+            echo "::warning::The release-bot does not reach $repo, so it is not bumped."
+          done
+
+      - id: match
+        name: Keep the consumers of the package
+        env:
+          ECOSYSTEM: ${{ inputs.ecosystem }}
+          PACKAGE: ${{ inputs.package }}
+          MANIFESTS: ${{ runner.temp }}/manifests
+        run: |
+          # required FILE: the version or commit FILE requires the package at, or nothing.
+          required() {
+            case "$ECOSYSTEM" in
+              gomod)
+                awk -v p="$PACKAGE" '
+                  { sub(/\/\/.*/, "") }
+                  $1 == "require" && $2 == "(" { block = 1; next }
+                  block && $1 == ")" { block = 0; next }
+                  block && $1 == p { print $2; exit }
+                  $1 == "require" && $2 == p { print $3; exit }' "$1" ;;
+              *)
+                spec=$(jq -r --arg p "$PACKAGE" \
+                  'first((.dependencies, .devDependencies, .peerDependencies) | objects | .[$p] | strings) // empty' "$1")
+                if [ "$ECOSYSTEM" = pnpm-git ]; then
+                  [[ $spec =~ \#([0-9a-f]{40}) ]] && echo "${BASH_REMATCH[1]}"
+                else
+                  [[ $spec =~ ^[~^=]?v?([0-9][0-9A-Za-z.+-]*)$ ]] && echo "${BASH_REMATCH[1]}"
+                fi ;;
+            esac
+            return 0
+          }
+          consumers='[]'
+          for dir in "$MANIFESTS"/*/; do
+            [ -d "$dir" ] || continue
+            repo=$(basename "$dir")
+            paths=() versions=()
+            while IFS= read -r path; do
+              version=$(required "$dir$path")
+              [ -n "$version" ] || continue
+              paths+=("$path")
+              versions+=("$version")
+            done < <(cd "$dir" && find . -type f | sed 's|^\./||' | sort)
+            [ ${#paths[@]} -gt 0 ] || continue
+            oldest=$(printf '%s\n' "${versions[@]}" | sort -V | head -1)
+            consumers=$(jq -c --arg repo "$repo" --arg current "$oldest" '. + [{repo: $repo, paths: $ARGS.positional, current: $current}]' \
+              --args "${paths[@]}" <<<"$consumers")
+            echo "- $repo: ${paths[*]} at $oldest" >>"$GITHUB_STEP_SUMMARY"
+          done
+          [ "$consumers" != '[]' ] || echo "No repository requires $PACKAGE." >>"$GITHUB_STEP_SUMMARY"
+          echo "consumers=$consumers" >>"$GITHUB_OUTPUT"
+
+  bump:
+    name: Bump ${{ matrix.consumer.repo }}
+    needs: discover
+    if: needs.discover.outputs.consumers != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        consumer: ${{ fromJSON(needs.discover.outputs.consumers) }}
+    env:
+      REPO: ${{ github.repository_owner }}/${{ matrix.consumer.repo }}
+      LIB: ${{ github.repository }}
+      ECOSYSTEM: ${{ inputs.ecosystem }}
+      PACKAGE: ${{ inputs.package }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      # GITHUB_TOKEN reaches no other repository, and a PR it opens runs no workflows.
+      - id: token
+        name: Mint a token for the consumer
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.app-id }}
+          private-key: ${{ secrets.private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ matrix.consumer.repo }},${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-checks: read
+          permission-statuses: read
+
+      - name: Name the branch
+        run: echo "BRANCH=deps/${PACKAGE#@}-$VERSION" >>"$GITHUB_ENV"
+
+      - id: open
+        name: List the open bumps of the package
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          prefix="deps/${PACKAGE#@}-"
+          {
+            echo 'bumps<<EOF'
+            gh pr list -R "$REPO" --state open --limit 100 --json number,headRefName --jq '.[] | "\(.number) \(.headRefName)"' |
+              while read -r number head; do
+                rest=${head#"$prefix"}
+                if [ "$rest" != "$head" ] && [[ $rest =~ ^v?[0-9]|^[0-9a-f]{40}$ ]]; then echo "$number $rest"; fi
+              done
+            echo EOF
+          } >>"$GITHUB_OUTPUT"
+
+      - id: newer
+        name: Skip unless newer than the consumer and every open bump
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          CURRENT: ${{ matrix.consumer.current }}
+          BUMPS: ${{ steps.open.outputs.bumps }}
+        run: |
+          # covers HAVE: HAVE is at or past VERSION.
+          covers() {
+            local have=$1
+            [ "$have" != "$VERSION" ] || return 0
+            if [[ $VERSION =~ ^v?[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+              [ "$(printf '%s\n%s\n' "$VERSION" "$have" | sort -V | head -1)" = "$VERSION" ]
+            else
+              [[ $have =~ -([0-9a-f]{12})$ ]] && have=${BASH_REMATCH[1]}
+              [ "$(gh api "repos/$LIB/compare/$have...$VERSION" --jq .status)" != ahead ]
+            fi
+          }
+          bump=true
+          if covers "$CURRENT"; then
+            bump=false
+            echo "$REPO is at $CURRENT, not behind $VERSION." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            while read -r number rest; do
+              if [ -n "$number" ] && [ "$rest" != "$VERSION" ] && covers "$rest"; then
+                bump=false
+                echo "$REPO#$number already bumps to $rest." | tee -a "$GITHUB_STEP_SUMMARY"
+              fi
+            done <<<"$BUMPS"
+          fi
+          echo "bump=$bump" >>"$GITHUB_OUTPUT"
+
+      - name: Checkout the consumer
+        if: steps.newer.outputs.bump == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.REPO }}
+          token: ${{ steps.token.outputs.token }}
+          persist-credentials: false
+
+      # One credential serves the push and private modules or git sources.
+      - name: Authenticate git as the release-bot
+        if: steps.newer.outputs.bump == 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          SLUG: ${{ steps.token.outputs.app-slug }}
+        run: |
+          git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf https://github.com/
+          id=$(gh api "/users/${SLUG}[bot]" --jq .id)
+          git config --global user.name "${SLUG}[bot]"
+          git config --global user.email "${id}+${SLUG}[bot]@users.noreply.github.com"
+
+      - if: steps.newer.outputs.bump == 'true' && inputs.ecosystem == 'gomod'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ${{ matrix.consumer.paths[0] }}
+          cache: false
+
+      - if: steps.newer.outputs.bump == 'true' && inputs.ecosystem != 'gomod'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - id: rewrite
+        name: Move the npm pin, or the pnpm-git commit and its allowBuilds key
+        if: steps.newer.outputs.bump == 'true' && inputs.ecosystem != 'gomod'
+        env:
+          CURRENT: ${{ matrix.consumer.current }}
+          PATHS: ${{ join(matrix.consumer.paths, ' ') }}
+        run: |
+          name=${PACKAGE//./\\.}
+          roots=()
+          for path in $PATHS; do
+            if [ "$ECOSYSTEM" = npm ]; then
+              sed -i.orig -E "s|(\"$name\": *\")[^\"]*\"|\\1$VERSION\"|" "$path"
+            else
+              sed -i.orig "\\|\"$name\": *\"[^\"]*#$CURRENT|s|#$CURRENT|#$VERSION|" "$path"
+            fi
+            rm "$path.orig"
+            dir=$(dirname "$path")
+            until [ -f "$dir/package-lock.json" ] || [ -f "$dir/pnpm-lock.yaml" ] || [ -f "$dir/pnpm-workspace.yaml" ] || [ "$dir" = . ]; do
+              dir=$(dirname "$dir")
+            done
+            roots+=("$dir")
+          done
+          roots=$(printf '%s\n' "${roots[@]}" | sort -u | tr '\n' ' ')
+          for dir in $roots; do
+            if [ "$ECOSYSTEM" = pnpm-git ] && [ -f "$dir/pnpm-workspace.yaml" ]; then
+              sed -i.orig "\\|$name@[^#]*#$CURRENT|s|#$CURRENT|#$VERSION|" "$dir/pnpm-workspace.yaml"
+              rm "$dir/pnpm-workspace.yaml.orig"
+            fi
+          done
+          echo "roots=$roots" >>"$GITHUB_OUTPUT"
+
+      # Every install skips scripts: this job holds a write token.
+      - name: Bump the dependency
+        if: steps.newer.outputs.bump == 'true'
+        env:
+          GOPRIVATE: github.com/${{ github.repository_owner }}/*
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+          PATHS: ${{ join(matrix.consumer.paths, ' ') }}
+          ROOTS: ${{ steps.rewrite.outputs.roots }}
+        run: |
+          root=$PWD
+          if [ "$ECOSYSTEM" = gomod ]; then
+            for path in $PATHS; do
+              cd "$root/$(dirname "$path")"
+              # The module proxy indexes a new tag asynchronously.
+              for i in 1 2 3 4 5 6 7 8 9 10; do
+                go get "$PACKAGE@$VERSION" && break
+                [ "$i" -lt 10 ] || { echo "::error::$PACKAGE@$VERSION never resolved"; exit 1; }
+                echo "not resolvable yet; retrying in 30s ($i/10)"
+                sleep 30
+              done
+              go mod tidy
+            done
+          else
+            corepack enable
+            for dir in $ROOTS; do
+              cd "$root/$dir"
+              if [ -f package-lock.json ]; then
+                npm install --package-lock-only --ignore-scripts
+              else
+                pnpm install --lockfile-only --ignore-scripts
+              fi
+            done
+          fi
+          cd "$root"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "$REPO needs no change for $VERSION." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "CHANGED=false" >>"$GITHUB_ENV"
+          else
+            echo "CHANGED=true" >>"$GITHUB_ENV"
+          fi
+
+      - name: Show the diff
+        if: steps.newer.outputs.bump == 'true' && inputs.dry-run
+        run: |
+          {
+            echo "### $REPO"
+            echo '```diff'
+            git --no-pager diff
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+
+      - id: pr
+        name: Push the branch and open the pull request
+        if: steps.newer.outputs.bump == 'true' && env.CHANGED == 'true' && !inputs.dry-run
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          git switch -c "$BRANCH"
+          git add -A
+          git commit -qm "Bump $PACKAGE to $VERSION."
+          # Forced: a re-run rebuilds the bump on today's default branch.
+          git push --force origin "$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >>"$GITHUB_OUTPUT"
+          if [[ $VERSION =~ ^v?[0-9] ]]; then
+            notes="https://github.com/$LIB/releases/tag/v${VERSION#v}"
+          else
+            notes="https://github.com/$LIB/commit/$VERSION"
+          fi
+          number=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -z "$number" ]; then
+            gh pr create -R "$REPO" --head "$BRANCH" --title "Bump $PACKAGE to $VERSION" \
+              --body "Opened by $LIB's release ([notes]($notes)). It merges itself once its checks pass; if they fail, it waits for a person."
+            number=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')
+          fi
+          echo "number=$number" >>"$GITHUB_OUTPUT"
+          echo "$REPO#$number bumps $PACKAGE to $VERSION." >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Close the older bumps
+        if: steps.pr.outputs.number
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          BUMPS: ${{ steps.open.outputs.bumps }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          while read -r number rest; do
+            if [ -n "$number" ] && [ "$number" != "$NUMBER" ]; then
+              gh pr close -R "$REPO" "$number" --delete-branch --comment "Superseded by #$NUMBER."
+            fi
+          done <<<"$BUMPS"
+
+      # Polled, never --auto: without auto-merge and a required check, --auto fails or merges at once.
+      - name: Merge once the checks pass
+        if: steps.pr.outputs.number
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+          SHA: ${{ steps.pr.outputs.sha }}
+          MERGE_METHOD: ${{ inputs.merge-method }}
+        run: |
+          pr="$REPO#$NUMBER"
+          leave() {
+            gh pr comment -R "$REPO" "$NUMBER" --body "$1 This bump waits for a person."
+            echo "::warning::$pr: $1"
+            echo "$pr left open: $1" >>"$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+          closed() {
+            state=$(gh pr view -R "$REPO" "$NUMBER" --json state --jq .state)
+            if [ "$state" != OPEN ]; then
+              echo "$pr was $state under this run." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          }
+          for _ in 1 2 3 4 5 6; do
+            mergeable=$(gh pr view -R "$REPO" "$NUMBER" --json mergeable --jq .mergeable)
+            [ "$mergeable" = UNKNOWN ] || break
+            sleep 10
+          done
+          [ "$mergeable" != CONFLICTING ] || leave "It conflicts with the default branch."
+          for _ in $(seq 10); do
+            [ "$(gh pr view -R "$REPO" "$NUMBER" --json statusCheckRollup --jq '.statusCheckRollup | length')" -gt 0 ] && break
+            sleep 30
+          done
+          [ "$(gh pr view -R "$REPO" "$NUMBER" --json statusCheckRollup --jq '.statusCheckRollup | length')" -gt 0 ] || leave "No checks ran."
+          if timeout 50m gh pr checks -R "$REPO" "$NUMBER" --watch --interval 60 >/dev/null; then
+            closed
+            gh pr merge -R "$REPO" "$NUMBER" "--$MERGE_METHOD" --match-head-commit "$SHA" --delete-branch
+            echo "$pr merged." >>"$GITHUB_STEP_SUMMARY"
+          else
+            closed
+            failing=$(gh pr checks -R "$REPO" "$NUMBER" --json name,bucket \
+              --jq '[.[] | select(.bucket == "fail" or .bucket == "pending" or .bucket == "cancel") | "\(.name) (\(.bucket))"] | join(", ")')
+            leave "Its checks did not pass: $failing."
+          fi
