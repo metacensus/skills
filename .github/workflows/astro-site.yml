@@ -29,6 +29,7 @@
 #         cluster: <cluster>
 #
 # The caller's job is named `check`, so the required aggregate reads `check / Check success`.
+# A repository with a `pnpm-lock.yaml` installs with pnpm, at the version its `package.json`'s `packageManager` names, through corepack 0.36.0 from npm, since Node 25 ships none; one without it installs with npm.
 # The repository's Makefile holds `deps`, `check`, `fresh`, `test-image` (taking `SERVICE_IMAGE` and `BASE_PATH`) and `test-browser`, whose recipe must pass `$(PLAYWRIGHT_ARGS)` to `playwright test` (a script it calls forwards `"$@"`), over projects that are colour schemes in Chromium; without them the browser job fails at its report merge.
 # A pull request builds the image for the runner's platform only, because the cross-platform build runs under emulation and costs minutes a pull request does not need; it loads the image and tests it, pushing nothing. main writes a gha layer cache scoped per app and `platform`; a pull request reads it and writes none, and, where `platform` is not the runner's, hits it only for build stages written `FROM --platform=$BUILDPLATFORM`. A push to main or a scheduled run builds for `platform`, pushes by digest with no tag and tests that digest; only a push restarts staging and tags `sha-<7>`.
 name: Astro site
@@ -90,10 +91,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # setup-node's pnpm cache asks pnpm for its store, so corepack comes first.
+      - name: Enable pnpm
+        if: hashFiles('pnpm-lock.yaml') != ''
+        run: npm install -g corepack@0.36.0 && corepack enable # zizmor: ignore[adhoc-packages] corepack is pinned exactly and fetches the pnpm packageManager pins
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: npm
+          cache: ${{ hashFiles('pnpm-lock.yaml') != '' && 'pnpm' || 'npm' }}
       - run: make deps
       - run: make check
       - run: make fresh
@@ -103,7 +108,7 @@ jobs:
       contents: read
     uses: metacensus/skills/.github/workflows/playwright.yml@554b78459c892ab9f53b2171d6ecb488d55153f9 # main, a commit of this repository: zizmor: ignore[ref-version-mismatch] main moves past every pin of its own commits
     with:
-      install: make deps
+      install: if [ -f pnpm-lock.yaml ]; then npm install -g corepack@0.36.0 && corepack enable; fi && make deps
       command: make test-browser
       append-args: false
       engines: '["chromium"]'
