@@ -106,7 +106,7 @@ jobs:
   browser:
     permissions:
       contents: read
-    uses: metacensus/skills/.github/workflows/playwright.yml@554b78459c892ab9f53b2171d6ecb488d55153f9 # main, a commit of this repository: zizmor: ignore[ref-version-mismatch] main moves past every pin of its own commits
+    uses: metacensus/skills/.github/workflows/playwright.yml@aa0437eca775682bbd01e24c499a994e23563347 # main, a commit of this repository: zizmor: ignore[ref-version-mismatch] main moves past every pin of its own commits
     with:
       install: if [ -f pnpm-lock.yaml ]; then npm install -g corepack@0.36.0 && corepack enable; fi && make deps
       command: make test-browser
@@ -177,7 +177,7 @@ jobs:
           IMAGE: ${{ inputs.app }}:ci
         run: make test-image SERVICE_IMAGE="$IMAGE" BASE_PATH="$BASE_PATH"
 
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         if: env.MAIN == 'true'
         with:
           role-to-assume: ${{ inputs.push-role-arn }}
@@ -186,7 +186,7 @@ jobs:
       - name: Log in to ECR
         id: ecr
         if: env.MAIN == 'true'
-        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
 
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         if: env.MAIN == 'true'
@@ -282,7 +282,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ inputs.push-role-arn }}
           aws-region: ${{ inputs.aws-region }}
@@ -290,7 +290,7 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to ECR
-        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
 
       - name: Tag main
         env:
@@ -337,7 +337,7 @@ jobs:
           head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           echo "current=$([ "$head" = "$GITHUB_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         if: steps.head.outputs.current == 'true'
         with:
           role-to-assume: ${{ inputs.rollout-role-arn }}
@@ -370,7 +370,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ inputs.push-role-arn }}
           aws-region: ${{ inputs.aws-region }}
@@ -378,7 +378,7 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to ECR
-        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
 
       - name: Tag sha-<7>
         env:
