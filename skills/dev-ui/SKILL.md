@@ -10,7 +10,7 @@ description: What every web UI shares, and which child skill holds the rest — 
 | [`dev-ui-react`](../dev-ui-react/SKILL.md) | React apps, and plugins into a host |
 | [`dev-ui-testing`](../dev-ui-testing/SKILL.md) | How a UI is tested |
 | [`dev-ci-github`](../dev-ci-github/SKILL.md) | CI and release |
-| [`ux`](../ux/SKILL.md) | How an interface looks, reads and behaves |
+| [`ux`](../ux/SKILL.md) | How an interface serves the person using it, journey to element |
 
 ## One image, every environment
 

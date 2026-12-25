@@ -1,12 +1,12 @@
 # Motion
 
-When to animate, how fast, along which curve, and the touches that make movement feel physical without getting in the way.
+The element tier's movement: when to animate, how fast, along which curve, and the touches that make movement feel physical without getting in the way.
 
 ## When to animate
 
 - **Under `prefers-reduced-motion: reduce`, keep opacity fades and drop movement**: nothing slides, scales, arcs or rolls, and a change of state still shows as a short fade, since movement can make some people ill while a fade still says something changed.
 - **Let a keyboard action land at once**: a shortcut, an arrow-key step or a command palette's toggle changes state with no transition, since a person reaching for the keyboard is moving faster than any animation.
-- **Show what is used many times a day instantly**: a list's selection, a tab switch, a context menu, since a delay that pleases once is paid again on every later use.
+- **Show what is used many times a day instantly**: a list's selection, a tab switch, a context menu, since a delay that pleases once is paid again on every later use; how often is the [flow's first question](flow.md#method).
 - **Swap tooltips instantly while one is open**: moving along a toolbar shows each next tooltip with no delay and no animation, since the first one's delay already did its work and the person is now reading.
 
 ## Timing and easing
@@ -22,7 +22,7 @@ When to animate, how fast, along which curve, and the touches that make movement
 - **Start a scale-in from 0.9–0.95 by default, with opacity from 0**, since nothing real grows from a point, and an element scaled from 0 reads as popping out of nowhere.
 - **Grow a popover from the button that opened it**: its `transform-origin` sits on the trigger's side, which a positioning library usually exposes as a variable, since the motion ties the panel to its cause.
 - **Swap elements in place**: a copy icon becoming a check, or one label replacing another, crossfades within the same box, since the eye stays on one spot and the layout holds still.
-- **Blur through an icon change**: the outgoing and incoming icons crossfade with a brief blur of a few pixels and a slight scale, since the blur hides the frames where both shapes overlap and the change reads as one shape becoming another, as the [Law of Prägnanz](laws.md#law-of-prägnanz) predicts.
+- **Blur through an icon change**: the outgoing and incoming icons crossfade with a brief blur of a few pixels and a slight scale, since the blur hides the frames where both shapes overlap and the change reads as one shape becoming another, as the [Law of Prägnanz](element.md#law-of-prägnanz) predicts.
 - **Move along an arc**: something travelling across the screen animates its x and y on different curves so its path bends, since thrown things arc and a straight diagonal looks mechanical.
 - **Lift what is in the air**: an element dragged or flying scales up slightly, about 1.02–1.05 by default, and casts a deeper shadow, settling back on landing, since size and shadow say it is above the page.
 
@@ -31,7 +31,7 @@ When to animate, how fast, along which curve, and the touches that make movement
 - **Scale a pressed button to 0.97** on `:active`, over about 100–150 ms by default, since the press answers the finger before anything else happens.
 - **Put the hover on a parent that does not move**: the hover selector sits on a still wrapper and the transform on its child, since an element that moves under the cursor slides out from under it and flickers between hovered and not.
 - **Scope hover styles to `@media (hover: hover) and (pointer: fine)`**, since a touchscreen applies hover on tap and leaves it stuck afterwards.
-- **A small control's tap area** is [the behaviour chapter's](behaviour.md).
+- **A small control's tap area** is [the element tier's](element.md#controls).
 
 ## Finishing touches
 

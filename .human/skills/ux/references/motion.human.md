@@ -1,4 +1,4 @@
-> Motion: when to animate, how fast, along which curve, and the finishing touches.
+> Motion, the element tier's movement: when to animate, how fast, along which curve, and the finishing touches.
 
 ## When to animate
 
@@ -28,7 +28,7 @@
 - Pressed button → 0.97
 - Hover on a still parent
 - Hover only under `@media (hover: hover) and (pointer: fine)`
-- Tap area: [behaviour](behaviour.human.md)
+- Tap area: [element](element.human.md)
 
 ## Finishing touches
 

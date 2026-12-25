@@ -31,7 +31,7 @@ Each interactive flow runs by keyboard alone, its assertions reading the focused
 
 - Tab reaches every control, in order, with focus visible;
 - Escape closes a dialog and returns focus to its trigger;
-- Enter submits a form, as [`ux`](../ux/references/behaviour.md#input) has it.
+- Enter submits a form, as [`ux`](../ux/references/region.md#forms) has it.
 
 ## Probe the image as built
 
