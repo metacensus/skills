@@ -105,6 +105,14 @@ jobs:
               (if ($e | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}") | not) then "\($id): needs an expired_at date"
                elif $e[0:10] > $latest then "\($id): expired_at \($e[0:10]) is more than 90 days away; the latest is \($latest)"
                else empty end)' "$RUNNER_TEMP/ignore.json")"
+          while IFS=$'\t' read -r id d; do
+            [[ -z "$d" ]] && continue
+            [[ "$(date -u -d "$d" +%F 2> /dev/null)" == "$d" ]] || errors+=$'\n'"$id: expired_at $d is not a calendar date"
+          done < <(jq -r '[.vulnerabilities, .misconfigurations, .secrets, .licenses | .[]?][]
+            | ((.expired_at // "") | tostring) as $e
+            | select($e | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}"))
+            | [(.id // "an entry without an id" | tostring), $e[0:10]] | @tsv' "$RUNNER_TEMP/ignore.json")
+          errors="$(sed '/^$/d' <<< "$errors")"
           if [[ -n "$errors" ]]; then
             while IFS= read -r e; do echo "::error file=$IGNORE_FILE::$e"; done <<< "$errors"
             exit 1
