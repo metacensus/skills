@@ -8,7 +8,7 @@ Stages run [the hub protocol](../sdlc/SKILL.human.md#stages); each fixes what it
 
 |Stage|Pass →|⛔|⏸️|
 |---|---|---|---|
-|Precheck|Design (Implement if `designed`)|fix not the author's; a version nothing plans or serves|assigned elsewhere|
+|Precheck|Design (Implement if `designed`)|fix not the author's; a version nothing plans or serves|assigned elsewhere; an Idea|
 |Design|`designed` applied|until `designed`|fails its bar|
 |Implement: from current `origin/<default>`, named branch, a worktree only for an edit, stay inside|Self-review; large: `parallelize`|design shifts|criterion unmeetable|
 |Self-review: scripts only|Open|secret in pushed history|Verification cannot pass|
@@ -37,7 +37,7 @@ Work that blocks a Publish itself joins one as [production](../sdlc/references/p
 
 ## Sync
 
-Fetch and bring in main: rebase while alone and unreviewed, merge once shared; ⚠️ never force-push over others. Regenerate a generated file's conflict.
+Fetch and bring in main: rebase only before the first push, merge after; ⚠️ no push is ever forced. Regenerate a generated file's conflict.
 
 ## Land
 

@@ -3,7 +3,7 @@ name: sdlc-fleet
 description: Carry an Initiative from its outline to its finish line with a crew per Epic. Trigger when outlining, filing, running, orchestrating or closing an Initiative, when asking what an Initiative's orchestrator does next, and when its person will be away while it runs.
 ---
 
-The orchestrator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, their comments on the Initiative. One orchestrator session carries one Initiative and no Epic or Task, nor any Publish, Release or Rollout: it reads one by [title and state](../sdlc/SKILL.md#mechanisms) at its `blocked by` edge, [Plan](#plan)'s environment lock the one read beyond, and never surveys, cuts or applies; it is every crew's [`delegator`](../sdlc/SKILL.md#roles), and a person is its own. It composes the sdlc flows and [`parallelize`](../parallelize/SKILL.md), passing every agent it starts the `model` and `effort` [its table](../parallelize/SKILL.md#model-and-effort) names, starts from a [handoff](../handoff/SKILL.md), and while a thread waits on a person, or the person is away, runs [`sdlc-crew`'s Waiting on a person](../sdlc-crew/references/waiting.md). Run as a sub-agent, it starts and waits on agents as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says. Orchestrators of parallel Initiatives coordinate only through `blocked by` edges and the board.
+The orchestrator's stages, each run as [the hub's protocol](../sdlc/SKILL.md#stages) says, their comments on the Initiative. One orchestrator session carries one Initiative and no Epic or Task, nor any Publish, Release or Rollout: it reads one by [title and state](../sdlc/SKILL.md#mechanisms) at its `blocked by` edge, [Plan](#plan)'s environment lock the one read beyond, and never surveys, cuts or applies; it is every crew's [`delegator`](../sdlc/SKILL.md#roles), and its own is the [`sdlc-armada`](../sdlc-armada/SKILL.md) carrying the Initiative's Triumph, else a person. It composes the sdlc flows and [`parallelize`](../parallelize/SKILL.md), passing every agent it starts the `model` and `effort` [its table](../parallelize/SKILL.md#model-and-effort) names, starts from a [handoff](../handoff/SKILL.md), and while a thread waits on a person, or the person is away, runs [`sdlc-crew`'s Waiting on a person](../sdlc-crew/references/waiting.md). Run as a sub-agent, it starts and waits on agents as [`parallelize`'s brief](../parallelize/SKILL.md#the-brief) says. Orchestrators of parallel Initiatives coordinate only through `blocked by` edges and the board.
 
 ## Context
 
@@ -11,19 +11,19 @@ The Initiative's body is [its form](../sdlc/forms/initiative.yml)'s fields, whic
 
 ## Precheck
 
-- The Initiative is framed by the person: open, `ready`, its body carrying its form's required fields.
+- The Initiative is framed by its delegator: open, `ready`, its body carrying its form's required fields.
 - The roadmap entry it advances, and the smallest finish line that moves it.
 
-**Escalate** an Initiative not yet framed, and a finish line or non-goal the person has not stated. **Stop** on an Initiative closed, or when no roadmap entry owns it.
+**Escalate** an Initiative not yet framed, and a finish line or non-goal its body does not state. **Stop** on an Initiative closed, or when no roadmap entry owns it.
 
 ## Design
 
 - One [`human-output`](../human-output/SKILL.md) outline: Initiative → Epics → known Tasks and Spikes; new, existing and moving marked; blockers on their lines.
 - An open question holds only what it rules on, as [Waiting on a person](../sdlc-crew/references/waiting.md) says, an Epic holding only its Spike where it rules on the whole Epic.
 - [`design-check`](../../agents/design-check.md) has read each existing Epic it would adopt.
-- Once the person approves the outline, they apply `designed`, and each item files per [`sdlc-capture`'s File](../sdlc-capture/SKILL.md#file), against [3A design](../elegance/references/cells/3A-design.md), blockers first, the Initiative's body filled per [Context](#context).
+- Once its delegator approves the outline, it applies `designed`, and each item files per [`sdlc-capture`'s File](../sdlc-capture/SKILL.md#file), against [3A design](../elegance/references/cells/3A-design.md), blockers first, the Initiative's body filled per [Context](#context).
 
-**Escalate** the outline; nothing files before the person approves it. **Stop** when a required field is still a hole.
+**Escalate** the outline; nothing files before its delegator approves it. **Stop** when a required field is still a hole.
 
 ## Plan
 
@@ -39,13 +39,13 @@ The Initiative's body is [its form](../sdlc/forms/initiative.yml)'s fields, whic
 ## Delegate
 
 - One `sdlc-crew` per Epic, run as a sub-agent, a sub-session only when the person asks, the person's grants [staying in the session they gave them](../human-queues/SKILL.md#grants), split at Design [as a crew splits its authors](../sdlc-crew/SKILL.md#delegate): the orchestrator applies `designed`, citing its remit, unless the Design settles one of the Initiative's Stops or the remit's [stops](../sdlc/SKILL.md#roles). Those that do go to the person as one outline per wave.
-- After an outage the orchestrator reads each Epic's children, PRs and heads from GitHub and resumes each crew with that state, [as a crew resumes its authors](../sdlc-crew/SKILL.md#delegate), never starting a replacement.
+- After an outage the orchestrator reads each Epic's children, PRs and heads from GitHub and resumes each crew with that state, [as a crew resumes its authors](../sdlc-crew/SKILL.md#delegate); one that cannot be resumed is restarted from that state, [as the hub says](../sdlc/SKILL.md#escalation).
 - A crew's brief opens with its remit, its grants in [the hub's form](../sdlc/SKILL.md#roles).
 - A crew merges its own PRs; a refusal [climbs](../sdlc/SKILL.md#escalation) to the orchestrator.
 - Reading runs in the main checkout; every crew and author that edits works in a worktree under the machine's worktree root and a branch namespace of its own, and nothing commits in the orchestrator's checkout.
 - A crew or author that stopped, or whose PR closed unmerged, has its tree removed once it is clean and pushed, as [Land](../sdlc-author/SKILL.md#land) removes one.
 - The orchestrator writes no Epic's Design: one it wrote would go to the person.
-- The person steers, halts or queries in the orchestrator's own session; a change to the plan is mirrored as a comment on the Initiative.
+- Its delegator steers, halts or queries it, a person in the orchestrator's own session; a change to the plan is mirrored as a comment on the Initiative.
 - Each Epic is framed, per [the hub's Frame](../sdlc/SKILL.md#phases), and checked against the Initiative's Goal and Non-goals before its crew starts, one out of scope leaving through [`sdlc-capture`](../sdlc-capture/SKILL.md#capture) under no forced parent, and accepted, per [the hub's Accept](../sdlc/SKILL.md#phases), once it closes, from its delivery record against the same.
 - As each Epic closes, Plan re-runs over the Epics it unblocks.
 

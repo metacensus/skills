@@ -1,4 +1,6 @@
-> Every organization on the Initiative / Epic / Task / Bug ladder shares one lifecycle; its `sdlc-mapping.md` binds it ([mapping](references/mapping.human.md)).
+> Every organization on the Triumph / Initiative / Epic / Task / Bug ladder shares one lifecycle; its `sdlc-mapping.md` binds it ([mapping](references/mapping.human.md)).
+
+**The ladder exists for focus:** each tier holds one scope and its context alone, for better outcomes and clearer decisions; a delegator does no delegate's work 99 times in 100.
 
 Fires: setting up issues, writing a mapping, asking how status works, reporting up. Setup runs first.
 
@@ -8,6 +10,7 @@ Backlog → Ready → In progress → In review → Done (↘ Blocked, Dropped)
 
 |Jira|GitHub|Size|
 |---|---|---|
+|Theme|`type: Triumph`|a roadmap stage; its Initiatives and Rollout, no parent|
 |Initiative|`type: Initiative`|one outcome; its own Epics, ≥ 2 preferred|
 |Epic|`type: Epic`|weeks|
 |Story / Task|`type: Task`|days, one PR|
@@ -15,13 +18,15 @@ Backlog → Ready → In progress → In review → Done (↘ Blocked, Dropped)
 |Bug|`type: Bug`|as a Task|
 |Publish · Release · Rollout|`type: Publish`, …|production: [its tiers](references/production.human.md)|
 |Sub-task|·|a Task wanting children is an Epic|
+|Idea|`type: Idea`|not work: no parent or children, never `ready`; accepted by a retype and a parent in one step|
 
-![Issue types: code changes, Initiative over Epic over Task and Bug, and production changes, Rollout over Release over Publish; a Publish is blocked by the Epic it ships, and a consumer's Task by the Publish it adopts](../../../skills/sdlc/figures/types.svg)
+![Issue types: a Triumph holding code changes, Initiative over Epic over Task and Bug, and production changes, Rollout over Release over Publish; a Publish is blocked by the Epic it ships, and a consumer's Task by the Publish it adopts; Ideas outside it, a dotted Serves line to a Triumph or Initiative](../../../skills/sdlc/figures/types.svg)
 
 ## Mechanisms
 
 |Mechanism|Carries|
 |---|---|
+|Parent|Triumph › Initiative, Rollout; Initiative › Epic › Task, Bug; an Idea none, `Serves` linking its goal|
 |Dependency|`blocked by`; a Publish, Release or Rollout read by title and state only|
 |Label|`ready`, `designed`, `deviated`|
 |Board|status and Priority, projected|
@@ -45,6 +50,8 @@ Backlog → Ready → In progress → In review → Done (↘ Blocked, Dropped)
 |Done|closed **completed**|
 |Dropped|closed **not planned**|
 
+An Idea has no status and no board: `type:Idea is:open`.
+
 Work starts on a Ready Task or Bug, highest Priority first.
 
 ## Roles
@@ -54,11 +61,11 @@ Work starts on a Ready Task or Bug, highest Priority first.
 |`delegator`|what the delegate cannot own; default, whoever handed over the work|
 |`reviewer`|a PR's review; default `CODEOWNERS`|
 
-A **remit** hands choices down short of its **stops**: by default a person's fact, canon, policy, a message to others, a choice a person raised or its giver decided, closing an Initiative. Each grant names its action, its target and whether it stands, one write per command. Deferring scope is a person's; a reversible operational call inside the remit is the agent's own. `designed` comes from the delegator, never the Design's author. An agent acts on a Task or Bug, ⛔ on an Epic or Initiative; assigning and editing another's issue ⛔.
+A **remit** hands choices down short of its **stops**: by default a person's fact, canon, policy, a message to others, a choice a person raised or its giver decided, closing an Initiative or a Triumph. Each grant names its action, its target and whether it stands, one write per command. Deferring scope is a person's; a reversible operational call inside the remit is the agent's own. `designed` comes from the delegator, never the Design's author. An agent acts on a Task or Bug, ⛔ on an Epic or Initiative; assigning and editing another's issue ⛔. Three tiers below a session there is no Agent tool: the delegator starts the checks.
 
 ## Escalation
 
-A delegate ⛔ escalates a choice it cannot own, one tier at a time; a refusal goes to the nearest `delegator` whose session holds the grant, a person only when none does.
+A delegate ⛔ escalates a choice it cannot own, one tier at a time. A refusal climbs too, never retried below: a tier runs it once if its work needs it and its grant reaches, else fixes the brief; the person only when no grant does. An unresumable delegate restarts from GitHub.
 
 ## Handoff
 
@@ -94,7 +101,8 @@ The delegator frames and accepts; the carrier designs, works and reviews.
 |---|---|---|
 |Task, Bug|[`sdlc-crew`](../sdlc-crew/SKILL.human.md#delegate), else a person|`sdlc-author`|
 |Epic|[`sdlc-fleet`](../sdlc-fleet/SKILL.human.md), else a person|`sdlc-crew`|
-|Initiative|a person|`sdlc-fleet`|
+|Initiative|[`sdlc-armada`](../sdlc-armada/SKILL.human.md), else a person; its close a person's|`sdlc-fleet`|
+|Triumph|a person|`sdlc-armada`|
 
 **Frame**: the delegator applies `ready` once the body meets its type, parent, repository, form, bar and problem first; `designed` too when it settles every choice short of a stop.
 
