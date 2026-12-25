@@ -309,14 +309,14 @@ jobs:
             done
             roots+=("$dir")
           done
-          roots=$(printf '%s\n' "${roots[@]}" | sort -u | tr '\n' ' ')
-          for dir in $roots; do
+          unique=$(printf '%s\n' "${roots[@]}" | sort -u | tr '\n' ' ')
+          for dir in $unique; do
             if [ "$ECOSYSTEM" = pnpm-git ] && [ -f "$dir/pnpm-workspace.yaml" ]; then
               sed -i.orig "\\|$name@[^#]*#$CURRENT|s|#$CURRENT|#$VERSION|" "$dir/pnpm-workspace.yaml"
               rm "$dir/pnpm-workspace.yaml.orig"
             fi
           done
-          echo "roots=$roots" >>"$GITHUB_OUTPUT"
+          echo "roots=$unique" >>"$GITHUB_OUTPUT"
 
       # Every install skips scripts: this job holds a write token.
       - name: Bump the dependency
