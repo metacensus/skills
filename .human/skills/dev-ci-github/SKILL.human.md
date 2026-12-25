@@ -31,13 +31,14 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 
 | Check | Gate | Surfaced by | Fails on |
 |---|---|---|---|
-| Go · `govulncheck` | yes | yes | a called vulnerability |
-| Node · `npm audit --omit=dev --json` or `pnpm audit --prod --json` | yes | yes | high+ with `fixAvailable` not `false` |
+| Go · `govulncheck` | on change | yes | a called vulnerability |
+| Node · `npm audit --omit=dev --json` or `pnpm audit --prod --json` | on change | yes | high+ with `fixAvailable` not `false` |
 | Image scan | — | nightly | high+ with a fix |
 | `uses:` SHA + `# vX.Y.Z` | yes (zizmor `unpinned-uses`) | `known-vulnerable-actions` | any unpinned |
 | `uv`/`pip` | — | Dependabot alerts | never |
 | Terraform | — | version updates only | never |
 
+- Scans run on a PR touching what they read, and nightly; the caller sits outside the aggregate check.
 - Image: weekly rebuild, no deploy, from a `schedule:` in the repository's build workflow.
 - Dev-only findings: reported, never fail.
 - Workflows in `metacensus/skills`, called by SHA: `vulnerability-scan.yml`, `image-scan.yml`, `license-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`, `gitleaks.yml`.

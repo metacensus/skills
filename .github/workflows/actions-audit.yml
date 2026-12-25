@@ -3,6 +3,7 @@
 # Caller:
 #   on:
 #     pull_request:
+#       paths: [".github/**"]
 #     schedule:
 #       - cron: "17 3 * * *"
 #   permissions:
