@@ -78,7 +78,7 @@ Two laws homed lower also govern here: the [serial position effect](screen.md#se
 ## Findings at this tier
 
 - A returning member lands on a marketing page; what changed since their last visit is three clicks away.
-- The navigation names sections by internal system ("Ingest", "Registry") where members ask for "Upload data" and "Find a dataset".
+- The navigation names sections after the team that builds them ("Pipelines", "Catalog") where people ask for "Upload data" and "Find a dataset".
 - One audience, reviewers, has no landing at all: every path assumes the person is an author.
 - A notification links to a list, not to the item it announced, so the person searches for what they were just told about.
 - Cancelling takes five screens; joining took one.

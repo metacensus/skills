@@ -7,7 +7,7 @@
 1. **Name who arrives and from where**: which audience, from which link, flow step or notification, carrying what intent. A screen reached from two places with two intents serves one of them first.
 2. **Name the one job, and find its primary action.** It sits in the first view without scrolling, and it [looks unlike everything around it](#von-restorff-effect). If two actions compete for that place, the screen has two jobs, and one goes to another screen or behind a step.
 3. **Rank every region against that job**: it leads, it supports, it recedes, or it goes. Apply [`elegance`'s moves](../../elegance/SKILL.md#moves) to each: a region nothing loses is retired, two regions saying one thing merge, a region serving another screen's job moves there.
-4. **Count the choices and the repeated facts.** Each control offered at once slows the decision, by [Hick's law](#hicks-law); each fact shown twice is a [merge](region.md#method) waiting to happen.
+4. **Count the choices and the repeated facts.** Each control offered at once slows the decision, by [Hick's law](#hicks-law); each fact shown twice is [merged](../../elegance/SKILL.md#moves) here, where the screen decides which region keeps it.
 5. **Walk the states**: arriving, returning, empty, error, and no access.
 
 ## Laws

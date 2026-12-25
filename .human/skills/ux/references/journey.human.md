@@ -34,6 +34,6 @@ first visit · return · lapse · leaving
 ## Findings
 
 - ❌ Return lands on marketing; changes three clicks away
-- ❌ Sections named by internal system
+- ❌ Sections named after the team that builds them
 - ❌ An audience with no landing
 - ❌ Notification links to a list, not the item
