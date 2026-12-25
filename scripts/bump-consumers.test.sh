@@ -92,6 +92,23 @@ expect "pnpm-git: a git source's commit, not a registry pin" \
 	"$(step discover match)" \
 	"consumers=[{\"repo\":\"pinned\",\"paths\":[\"ts/package.json\"],\"current\":\"$hex_old\"}]"
 
+rm -r "$MANIFESTS"
+export PACKAGE=SKILLS_VERSION ECOSYSTEM=make
+put api/Makefile <<'EOF'
+SKILLS_VERSION := v0.9.0
+SKILLS := .bin/skills-$(SKILLS_VERSION)
+EOF
+put tool/Makefile <<'EOF'
+# SKILLS_VERSION := v0.1.0
+SKILLS_VERSION_NEXT := v0.2.0
+EOF
+put plain/Makefile <<'EOF'
+SKILLS_VERSION?=v0.8.1 # pinned
+EOF
+expect "make: the variable's assignment, not a comment or a longer name" \
+	"$(step discover match)" \
+	'consumers=[{"repo":"api","paths":["Makefile"],"current":"v0.9.0"},{"repo":"plain","paths":["Makefile"],"current":"v0.8.1"}]'
+
 export PACKAGE=github.com/o/lib REPO=o/api
 GH_STUB="11 deps/github.com/o/lib-v0.68.0
 12 deps/github.com/o/lib-extra-v0.1.0
@@ -137,7 +154,7 @@ allowBuilds:
   "@o/lib-extra@github:o/lib-extra#$hex_old&path:ts": true
 EOF
 expect "pnpm-git reports the workspace root" \
-	"$(PACKAGE=@o/lib CURRENT=$hex_old VERSION=$hex_new PATHS=web/package.json step bump rewrite)" "roots=. "
+	"$(PACKAGE=@o/lib CURRENT=$hex_old VERSION=$hex_new ECOSYSTEM=pnpm-git PATHS=web/package.json step bump rewrite)" "roots=. "
 expect "pnpm-git moves the specifier, not a longer name's" "$(cat web/package.json)" "{
   \"dependencies\": {
     \"@o/lib\": \"git+https://github.com/o/lib.git#$hex_new&path:ts\",
@@ -158,3 +175,11 @@ expect "npm reports the lockfile's directory" \
 	"$(PACKAGE=@o/lib VERSION=0.46.0 ECOSYSTEM=npm PATHS=package.json step bump rewrite)" "roots=. "
 expect "npm pins the version exactly, not a longer name's" \
 	"$(cat package.json)" '{ "dependencies": { "@o/lib": "0.46.0", "@o/lib-extra": "^0.44.1" } }'
+
+mkdir -p "$work/make"
+cd "$work/make"
+printf 'SKILLS_VERSION?=v0.8.1 # pinned\nSKILLS_VERSION_NEXT := v0.8.1\nSKILLS := .bin/skills-$(SKILLS_VERSION)\n' >Makefile
+PACKAGE=SKILLS_VERSION VERSION=v0.10.0 ECOSYSTEM=make PATHS=Makefile step bump rewrite >/dev/null
+expect "make moves the variable's tag, not a longer name's" "$(cat Makefile)" 'SKILLS_VERSION?=v0.10.0 # pinned
+SKILLS_VERSION_NEXT := v0.8.1
+SKILLS := .bin/skills-$(SKILLS_VERSION)'

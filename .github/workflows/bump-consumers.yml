@@ -13,22 +13,22 @@
 #       app-id: ${{ vars.RELEASE_BOT_APP_ID }}
 #       private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
 #
-# Consumers are the repositories the App's installation reaches, but archived ones, forks, the caller and those `exclude` names, whose `go.mod` or `package.json` requires the package. The App needs Contents read & write, Pull requests read & write, Checks read and Commit statuses read. A consumer's red bump warns and leaves this run green: the release is already published.
+# Consumers are the repositories the App's installation reaches, but archived ones, forks, the caller and those `exclude` names, whose `go.mod` or `package.json` requires the package, or whose `Makefile` sets the variable. The App needs Contents read & write, Pull requests read & write, Checks read and Commit statuses read. A consumer's red bump warns and leaves this run green: the release is already published.
 name: Bump consumers
 
 on:
   workflow_call:
     inputs:
       ecosystem:
-        description: gomod, npm, or pnpm-git (a pnpm git subdirectory source pinned to a commit).
+        description: gomod, npm, pnpm-git (a pnpm git subdirectory source pinned to a commit), or make (a Makefile variable holding a tag, such as SKILLS_VERSION).
         type: string
         required: true
       package:
-        description: The Go module path or npm package name consumers require.
+        description: The Go module path or npm package name consumers require, or for make the variable's name.
         type: string
         required: true
       version:
-        description: The release, v1.2.3 for gomod and 1.2.3 for npm; a 40-hex commit for pnpm-git or an untagged gomod.
+        description: The release, v1.2.3 for gomod and make and 1.2.3 for npm; a 40-hex commit for pnpm-git or an untagged gomod.
         type: string
         required: true
       exclude:
@@ -77,7 +77,10 @@ jobs:
             gomod) [[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ || $VERSION =~ $commit ]] || refuse "gomod takes v1.2.3 or a 40-hex commit, not '$VERSION'" ;;
             npm) [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || refuse "npm takes 1.2.3, not '$VERSION'" ;;
             pnpm-git) [[ $VERSION =~ $commit ]] || refuse "pnpm-git takes a 40-hex commit, not '$VERSION'" ;;
-            *) refuse "ecosystem must be gomod, npm or pnpm-git, not '$ECOSYSTEM'" ;;
+            make)
+              [[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || refuse "make takes v1.2.3, not '$VERSION'"
+              [[ $PACKAGE =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || refuse "make takes a variable name, not '$PACKAGE'" ;;
+            *) refuse "ecosystem must be gomod, npm, pnpm-git or make, not '$ECOSYSTEM'" ;;
           esac
           [[ $PACKAGE =~ ^@?[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ ]] || refuse "'$PACKAGE' is not a package name"
           case "$MERGE_METHOD" in
@@ -104,7 +107,11 @@ jobs:
           ECOSYSTEM: ${{ inputs.ecosystem }}
           MANIFESTS: ${{ runner.temp }}/manifests
         run: |
-          [ "$ECOSYSTEM" = gomod ] && file=go.mod || file=package.json
+          case "$ECOSYSTEM" in
+            gomod) file=go.mod ;;
+            make) file=Makefile ;;
+            *) file=package.json ;;
+          esac
           reached=$(gh api --paginate /installation/repositories \
             --jq '.repositories[] | select((.archived or .fork) | not) | .full_name' | sort)
           for repo in $reached; do
@@ -141,6 +148,8 @@ jobs:
                   block && $1 == ")" { block = 0; next }
                   block && $1 == p { print $2; exit }
                   $1 == "require" && $2 == p { print $3; exit }' "$1" ;;
+              make)
+                sed -nE "s/^${PACKAGE}[[:space:]]*[:?]?=[[:space:]]*([^[:space:]#]+).*/\1/p" "$1" | head -1 ;;
               *)
                 spec=$(jq -r --arg p "$PACKAGE" \
                   'first((.dependencies, .devDependencies, .peerDependencies) | objects | .[$p] | strings) // empty' "$1")
@@ -281,14 +290,14 @@ jobs:
           go-version-file: ${{ matrix.consumer.paths[0] }}
           cache: false
 
-      - if: steps.newer.outputs.bump == 'true' && inputs.ecosystem != 'gomod'
+      - if: steps.newer.outputs.bump == 'true' && (inputs.ecosystem == 'npm' || inputs.ecosystem == 'pnpm-git')
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           package-manager-cache: false
 
       - id: rewrite
-        name: Move the npm pin, or the pnpm-git commit and its allowBuilds key
+        name: Move the Makefile variable, the npm pin, or the pnpm-git commit and its allowBuilds key
         if: steps.newer.outputs.bump == 'true' && inputs.ecosystem != 'gomod'
         env:
           CURRENT: ${{ matrix.consumer.current }}
@@ -297,7 +306,11 @@ jobs:
           name=${PACKAGE//./\\.}
           roots=()
           for path in $PATHS; do
-            if [ "$ECOSYSTEM" = npm ]; then
+            if [ "$ECOSYSTEM" = make ]; then
+              sed -i.orig -E "s/^(${PACKAGE}[[:space:]]*[:?]?=[[:space:]]*)[^[:space:]#]+/\\1$VERSION/" "$path"
+              rm "$path.orig"
+              continue
+            elif [ "$ECOSYSTEM" = npm ]; then
               sed -i.orig -E "s|(\"$name\": *\")[^\"]*\"|\\1$VERSION\"|" "$path"
             else
               sed -i.orig "\\|\"$name\": *\"[^\"]*#$CURRENT|s|#$CURRENT|#$VERSION|" "$path"
@@ -340,7 +353,7 @@ jobs:
               done
               go mod tidy
             done
-          else
+          elif [ "$ECOSYSTEM" != make ]; then
             corepack enable
             for dir in $ROOTS; do
               cd "$root/$dir"
