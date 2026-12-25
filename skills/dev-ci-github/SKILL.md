@@ -36,6 +36,20 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 ## Vulnerabilities
 
 - **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml` and `actions-audit.yml`.
+- **`image.yml` is the reusable image workflow**: it builds, tests, pushes and releases a repository's image as § Where each build publishes and § Release from a tag say, and checks that every `FROM` carries a digest and the built image runs as a non-root user.
+- **`bump-consumers.yml` is the reusable workflow that opens a bump PR in each consumer** of a repository's release.
+- **A caller pins a skills workflow to a release**: `uses: metacensus/skills/.github/workflows/image.yml@<sha> # vX.Y.Z`, `<sha>` the commit the tag `vX.Y.Z` names. A Dependabot `github-actions` group moves every such pin with the other actions in one PR:
+
+```yaml
+- package-ecosystem: "github-actions"
+  directory: "/"
+  schedule:
+    interval: "weekly"
+  groups:
+    github-actions:
+      applies-to: "version-updates"
+      patterns: ["*"]
+```
 - **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls, fix or not: that is exposure.
 - **Node** runs `npm audit --omit=dev --json` (`pnpm audit --prod --json` for a pnpm lockfile) in the gate and nightly, and fails on a `high` or `critical` entry whose `fixAvailable` is not `false` (pnpm: `patched_versions` is not `<0.0.0`); `--audit-level` cannot filter on fix availability, so the filter reads the JSON.
 - **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild, from a `schedule:` the repository adds to its build workflow, runs that build and never deploys.
