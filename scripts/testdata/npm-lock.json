@@ -1,0 +1,32 @@
+{
+  "lockfileVersion": 3,
+  "packages": {
+    "node_modules/@astrojs/mdx": {
+      "version": "8.1.6"
+    },
+    "node_modules/@astrojs/react": {
+      "version": "7.1.9"
+    },
+    "node_modules/astro": {
+      "version": "7.4.14"
+    },
+    "node_modules/css-select": {
+      "version": "6.0.0"
+    },
+    "node_modules/domutils": {
+      "version": "3.2.2"
+    },
+    "node_modules/svgo": {
+      "version": "4.1.0"
+    },
+    "node_modules/express": {
+      "version": "4.21.0"
+    },
+    "node_modules/path-to-regexp": {
+      "version": "0.1.10"
+    },
+    "node_modules/cookie": {
+      "version": "0.6.0"
+    }
+  }
+}
