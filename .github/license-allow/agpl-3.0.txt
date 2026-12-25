@@ -17,9 +17,10 @@ LGPL-2.1-only       # FSF: compatible with GPLv3; its section 3 converts it to t
 LGPL-2.1-or-later   # as LGPL-2.1-only
 LGPL-2.1            # deprecated form of LGPL-2.1-only
 LGPL-2.1+           # deprecated form of LGPL-2.1-or-later
+LGPL-2.0-or-later   # as LGPL-2.1-or-later: reaches GPLv3 by taking a later version
+LGPL-2.0+           # as LGPL-2.1-or-later: reaches GPLv3 by taking a later version
 MPL-2.0             # FSF: section 3.3 gives indirect compatibility with AGPLv3, unless the file is marked Incompatible With Secondary Licenses
 Apache-2.0          # FSF: compatible with GPLv3, not GPLv2
-BlueOak-1.0.0       # OSI-approved permissive license whose only condition is passing its notice on, which GPLv3 section 7 permits; not on the FSF's list
 CC-BY-4.0           # FSF: compatible with all versions of the GNU GPL; met on data packages, not code
 MIT
 X11

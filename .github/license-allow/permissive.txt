@@ -2,7 +2,7 @@
 # A bare id is a permissive license or a public-domain dedication: its terms cover copies of the dependency and never relicense the work that uses it.
 MPL-2.0             # file-level copyleft: Mozilla's MPL 2.0 FAQ lets a Larger Work under other terms use it unmodified, its own files' source kept available
 CC-BY-4.0           # attribution only, and not a software license; met on data packages
-BlueOak-1.0.0       # OSI-approved permissive license: pass its notice on
+BlueOak-1.0.0       # OSI-approved permissive license: pass its notice on, and its patent license ends for whoever claims the software infringes a patent
 Apache-2.0
 MIT
 X11
