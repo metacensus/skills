@@ -73,7 +73,7 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 
 ## Release from a tag
 
-`make release TYPE=` ⛔ on an empty result or existing tag; publish waits on CI.
+`make release TYPE=` ⛔ on an empty result or existing tag; a package publishes on main's green CI run at the tagged commit (`verify-main-ci.yml`), ⛔ off main.
 
 - `release`, `latest`, `help`, `hooks`: included from skills' `make/release.mk` at `SHARED_REF`; a repository adds refusals as `release-guard`.
 - A Publish issue tracks the tag; its title follows.
