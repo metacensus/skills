@@ -14,7 +14,7 @@ Each check is a `make` target; `make check` is CI minus the freshness diff.
 
 | Thing | Pinned by |
 |---|---|
-| Go, tools | `go.mod`; a checksummed binary, never `…@v` per run |
+| Go, tools | `go.mod`; a binary with its sha256 in a committed file, `sha256sum -c`, never `…@v` per run |
 | Generation | `GOWORK=off` + `GOTOOLCHAIN`; ⚠️ empty passes silently |
 | Node | `.nvmrc`; lockfile written on Linux |
 | Third-party images | digest |
@@ -31,14 +31,14 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 
 | Check | Gate | Surfaced by | Fails on |
 |---|---|---|---|
-| Go · `govulncheck` | on change | yes | a called vulnerability |
-| Node · `npm audit --omit=dev --json` or `pnpm audit --prod --json` | on change | yes | high+ with `fixAvailable` not `false` |
-| Image scan | — | nightly | high+ with a fix |
+| Go · `govulncheck` | — | on change, nightly | a called vulnerability |
+| Node · `npm audit --omit=dev --json` or `pnpm audit --prod --json` | — | on change, nightly | high+ with `fixAvailable` not `false` |
+| Image scan | — | nightly, weekly rebuild | high+ with a fix |
 | `uses:` SHA + `# vX.Y.Z` | yes (zizmor `unpinned-uses`) | `known-vulnerable-actions` | any unpinned |
 | `uv`/`pip` | — | Dependabot alerts | never |
 | Terraform | — | version updates only | never |
 
-- Scans run on a PR touching what they read, and nightly; the caller sits outside the aggregate check.
+- Scans run on a PR touching a manifest, lockfile, Node pin, Dockerfile or the scan workflow, and nightly; the caller sits outside the aggregate check.
 - Image: weekly rebuild, no deploy, from a `schedule:` in the repository's build workflow.
 - Image awaiting upstream: `.trivyignore.yaml`, `statement` + `expired_at` ≤ 90 days, still listed. `report-issue`: red nightly → `security-scan` issue; green closes it.
 - Dev-only findings: reported, never fail.
