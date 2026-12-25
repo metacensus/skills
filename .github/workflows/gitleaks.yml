@@ -15,20 +15,20 @@
 #         contents: read
 #       uses: metacensus/skills/.github/workflows/gitleaks.yml@<sha> # main
 #
-# Without `config`, gitleaks reads a `.gitleaks.toml` at the repository root where one exists, and its default rules otherwise; `config` names another path:
+# A config elsewhere than the root `.gitleaks.toml`:
 #       with:
 #         config: .github/gitleaks.toml
 #
 # A `.gitleaksignore` at the root drops the findings it lists by fingerprint, whatever the config.
-# A pull request's run scans its merge commit's history, which holds the pull request's commits.
-# Each finding prints its commit, file, line and fingerprint, with the secret redacted.
+# Every run scans each branch and tag the checkout fetches; a pull request's run adds its merge commit, which holds the pull request's commits.
+# A pull request's `.gitleaks.toml` and `.gitleaksignore` are read from its own tree, so a change to either is reviewed as a change to the gate.
 name: Gitleaks
 
 on:
   workflow_call:
     inputs:
       config:
-        description: Path to the caller's gitleaks config; empty reads a root .gitleaks.toml, else the default rules
+        description: Path to the caller's gitleaks config; empty reads a root .gitleaks.toml where one exists, else gitleaks' default rules
         type: string
         default: ""
 
