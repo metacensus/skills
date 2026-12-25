@@ -25,4 +25,4 @@ You change nothing.
 
 ## Report
 
-Each real flag's location and lead, and its span only where the fix needs it, grouped by lead and, from init, by place. Then the dropped flags, counted by the public meaning that cleared them, so a reader can check the drops. Then `examples:` and the sources of the examples you were handed, or `examples: none`. Then `read:` and every section id you read to its end, one per line, and `unread:` and any you did not.
+Each real flag's location and lead, and its span only where the fix needs it, grouped by lead and, from init, by place. Then the dropped flags, counted by the public meaning that cleared them, so a reader can check the drops. Then `examples:` and the sources of the examples you were handed, `the mapping names none`, or `none` when the brief says its sources could not be read. Then `read:` and every section id you read to its end, one per line, and `unread:` and any you did not.
