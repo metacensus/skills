@@ -91,7 +91,9 @@ What goes up is sized to the receiver's scope: the choice, its options and a rec
 
 An escalation climbs one tier at a time. Each tier answers it within its remit or hands it to its own `delegator`, and a person, the last tier, receives only what no agent's remit reaches.
 
-A refused action climbs the same way, one tier at a time, and no sibling or lower agent retries it. Each tier reads its target and judges it against its own work. An action that work needs, inside the delegate's remit and the tier's grant, it runs once in its own session. An action the work does not need stays refused, and the tier corrects the brief. An action no agent's grant reaches goes to the person once.
+A refusal stops the method it names, not the goal. An agent never retries the refused command, nor reaches it by another identity, script or tool; a different method to the same end, one the refusal's reason does not reach, run under the agent's own grant, goes first: a tracked foreground run for a refused detached one, one git step per call for a refused chained commit and push.
+
+A refused action no such method reaches climbs one tier at a time, and no sibling or lower agent retries it. Each tier reads its target and judges it against its own work. An action that work needs, inside the delegate's remit and the tier's grant, it runs once in its own session. An action the work does not need stays refused, and the tier corrects the brief. An action no agent's grant reaches goes to the person once.
 
 A delegate that cannot be resumed, its session gone or its context lost, is restarted by its delegator from what GitHub holds: its issue, its children, its PRs and their heads. The delegator does not take the work over, 99 times in 100.
 
