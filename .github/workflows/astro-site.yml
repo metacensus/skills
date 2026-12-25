@@ -1,0 +1,354 @@
+# CI for an Astro static site served as an image: `make check` and the image build run in parallel beside the browser suite; on main, once all pass, the image's digest is tagged `main`, staging restarts onto it, and it is tagged `sha-<7>`.
+#
+# Caller:
+#   on:
+#     pull_request:
+#       branches: [main]
+#     push:
+#       branches: [main]
+#     schedule:
+#       - cron: "43 4 * * 1"
+#   concurrency:
+#     group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+#     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+#   permissions:
+#     contents: read
+#   jobs:
+#     ci:
+#       permissions:
+#         contents: read
+#         id-token: write
+#       uses: metacensus/skills/.github/workflows/astro-site.yml@<sha> # main
+#       with:
+#         app: <app>
+#         base-path: /<prefix>
+#         ecr-repository: <owner>/<app>
+#         aws-region: <region>
+#         push-role-arn: ${{ vars.MAIN_IMAGE_ROLE_ARN }}
+#         rollout-role-arn: ${{ vars.STAGING_ROLLOUT_ROLE_ARN }}
+#         cluster: <cluster>
+#
+# The repository's Makefile holds `deps`, `check`, `fresh`, `test-image` (taking `SERVICE_IMAGE` and `BASE_PATH`) and `test-browser`, whose recipe forwards `$(PLAYWRIGHT_ARGS)` to `playwright test` over projects that are colour schemes in Chromium.
+# A pull request builds the image for the runner's platform, loads it and tests it, pushing nothing. A push to main or a scheduled run builds for `platform`, pushes by digest with no tag and tests that digest; only a push restarts staging and tags `sha-<7>`.
+name: Astro site
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: The app's name, its image's local tag and its staging Deployment's default name.
+        required: true
+        type: string
+      base-path:
+        description: The path the site is served under, such as /docs, or empty at the root; `make test-image` reads it as `BASE_PATH`.
+        type: string
+        default: ""
+      ecr-repository:
+        description: The app's private ECR repository, without its registry host.
+        required: true
+        type: string
+      aws-region:
+        description: The region of the registry, the cluster and both roles.
+        required: true
+        type: string
+      push-role-arn:
+        description: The OIDC role that pushes and tags the app's images; needed on main.
+        type: string
+        default: ""
+      rollout-role-arn:
+        description: The OIDC role that restarts the app's staging Deployment; needed on a push to main.
+        type: string
+        default: ""
+      cluster:
+        description: The EKS cluster staging runs in.
+        required: true
+        type: string
+      namespace:
+        description: The staging namespace.
+        type: string
+        default: staging
+      deployment:
+        description: The staging Deployment, when its name is not `app`.
+        type: string
+        default: ""
+      platform:
+        description: The platform production runs, which main builds.
+        type: string
+        default: linux/arm64
+
+permissions: {}
+
+jobs:
+  check:
+    name: Format, types, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: make deps
+      - run: make check
+      - run: make fresh
+
+  browser:
+    permissions:
+      contents: read
+    uses: metacensus/skills/.github/workflows/playwright.yml@554b78459c892ab9f53b2171d6ecb488d55153f9 # main, a commit of this repository: zizmor: ignore[ref-version-mismatch] main moves past every pin of its own commits
+    with:
+      install: make deps
+      command: make test-browser
+      append-args: false
+      engines: '["chromium"]'
+      project: "*"
+      timeout-minutes: 15
+
+  image:
+    name: Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      image: ${{ steps.result.outputs.image }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BASE_PATH: ${{ inputs.base-path }}
+      MAIN: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - name: Require the push role
+        if: env.MAIN == 'true'
+        env:
+          ROLE: ${{ inputs.push-role-arn }}
+        run: |
+          if [ -z "$ROLE" ]; then
+            echo "::error title=Missing input::push-role-arn is empty. Set the caller's variable that passes it to the app's push role."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the image
+        if: env.MAIN != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: ${{ inputs.app }}:ci
+
+      - name: Test the image
+        if: env.MAIN != 'true'
+        env:
+          IMAGE: ${{ inputs.app }}:ci
+        run: make test-image SERVICE_IMAGE="$IMAGE" BASE_PATH="$BASE_PATH"
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        if: env.MAIN == 'true'
+        with:
+          role-to-assume: ${{ inputs.push-role-arn }}
+          aws-region: ${{ inputs.aws-region }}
+
+      - name: Log in to ECR
+        id: ecr
+        if: env.MAIN == 'true'
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        if: env.MAIN == 'true'
+
+      # A sha- tag exists only for a commit whose run passed and rolled staging, so a re-run for it reuses that image.
+      - name: Look for this commit's image
+        id: existing
+        if: github.event_name == 'push'
+        env:
+          REPO: ${{ steps.ecr.outputs.registry }}/${{ inputs.ecr-repository }}
+        run: |
+          if digest=$(docker buildx imagetools inspect "$REPO:sha-${GITHUB_SHA::7}" --format '{{.Manifest.Digest}}' 2>"$RUNNER_TEMP/err"); then
+            echo "image=$REPO@$digest" >> "$GITHUB_OUTPUT"
+          elif ! grep -qi 'not found' "$RUNNER_TEMP/err"; then
+            cat "$RUNNER_TEMP/err" >&2
+            exit 1
+          fi
+
+      # One platform, no attestations and no tag: a single manifest rather than an index, untagged until it ships, so the repository's untagged-image expiry removes what never does.
+      - name: Build and push by digest
+        id: build
+        if: env.MAIN == 'true' && steps.existing.outputs.image == ''
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: ${{ inputs.platform }}
+          provenance: false
+          pull: ${{ github.event_name == 'schedule' }}
+          no-cache: ${{ github.event_name == 'schedule' }}
+          outputs: type=image,name=${{ steps.ecr.outputs.registry }}/${{ inputs.ecr-repository }},push-by-digest=true,name-canonical=true,push=true
+
+      - name: Name the image
+        id: result
+        if: env.MAIN == 'true'
+        env:
+          EXISTING: ${{ steps.existing.outputs.image }}
+          BUILT: ${{ steps.ecr.outputs.registry }}/${{ inputs.ecr-repository }}@${{ steps.build.outputs.digest }}
+        run: echo "image=${EXISTING:-$BUILT}" >> "$GITHUB_OUTPUT"
+
+      # The test reads local images only, and runs the image as the nodes run it.
+      - name: Test the pushed image
+        if: env.MAIN == 'true' && steps.existing.outputs.image == ''
+        env:
+          DOCKER_DEFAULT_PLATFORM: ${{ inputs.platform }}
+          IMAGE: ${{ steps.result.outputs.image }}
+        run: |
+          docker pull "$IMAGE"
+          make test-image SERVICE_IMAGE="$IMAGE" BASE_PATH="$BASE_PATH"
+
+  # The one required status check.
+  check-success:
+    name: Check success
+    needs: [check, browser, image]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every check
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            if [ "$r" != success ]; then
+              echo "a check finished $r: $RESULTS"
+              exit 1
+            fi
+          done
+
+  # The rollout role cannot push, so the tags move in two jobs around the restart. Main's head is read where each acts, since a re-run of failed jobs keeps earlier outputs.
+  promote-main:
+    name: Point main at the image
+    needs: [check, browser, image]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ inputs.push-role-arn }}
+          aws-region: ${{ inputs.aws-region }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to ECR
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+
+      - name: Tag main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.image.outputs.image }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::$GITHUB_SHA is not main's head; main stays where it is."
+            exit 0
+          fi
+          docker buildx imagetools create --prefer-index=false --tag "${IMAGE%@*}:main" "$IMAGE"
+
+  # With pull Always, the restart runs the image main was just tagged with.
+  restart-staging:
+    name: Restart staging
+    needs: promote-main
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      current: ${{ steps.head.outputs.current }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      NAMESPACE: ${{ inputs.namespace }}
+      DEPLOYMENT: ${{ inputs.deployment || inputs.app }}
+    steps:
+      - name: Require the rollout role
+        env:
+          ROLE: ${{ inputs.rollout-role-arn }}
+        run: |
+          if [ -z "$ROLE" ]; then
+            echo "::error title=Missing input::rollout-role-arn is empty. Set the caller's variable that passes it to the app's staging rollout role."
+            exit 1
+          fi
+
+      - name: Check this commit is main's head
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          echo "current=$([ "$head" = "$GITHUB_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        if: steps.head.outputs.current == 'true'
+        with:
+          role-to-assume: ${{ inputs.rollout-role-arn }}
+          aws-region: ${{ inputs.aws-region }}
+
+      - name: Connect to the cluster
+        if: steps.head.outputs.current == 'true'
+        env:
+          CLUSTER: ${{ inputs.cluster }}
+          REGION: ${{ inputs.aws-region }}
+        run: aws eks update-kubeconfig --name "$CLUSTER" --region "$REGION"
+
+      - name: Restart
+        if: steps.head.outputs.current == 'true'
+        run: kubectl --namespace "$NAMESPACE" rollout restart "deployment/$DEPLOYMENT"
+
+      # The Deployment's progress deadline fails a rollout that stalls.
+      - name: Wait for the rollout
+        if: steps.head.outputs.current == 'true'
+        run: kubectl --namespace "$NAMESPACE" rollout status "deployment/$DEPLOYMENT" --timeout=10m
+
+  # sha- marks an image that passed CI and ran in staging; a release promotes only such an image.
+  tag-sha:
+    name: Tag the commit's image
+    needs: [image, restart-staging]
+    if: needs.restart-staging.outputs.current == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ inputs.push-role-arn }}
+          aws-region: ${{ inputs.aws-region }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to ECR
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+
+      - name: Tag sha-<7>
+        env:
+          IMAGE: ${{ needs.image.outputs.image }}
+        run: |
+          tag="${IMAGE%@*}:sha-${GITHUB_SHA::7}"
+          if out=$(docker buildx imagetools inspect "$tag" 2>&1); then
+            echo "$tag exists"
+          elif grep -qi 'not found' <<<"$out"; then
+            docker buildx imagetools create --prefer-index=false --tag "$tag" "$IMAGE"
+          else
+            echo "$out" >&2
+            exit 1
+          fi

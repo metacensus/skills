@@ -9,5 +9,5 @@ Longest glob wins; else the rule's one fitting line; else ⛔ hole.
 | Manifests | license field matches |
 | Forks | equal the parent's |
 | Copied code | attributed |
-| Dependencies | known, compatible |
+| Dependencies | known, compatible, per `license-scan.yml` |
 | Contributors, patents | per mapping |

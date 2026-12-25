@@ -1,25 +1,35 @@
-# Scans a published image at its digest with Trivy and fails on a HIGH or CRITICAL finding that has a fix.
+# Scans a published image at its digest with Trivy and fails on a HIGH or CRITICAL finding that has a fix and is not in the caller's ignore file.
 #
 # Caller:
 #   on:
 #     schedule:
 #       - cron: "17 3 * * *"
+#     workflow_dispatch:
 #   jobs:
 #     image-scan:
 #       permissions:
+#         contents: read   # the ignore file, through a sparse checkout
+#         issues: write    # report-issue's issue
 #         packages: read   # GHCR images, through the run's token
 #         id-token: write  # ECR images, through the OIDC role
 #       uses: metacensus/skills/.github/workflows/image-scan.yml@<sha> # main
 #       with:
 #         image: docker.io/<org>/<repo>:<tag>
+#         report-issue: true
+#
+# GitHub checks a nested job's permissions against this grant when the run loads, so `contents: read` and `issues: write` are granted before or with the bump to a pin that asks for them, `report-issue` off or on; otherwise the scan fails to start.
 #
 # An ECR image is named without its registry host, which the ECR login supplies:
-#       permissions:
-#         id-token: write
 #       with:
 #         image: <owner>/<repo>:<tag>
 #         aws-role-arn: ${{ vars.<ROLE_VAR> }}
 #         aws-region: <region>
+#
+# A finding that waits on an upstream release goes in the caller's `.trivyignore.yaml`, each entry with a statement and an expiry at most 90 days out; the step summary still lists it, and once it expires it fails the scan again:
+#   vulnerabilities:
+#     - id: CVE-2026-12345
+#       statement: upstream binary; no fixed release yet
+#       expired_at: 2027-03-01
 #
 # A public image is pulled anonymously, so no secret is passed.
 # A multi-arch image is scanned at the runner's platform (linux/amd64).
@@ -38,22 +48,69 @@ on:
       aws-region:
         description: AWS region of the role and registry
         type: string
+      ignore-file:
+        description: Trivy ignore file in the calling repository; scanned with none when it is absent
+        type: string
+        default: .trivyignore.yaml
+      report-issue:
+        description: On a scheduled run, open or comment on an issue labelled security-scan when the scan fails, and close it when it passes
+        type: boolean
+        default: false
 
 permissions: {}
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      contents: read
       packages: read
       id-token: write
     env:
       IMAGE: ${{ inputs.image }}
+      IGNORE_FILE: ${{ inputs.ignore-file }}
       # The checksum is from trivy_<v>_checksums.txt in the release, for the linux x64 archive; a bump re-checks Trivy's advisories.
       TRIVY_VERSION: 0.76.2
       TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: ${{ inputs.ignore-file }}
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Check the ignore file's entries
+        id: ignore
+        run: |
+          if [[ ! -f "$IGNORE_FILE" ]]; then
+            echo '{}' > "$RUNNER_TEMP/ignore.json"
+            echo "file=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! yq -e 'tag == "!!map"' "$IGNORE_FILE" > /dev/null 2>&1; then
+            echo "::error file=$IGNORE_FILE::must be a YAML mapping of vulnerabilities, misconfigurations, secrets or licenses"
+            exit 1
+          fi
+          yq -o json '.' "$IGNORE_FILE" > "$RUNNER_TEMP/ignore.json"
+          errors="$(jq -r --arg latest "$(date -u -d '+90 days' +%F)" '
+            [.vulnerabilities, .misconfigurations, .secrets, .licenses | .[]?][]
+            | (.id // "an entry without an id") as $id
+            | ((.expired_at // "") | tostring) as $e
+            | (if ((.statement // "") | tostring | test("\\S")) then empty else "\($id): needs a statement" end),
+              (if ($e | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}") | not) then "\($id): needs an expired_at date"
+               elif $e[0:10] > $latest then "\($id): expired_at \($e[0:10]) is more than 90 days away; the latest is \($latest)"
+               else empty end)' "$RUNNER_TEMP/ignore.json")"
+          if [[ -n "$errors" ]]; then
+            while IFS= read -r e; do echo "::error file=$IGNORE_FILE::$e"; done <<< "$errors"
+            exit 1
+          fi
+          echo "file=$IGNORE_FILE" >> "$GITHUB_OUTPUT"
+
       - name: Assume the ECR role
         if: inputs.aws-role-arn != ''
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
@@ -105,8 +162,9 @@ jobs:
       - name: Scan and write the findings to the step summary
         env:
           REF: ${{ steps.digest.outputs.ref }}
+          IGNORED: ${{ steps.ignore.outputs.file }}
         run: |
-          trivy image --pkg-types os,library --severity HIGH,CRITICAL --format json --output "$RUNNER_TEMP/findings.json" "$REF"
+          trivy image --pkg-types os,library --severity HIGH,CRITICAL --ignorefile "$IGNORED" --show-suppressed --format json --output "$RUNNER_TEMP/findings.json" "$REF"
           {
             echo "### Image scan of \`$REF\`"
             jq -r '
@@ -115,9 +173,57 @@ jobs:
                 else "| Severity | Target | Package | Installed | Fixed | Advisory |\n|---|---|---|---|---|---|",
                   ($all | sort_by(.s, .p)[] | "| \(.s) | \(.t) | \(.p) | \(.v) | \(.f) | \(.id) |")
                 end' "$RUNNER_TEMP/findings.json"
+            jq -r --slurpfile ign "$RUNNER_TEMP/ignore.json" '
+              ([$ign[0].vulnerabilities[]? | {key: (.id | tostring), value: ((.expired_at | tostring)[0:10])}] | from_entries) as $exp
+              | [.Results[]? | .Target as $t | .ExperimentalModifiedFindings[]? | select(.Type == "vulnerability") | .Finding as $f
+                  | {t: $t, p: $f.PkgName, f: ($f.FixedVersion // "none"), id: $f.VulnerabilityID, s: $f.Severity, st: (.Statement | gsub("\\|"; "\\|")), x: ($exp[$f.VulnerabilityID] // "none")}] as $ignored
+              | if ($ignored | length) == 0 then empty
+                else "\n#### Ignored\n\n| Severity | Target | Package | Fixed | Advisory | Statement | Expires |\n|---|---|---|---|---|---|---|",
+                  ($ignored | sort_by(.s, .p)[] | "| \(.s) | \(.t) | \(.p) | \(.f) | \(.id) | \(.st) | \(.x) |")
+                end' "$RUNNER_TEMP/findings.json"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail on a HIGH or CRITICAL finding with a fix
         env:
           REF: ${{ steps.digest.outputs.ref }}
-        run: trivy image --skip-db-update --pkg-types os,library --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$REF"
+          IGNORED: ${{ steps.ignore.outputs.file }}
+        run: trivy image --skip-db-update --pkg-types os,library --severity HIGH,CRITICAL --ignore-unfixed --ignorefile "$IGNORED" --exit-code 1 "$REF"
+
+  report:
+    needs: scan
+    if: always() && inputs.report-issue && github.event_name == 'schedule' && contains(fromJSON('["success", "failure"]'), needs.scan.result)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IMAGE: ${{ inputs.image }}
+      RESULT: ${{ needs.scan.result }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open, comment on or close the image's security-scan issue
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          title="Image scan fails: $IMAGE"
+          number="$(gh api "$repo/issues?labels=security-scan&state=open&per_page=100" \
+            | jq -r --arg title "$title" '[.[] | select(.pull_request == null and .title == $title)][0].number // empty')" \
+            || { echo "::error::could not list the open security-scan issues"; exit 1; }
+          if [[ "$RESULT" == success ]]; then
+            [[ -z "$number" ]] && exit 0
+            gh api "$repo/issues/$number/comments" -f body="The scheduled scan of \`$IMAGE\` passes: $RUN_URL" > /dev/null
+            gh api -X PATCH "$repo/issues/$number" -f state=closed -f state_reason=completed > /dev/null
+            echo "Closed #$number"
+          elif [[ -n "$number" ]]; then
+            gh api "$repo/issues/$number/comments" -f body="The scheduled scan of \`$IMAGE\` fails again; its step summary lists the findings: $RUN_URL" > /dev/null
+            echo "Commented on #$number"
+          else
+            # A concurrent run may create the label first, which answers 422.
+            gh api "$repo/labels/security-scan" > /dev/null 2>&1 \
+              || gh api "$repo/labels" -f name=security-scan -f color=d73a4a -f description="A scheduled image scan fails" > /dev/null 2>&1 \
+              || true
+            number="$(gh api "$repo/issues" -f title="$title" -f "labels[]=security-scan" \
+              -f body="The scheduled scan of \`$IMAGE\` fails; its step summary lists the findings: $RUN_URL. A finding that waits on an upstream release goes in the ignore file, with a statement and an expiry at most 90 days out. This issue closes on the next green scheduled run." \
+              --jq .number)"
+            echo "Opened #$number"
+          fi

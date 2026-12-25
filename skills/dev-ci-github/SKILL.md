@@ -35,18 +35,23 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Vulnerabilities
 
-- **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml` and `actions-audit.yml`.
-- **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls, fix or not: that is exposure.
-- **Node** runs `npm audit --omit=dev --json` (`pnpm audit --prod --json` for a pnpm lockfile) in the gate and nightly, and fails on a `high` or `critical` entry whose `fixAvailable` is not `false` (pnpm: `patched_versions` is not `<0.0.0`); `--audit-level` cannot filter on fix availability, so the filter reads the JSON.
+- **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `license-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml` and `gitleaks.yml`.
+- **Go** runs `govulncheck`, on a pull request that changes what it reads (manifests, lockfiles, the Node pin, a Dockerfile, the scan workflow) and nightly, and fails on any vulnerability the code calls, fix or not: that is exposure.
+- **Node** runs `npm audit --omit=dev --json` (`pnpm audit --prod --json` for a pnpm lockfile) on the same pull requests and nightly, and fails on a `high` or `critical` entry whose `fixAvailable` is not `false` (pnpm: `patched_versions` is not `<0.0.0`); `--audit-level` cannot filter on fix availability, so the filter reads the JSON.
 - **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild, from a `schedule:` the repository adds to its build workflow, runs that build and never deploys.
+- **An image finding that waits on an upstream release** goes in the repository's `.trivyignore.yaml` with a `statement` and an `expired_at` at most 90 days out: the run's step summary still lists it, and it fails again once it expires. With `report-issue`, a red scheduled run opens or comments on an issue labelled `security-scan`, and the next green one closes it.
 - **Every `uses:` is pinned to a commit SHA with a version comment** (`@<sha> # vX.Y.Z`), and zizmor's `unpinned-uses` fails the gate on one that is not: Dependabot alerts never fire for SHA-pinned actions, and zizmor reads advisories for them from the version comment.
-- **Every ecosystem surfaces an advisory within a day**: the nightly runs above, with zizmor's `known-vulnerable-actions` for Actions; Dependabot alerts cover `uv`/`pip` and never fail a run; Terraform gets version updates only, since no advisory source covers it.
+- **Every ecosystem surfaces an advisory within a day**, a pull request that adds a first call into an already-vulnerable dependency included: the nightly runs above, a scan caller kept outside the aggregate check so a path filter never leaves it pending, with zizmor's `known-vulnerable-actions` for Actions; Dependabot alerts cover `uv`/`pip` and never fail a run; Terraform gets version updates only, since no advisory source covers it.
 - **Dev-only findings are reported and never fail a run**: as Dependabot alerts and in the run's step summary.
 - **`dependabot.yml` covers every ecosystem the repository has** (`gomod`, `npm`, `uv`/`pip`, `docker`, `github-actions`, `terraform`), grouping version updates only (`groups` with `applies-to: version-updates`), so each security update is its own PR and merges alone.
 - **A Dependabot PR merges without a person** only when `dependabot/fetch-metadata` runs with `alert-lookup: true` and a token that reads Dependabot alerts (an App installation token or a PAT, since `GITHUB_TOKEN` cannot) and outputs a non-empty `ghsa-id` and an `update-type` of `version-update:semver-patch`, the aggregate required check is green, and it is neither a language runtime (the Go `go` or `toolchain` directive) nor a base image (the `docker` ecosystem).
 - **A release-age wait** (pnpm `minimumReleaseAge`, Dependabot `cooldown`, or the manager's equivalent) holds a new version back for a stated time; packages from publishers the repository trusts (`minimumReleaseAgeExclude`, `cooldown.exclude`) skip it, so adopting a version of one's own does not wait.
 - **The auto-merge job grants itself `contents: write` and `pull-requests: write`**, and needs the repository's "Allow auto-merge" setting on.
 - **Where auto-merge cannot run**, as in a private repository on GitHub Free, the PR takes the `security-patch` label and waits for a person.
+
+## Licenses
+
+- **`license-scan.yml` fails on a dependency whose license is outside the repository's allow-list**, an unknown license included, on every pull request and nightly; every manifest, dev tooling included, is held to the one list, since the scan cannot tell what ships. The allow-list starts from the default `metacensus/skills` keeps for the root license, and an added id, or a license override in `osv-scanner.toml`, lands through a reviewed pull request carrying its why.
 
 ## CI blocks every merge
 
@@ -66,7 +71,7 @@ An image build that fetches private packages receives the credential as a BuildK
 
 ## Before a public push
 
-In a public repository (`gh repo view --json visibility`), `gitleaks git --log-opts="origin/<default>..HEAD"` over the outgoing commits and `gitleaks dir` over the working tree exit 0 before the push. A `pre-push` hook may run both, opt-in as pre-commit hooks are. CI repeats `gitleaks git` over the whole history: checkout takes `fetch-depth: 0`, and the step runs the gitleaks image pinned by digest, since gitleaks-action needs a license key in an organization's repository.
+In a public repository (`gh repo view --json visibility`), `gitleaks git --log-opts="origin/<default>..HEAD"` over the outgoing commits and `gitleaks dir` over the working tree exit 0 before the push. A `pre-push` hook may run both, opt-in as pre-commit hooks are. CI repeats `gitleaks git` over the whole history through `metacensus/skills`'s reusable `gitleaks.yml`, which pins gitleaks by version and checksum, since gitleaks-action needs a license key in an organization's repository.
 
 ## Where each build publishes
 
@@ -77,13 +82,14 @@ In a public repository (`gh repo view --json visibility`), `gitleaks git --log-o
 ## Release from a tag
 
 - **`make release TYPE=patch|minor|major`** derives the next semver, refuses an empty result, and refuses a tag that exists on `origin`. A prerelease tag is made by hand (`git tag vX.Y.Z-rc.N`), since `TYPE` derives only a release version.
+- **The `release`, `latest`, `help` and `hooks` targets come from one fragment**, this repository's `make/release.mk`, never a copy: a Makefile sets `SHARED_REF` to a commit of this repository, includes `.shared/$(SHARED_REF)/release.mk` with `-include`, and fetches it there with the rule `.shared/$(SHARED_REF)/release.mk: ; mkdir -p $(@D) && curl -fsSL https://raw.githubusercontent.com/metacensus/skills/$(SHARED_REF)/make/release.mk -o $@.tmp && mv $@.tmp $@`, which make runs before reading the include whenever the file is missing; `.shared/` is gitignored, and a fetched copy keeps working offline. It sets the parameters the fragment's header names (`FIRST_VERSION`, `HOOKS_DIR`, `RELEASE_CONFIRM`, `RELEASE_OWN`) before the include, and gives `release-guard` a recipe for its own refusals, which `release` runs first.
 - **A Publish issue tracks the tag**, and its title follows it.
 - **The release triggers only on a pushed semver tag**: `on: push: tags: ['v[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+-*']`.
-- **A package release runs CI again at the tagged commit** through `workflow_call` and gates the publish on it; a package released beside an image gates instead on that image's `sha-` existing.
+- **A package release passes on main's green CI run at the tagged commit**, through this repository's `verify-main-ci.yml`, and runs its CI itself through `workflow_call` only when main has no push run at that commit; the tagged commit must be on main. A package released beside an image gates instead on that image's `sha-` existing.
 - **The image release builds no image**. It finds the commit's `sha-` image in ECR with `aws ecr batch-get-image` or `docker buildx imagetools inspect`, since the push role holds only push and pull, not `ecr:DescribeImages`, and adds the semver tag with `docker buildx imagetools create --tag <ecr>:<tag> <ecr>:sha-<7>`; a single-platform source takes `--prefer-index=false`, so the semver digest equals the `sha-` digest.
 - **A release whose commit has no `sha-` image fails**, its message saying only a commit staging ran can be released: tag one whose `sha-` image exists, `main`'s head after its run or an earlier commit that was head when its run rolled staging.
 - **A second registry receives the image by digest** once the ECR tag exists: `docker buildx imagetools create --tag <second>:<tag> <first>@<digest>`; a single-platform source takes `--prefer-index=false` here too, so the copy's digest equals the semver tag's. Its failure fails the run and leaves the ECR tag in place.
-- **A prerelease adds its `vX.Y.Z-…` tag in ECR and on Docker Hub; Docker Hub's `latest` moves only on a release with no prerelease suffix.**
+- **A prerelease adds its `vX.Y.Z-…` tag in ECR and on Docker Hub; Docker Hub's `latest` moves only when the tag is the highest non-prerelease version tag on `origin`**, the last tag without a `-` in `git ls-remote --tags --refs --sort=v:refname origin 'v*'`.
 - **Docker Hub login is OIDC**: `docker/login-action` with the organization as `username`, `DOCKERHUB_OIDC_CONNECTIONID` in its env, and `id-token: write`. Each repository has its own connection, its subject GitHub's immutable `repo:<org>@<owner_id>/<repo>@<repo_id>:ref:refs/tags/v*` (set `use_immutable_subject`).
 - **Packages** publish through npm trusted publishing (OIDC) with provenance, from npm 11.5.1 and Node 22.14 or later; a job holding `id-token: write` installs with `--ignore-scripts`, and `repository.url` in `package.json` names the publishing repository, which publishing checks.
 - **Before the first release**, an owner creates the Docker Hub repository, private for a private repository, and publishes the first npm version by hand, then registers the GitHub repository and the release workflow's filename as its trusted publisher: OIDC creates neither.
@@ -94,4 +100,4 @@ In a public repository (`gh repo view --json visibility`), `gitleaks git --log-o
 - **A run that fails or queues with no step output** is checked against Actions billing first: a spending limit stops jobs from starting.
 - **A Terraform plan runs on its pull request; the apply is run by a person**, never by a job a merge triggers.
 
-**Hole:** license checks, and advisories for Terraform providers and modules — metacensus/skills#13.
+**Hole:** advisories for Terraform providers and modules — metacensus/skills#13.

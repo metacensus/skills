@@ -31,20 +31,26 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 
 | Check | Gate | Surfaced by | Fails on |
 |---|---|---|---|
-| Go · `govulncheck` | yes | yes | a called vulnerability |
-| Node · `npm audit --omit=dev --json` or `pnpm audit --prod --json` | yes | yes | high+ with `fixAvailable` not `false` |
+| Go · `govulncheck` | on change | yes | a called vulnerability |
+| Node · `npm audit --omit=dev --json` or `pnpm audit --prod --json` | on change | yes | high+ with `fixAvailable` not `false` |
 | Image scan | — | nightly | high+ with a fix |
 | `uses:` SHA + `# vX.Y.Z` | yes (zizmor `unpinned-uses`) | `known-vulnerable-actions` | any unpinned |
 | `uv`/`pip` | — | Dependabot alerts | never |
 | Terraform | — | version updates only | never |
 
+- Scans run on a PR touching what they read, and nightly; the caller sits outside the aggregate check.
 - Image: weekly rebuild, no deploy, from a `schedule:` in the repository's build workflow.
+- Image awaiting upstream: `.trivyignore.yaml`, `statement` + `expired_at` ≤ 90 days, still listed. `report-issue`: red nightly → `security-scan` issue; green closes it.
 - Dev-only findings: reported, never fail.
-- Workflows in `metacensus/skills`, called by SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`.
+- Workflows in `metacensus/skills`, called by SHA: `vulnerability-scan.yml`, `image-scan.yml`, `license-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml`, `gitleaks.yml`.
 - `dependabot.yml`: every ecosystem; `groups` with `applies-to: version-updates`, so security PRs stand alone.
 - Auto-merge: `fetch-metadata` (`alert-lookup: true`, an App installation token or a PAT; `GITHUB_TOKEN` cannot) `ghsa-id` non-empty + `update-type` `version-update:semver-patch` + green; job needs `contents: write`, `pull-requests: write`, "Allow auto-merge" on; aggregate check required; ⛔ language runtime, base image.
 - Release-age wait: trusted publishers skip it.
 - ⚠️ Where auto-merge cannot run: `security-patch` label, a person merges.
+
+## Licenses
+
+`license-scan.yml`, every PR and nightly: ⛔ a dependency license outside the allow-list, unknown included, dev tooling too. Start from skills' default for the root license; an added id or an `osv-scanner.toml` override is a reviewed PR with its why.
 
 ## CI blocks every merge
 
@@ -69,8 +75,9 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 
 ## Release from a tag
 
-`make release TYPE=` ⛔ on an empty result or existing tag; publish waits on CI.
+`make release TYPE=` ⛔ on an empty result or existing tag; a package publishes on main's green CI run at the tagged commit (`verify-main-ci.yml`), ⛔ off main.
 
+- `release`, `latest`, `help`, `hooks`: included from skills' `make/release.mk` at `SHARED_REF`; a repository adds refusals as `release-guard`.
 - A Publish issue tracks the tag; its title follows.
 - 🩷 Before the first OIDC publish: create the Docker Hub repository (private repo → private); publish the npm package by hand.
 - A second registry copies by digest.
@@ -81,4 +88,4 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 - ⚠️ A run with no step output: check the spending limit first.
 - 🩷 Terraform: plan on the PR; a person applies.
 
-⚠️ Hole: license checks; Terraform advisories — metacensus/skills#13.
+⚠️ Hole: Terraform advisories — metacensus/skills#13.
