@@ -15,6 +15,7 @@
 #
 # An ECR image is named without its registry host, which the ECR login supplies:
 #       permissions:
+#         packages: read   # the job asks for it, so a caller grants it
 #         id-token: write
 #       with:
 #         image: <owner>/<repo>:<tag>
