@@ -27,7 +27,7 @@ Each tier applies [`elegance`'s moves](../elegance/SKILL.md#moves): retire, merg
 
 ## Ranking
 
-Rank by tier first, widest first. Within a tier, rank by audience size × how often the job runs × how far the person is from done. Difficulty plans the work, never ranks it.
+Rank by tier first, widest first, except a cross-cutting element class, one behaviour recurring across every component (scrolling, press feedback, transitions, waiting, text and number rendering, typing), which ranks by its reach: every place it appears × how often a person meets it. Within a tier, rank by audience size × how often the job runs × how far the person is from done. Difficulty plans the work, never ranks it.
 
 Element findings batch into one sweep item, ideally a gate. A wide finding that needs someone's agreement goes to whoever the ladder names, never ranked down for that.
 
