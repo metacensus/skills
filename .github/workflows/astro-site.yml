@@ -99,7 +99,7 @@ jobs:
   browser:
     permissions:
       contents: read
-    uses: metacensus/skills/.github/workflows/playwright.yml@554b78459c892ab9f53b2171d6ecb488d55153f9 # main
+    uses: metacensus/skills/.github/workflows/playwright.yml@554b78459c892ab9f53b2171d6ecb488d55153f9 # main, a commit of this repository: zizmor: ignore[ref-version-mismatch] main moves past every pin of its own commits
     with:
       install: make deps
       command: make test-browser
