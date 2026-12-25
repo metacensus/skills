@@ -34,6 +34,8 @@ jobs:
         run: node scripts/check-cells.mts
       - name: Check markdown prose is one line per paragraph
         run: node scripts/check-md.mts --check
+      - name: Test the check scripts
+        run: node --test 'scripts/*.test.mts'
       - name: Test the release Makefile fragment
         run: bash make/release.test.sh
       - name: Install actionlint
