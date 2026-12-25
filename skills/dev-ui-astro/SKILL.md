@@ -48,4 +48,5 @@ Each item at [`dev-ui`](../dev-ui/SKILL.md#the-build-is-the-gate) fails an Astro
 ## Sibling sites
 
 - **Kit, CI and config come from a package or reusable workflow**, per [`dev-ui`](../dev-ui/SKILL.md#one-version-line).
+- **CI is `metacensus/skills`'s reusable `astro-site.yml`** (`uses: metacensus/skills/.github/workflows/astro-site.yml@<sha>`): `make check`, the browser suite and the image build in parallel, then on `main` the digest tagged `main`, staging restarted and `sha-<7>` tagged; its header names the inputs and the Makefile targets it runs.
 - **The global sheet holds only the layer order and the package's imports**; every other rule sits in the component that owns it, an `.astro` file's scoped `<style>` or utilities over the roles, so a page's styles are deleted with the page.
