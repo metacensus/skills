@@ -1,4 +1,4 @@
-> Publishing cannot be undone: a machine catches secrets before the push, the cold read private names at Review.
+> Publishing cannot be undone: a machine catches secrets before the push and CI's `gitleaks.yml` across history, the cold read private names at Review.
 
 Fires: going public; writing a commit, PR, issue or comment in a public repo; leak or license audit; porting from a private repo.
 

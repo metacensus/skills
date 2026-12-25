@@ -58,7 +58,7 @@ Checks run in parallel; `needs:` only for a consumed output, the aggregate apart
 
 ## Before a public push
 
-⛔ on a `gitleaks` finding in outgoing commits or the tree; CI scans all history.
+⛔ on a `gitleaks` finding in outgoing commits or the tree; CI scans all history through the shared `gitleaks.yml`.
 
 ## Where each build publishes
 

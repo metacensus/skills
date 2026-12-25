@@ -66,7 +66,7 @@ An image build that fetches private packages receives the credential as a BuildK
 
 ## Before a public push
 
-In a public repository (`gh repo view --json visibility`), `gitleaks git --log-opts="origin/<default>..HEAD"` over the outgoing commits and `gitleaks dir` over the working tree exit 0 before the push. A `pre-push` hook may run both, opt-in as pre-commit hooks are. CI repeats `gitleaks git` over the whole history: checkout takes `fetch-depth: 0`, and the step runs the gitleaks image pinned by digest, since gitleaks-action needs a license key in an organization's repository.
+In a public repository (`gh repo view --json visibility`), `gitleaks git --log-opts="origin/<default>..HEAD"` over the outgoing commits and `gitleaks dir` over the working tree exit 0 before the push. A `pre-push` hook may run both, opt-in as pre-commit hooks are. CI repeats `gitleaks git` over the whole history on pull requests, pushes to the default branch and nightly, through `metacensus/skills`'s reusable `gitleaks.yml`: it pins gitleaks by version and checksum, since gitleaks-action needs a license key in an organization's repository, and reads the caller's `.gitleaks.toml` at its root or at the path its `config` input names.
 
 ## Where each build publishes
 

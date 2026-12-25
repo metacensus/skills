@@ -1,0 +1,65 @@
+# Scans a repository's whole git history for secrets with gitleaks and fails on a finding.
+#
+# Caller:
+#   on:
+#     pull_request:
+#     push:
+#       branches: [main]
+#     schedule:
+#       - cron: "17 3 * * *"
+#     workflow_dispatch:
+#   permissions: {}
+#   jobs:
+#     gitleaks:
+#       permissions:
+#         contents: read
+#       uses: metacensus/skills/.github/workflows/gitleaks.yml@<sha> # main
+#
+# Without `config`, gitleaks reads a `.gitleaks.toml` at the repository root where one exists, and its default rules otherwise; `config` names another path:
+#       with:
+#         config: .github/gitleaks.toml
+#
+# A `.gitleaksignore` at the root drops the findings it lists by fingerprint, whatever the config.
+# A pull request's run scans its merge commit's history, which holds the pull request's commits.
+# Each finding prints its commit, file, line and fingerprint, with the secret redacted.
+name: Gitleaks
+
+on:
+  workflow_call:
+    inputs:
+      config:
+        description: Path to the caller's gitleaks config; empty reads a root .gitleaks.toml, else the default rules
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      # The checksum is from gitleaks_<v>_checksums.txt in the release, for the linux x64 archive.
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      - name: Scan the whole history for secrets
+        env:
+          CONFIG: ${{ inputs.config }}
+        run: gitleaks git --redact --verbose --no-banner ${CONFIG:+--config "$CONFIG"} .
