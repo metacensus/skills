@@ -97,6 +97,18 @@ In a public repository (`gh repo view --json visibility`), `gitleaks git --log-o
 - **Docker Hub login is OIDC**: `docker/login-action` with the organization as `username`, `DOCKERHUB_OIDC_CONNECTIONID` in its env, and `id-token: write`. Each repository has its own connection, its subject GitHub's immutable `repo:<org>@<owner_id>/<repo>@<repo_id>:ref:refs/tags/v*` (set `use_immutable_subject`).
 - **Packages** publish through npm trusted publishing (OIDC) with provenance, from npm 11.5.1 and Node 22.14 or later; a job holding `id-token: write` installs with `--ignore-scripts`, and `repository.url` in `package.json` names the publishing repository, which publishing checks.
 - **Before the first release**, an owner creates the Docker Hub repository, private for a private repository, and publishes the first npm version by hand, then registers the GitHub repository and the release workflow's filename as its trusted publisher: OIDC creates neither.
+- **A caller pins a skills workflow to a release**: `uses: metacensus/skills/.github/workflows/vulnerability-scan.yml@<sha> # vX.Y.Z`, `<sha>` the commit the tag `vX.Y.Z` names, and a Dependabot `github-actions` group moves every such pin with the other actions in one PR:
+
+```yaml
+- package-ecosystem: "github-actions"
+  directory: "/"
+  schedule:
+    interval: "weekly"
+  groups:
+    github-actions:
+      applies-to: "version-updates"
+      patterns: ["*"]
+```
 
 ## Where CI stops
 
