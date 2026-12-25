@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Runs make/release.mk's targets in a temporary repository whose origin is a
-# local bare repository; exits 1 on the first case that fails.
+# local bare repository, left in the system temporary directory; exits 1 on
+# the first case that fails.
 set -euo pipefail
 
 fragment=$(cd "$(dirname "$0")" && pwd)/release.mk
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
 
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
@@ -27,7 +27,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 # release ARGS... EXPECTED_TAG: the release succeeds and origin holds an annotated EXPECTED_TAG.
 release() {
 	local want=${*: -1}
-	make -s release "${@:1:$#-1}" >/dev/null || fail "make release ${*:1:$#-1} refused"
+	make -s release "${@:1:$#-1}" >/dev/null 2>&1 || fail "make release ${*:1:$#-1} refused"
 	git ls-remote --exit-code --tags origin "refs/tags/$want" >/dev/null || fail "$want not on origin"
 	[ "$(git cat-file -t "$want")" = tag ] || fail "$want is not annotated"
 	[ "$(git tag -l --format='%(contents:subject)' "$want")" = "Release ${want#v}" ] || fail "$want message"
@@ -86,6 +86,7 @@ git remote add origin "$work/fresh-origin.git"
 printf 'FIRST_VERSION := 1.0.0\nHOOKS_DIR := .githooks\ninclude %s\n' "$fragment" >Makefile
 git add Makefile
 git commit -qm init
+refused FIRST_VERSION=1.0 TYPE=patch "Invalid version format '1.0'"
 release TYPE=minor v1.0.0
 make -s hooks >/dev/null
 [ "$(git config core.hooksPath)" = .githooks ] || fail "HOOKS_DIR"
