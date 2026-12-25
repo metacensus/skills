@@ -7,6 +7,9 @@
 #       - cron: "17 3 * * *"
 #   permissions:
 #     contents: read
+#   concurrency:
+#     group: ${{ github.workflow }}-${{ github.ref }}
+#     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 #   jobs:
 #     actions-audit:
 #       uses: metacensus/skills/.github/workflows/actions-audit.yml@<sha> # main
