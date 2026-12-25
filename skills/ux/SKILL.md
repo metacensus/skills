@@ -29,7 +29,7 @@ Each tier applies [`elegance`'s moves](../elegance/SKILL.md#moves): retire, merg
 
 Rank by tier first, widest first. Within a tier, rank by audience size × how often the job runs × how far the person is from done. Difficulty plans the work, never ranks it.
 
-Element findings batch into one sweep item, ideally a gate. A wide finding that needs someone's agreement goes to whoever the ladder names, never ranked down for that.
+Element findings batch into one sweep item, ideally a gate. A cross-cutting element class, one behaviour that recurs across every component of its kind (scrolling, press feedback, transitions, waiting, text and number rendering, typing), ranks by its reach, every place it appears × how often a person meets it, so a wider tier does not bury it; it lands in the shared primitives. A wide finding that needs someone's agreement goes to whoever the ladder names, never ranked down for that.
 
 ## Where effort goes
 
