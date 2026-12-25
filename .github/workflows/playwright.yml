@@ -12,7 +12,7 @@
 #         chromium-only: "@axe|@sampler"
 #         grep-invert: "@quarantine"
 #
-# A suite run through make sets `append-args: false` and a command such as `make test-browser`, whose recipe forwards `$(PLAYWRIGHT_ARGS)` to `playwright test`.
+# A suite run through make sets `append-args: false` and a command such as `make test-browser`, whose recipe forwards `$(PLAYWRIGHT_ARGS)` to `playwright test`; make expands it and the recipe's shell re-parses its quoting, so a make caller keeps `$` out of `grep`, `grep-invert` and `chromium-only` patterns.
 # A config whose projects are colour schemes in Chromium passes `engines: '["chromium"]'` and `project: "*"`.
 name: Playwright
 
