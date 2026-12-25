@@ -52,11 +52,11 @@ release TYPE=patch v0.1.1
 release TYPE=minor v0.2.0
 release TYPE=major v1.0.0
 release v1.0.1
-[ "$(make -s latest)" = 1.0.1 ] || fail "latest after releases"
-echo "ok: latest prints 1.0.1"
+[ "$(make -s latest)" = v1.0.1 ] || fail "latest after releases"
+echo "ok: latest prints v1.0.1"
 
 git tag -a v9.0.0-rc.1 -m rc
-[ "$(make -s latest)" = 1.0.1 ] || fail "latest took a prerelease"
+[ "$(make -s latest)" = v1.0.1 ] || fail "latest took a prerelease"
 echo "ok: latest ignores a prerelease tag"
 release TYPE=patch v1.0.2
 
@@ -94,3 +94,18 @@ echo "ok: HOOKS_DIR sets core.hooksPath"
 
 make -s help | grep -q 'make release' || fail "help lists release"
 echo "ok: help lists the fragment's targets"
+
+# RELEASE_CONFIRM prints its line and asks; without a terminal only YES=1 proceeds.
+printf 'RELEASE_CONFIRM := About to tag and push $$TAG.\ninclude %s\n' "$fragment" >Makefile
+refused TYPE=patch "Refusing to release non-interactively; pass YES=1 if you mean it."
+out=$(make -s release TYPE=patch YES=1 </dev/null 2>/dev/null) || fail "release YES=1 refused"
+[[ $out == *"About to tag and push v1.0.1."* ]] || fail "RELEASE_CONFIRM line: $out"
+echo "ok: RELEASE_CONFIRM asks, and YES=1 answers"
+
+# An empty HOOKS_DIR defines no hooks target; RELEASE_OWN leaves release to the repository.
+printf 'HOOKS_DIR :=\nRELEASE_OWN := 1\ninclude %s\n## release — its own\nrelease:\n\t@echo own\n' "$fragment" >Makefile
+[ "$(make release 2>&1)" = own ] || fail "RELEASE_OWN: $(make release 2>&1)"
+make -s hooks >/dev/null 2>&1 && fail "hooks defined with an empty HOOKS_DIR"
+make -s help | grep -q 'make hooks' && fail "help lists hooks with an empty HOOKS_DIR"
+[ "$(make -s help | grep -c 'make release ')" = 1 ] || fail "help lists release once: $(make -s help)"
+echo "ok: HOOKS_DIR empty and RELEASE_OWN"

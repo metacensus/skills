@@ -1,35 +1,51 @@
 # Included from .shared/ at a pinned commit; dev-ci-github, "Release from a tag".
-# It owns TYPE and VERSION. A repository sets FIRST_VERSION and HOOKS_DIR before
-# the include, and gives release-guard a recipe for its own refusals, which runs
-# in its own shell before release derives a version.
+# It owns TYPE, VERSION and YES. A repository sets these before the include:
+#   FIRST_VERSION    the first release's version
+#   HOOKS_DIR        where `make hooks` points core.hooksPath; empty for no hooks target
+#   RELEASE_CONFIRM  a line release prints, $$TAG naming the tag, before it asks to
+#                    proceed (YES=1 answers); empty for no prompt
+#   RELEASE_OWN      non-empty when the repository defines release itself
+# and gives release-guard a recipe for its own refusals, which runs in its own
+# shell before release derives a version.
 
-FIRST_VERSION ?= 0.1.0
-HOOKS_DIR     ?= scripts/hooks
-TYPE          ?= patch
-VERSION       ?=
+FIRST_VERSION   ?= 0.1.0
+HOOKS_DIR       ?= scripts/hooks
+RELEASE_CONFIRM ?=
+RELEASE_OWN     ?=
+TYPE            ?= patch
+VERSION         ?=
+YES             ?=
 
-.PHONY: help hooks latest release release-guard
+.PHONY: help latest release release-guard
 
 # Plain semver only, matching release.yml's release tag filter.
 RELEASE_VERSION_REGEX := ^v?[0-9]+\.[0-9]+\.[0-9]+$$
 
 RELEASE_LATEST = git tag -l 'v*' | { grep -E '$(RELEASE_VERSION_REGEX)' || true; } | sed 's/^v//' | sort -V | tail -1
 
+RELEASE_MK := $(lastword $(MAKEFILE_LIST))
+# This file's targets a repository turned off, which help leaves out.
+RELEASE_OFF := $(if $(HOOKS_DIR),,hooks) $(if $(RELEASE_OWN),release)
+
 ## help — list the targets
 help:
-	@awk -F' — ' '/^## /{ sub(/^## /, ""); printf "  make %-18s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk -F' — ' -v mk='$(RELEASE_MK)' -v off=' $(RELEASE_OFF) ' '/^## /{ sub(/^## /, ""); if (FILENAME == mk && index(off, " " $$1 " ")) next; printf "  make %-18s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
+ifneq ($(HOOKS_DIR),)
+.PHONY: hooks
 ## hooks — opt in to the repository's git hooks; unset core.hooksPath to opt out
 hooks:
 	git config core.hooksPath $(HOOKS_DIR)
 	@echo "core.hooksPath set to $(HOOKS_DIR)"
+endif
 
 ## latest — print the most recent version tag
 latest:
-	@$(RELEASE_LATEST)
+	@CURRENT=$$($(RELEASE_LATEST)); if [ -n "$$CURRENT" ]; then echo "v$$CURRENT"; fi
 
 release-guard:
 
+ifeq ($(RELEASE_OWN),)
 ## release — tag and push the next version (TYPE=patch|minor|major, or VERSION=1.2.3)
 release: release-guard
 	@set -e; \
@@ -60,6 +76,19 @@ release: release-guard
 		echo "Error: Tag $$TAG already exists on origin"; \
 		exit 1; \
 	fi; \
+	if [ -n "$(RELEASE_CONFIRM)" ]; then \
+		echo "$(RELEASE_CONFIRM)"; \
+		if [ "$(YES)" != "1" ]; then \
+			if [ -t 0 ]; then \
+				printf "Proceed? [y/N] "; read -r reply; \
+				case "$$reply" in y|Y|yes|YES) ;; *) echo "Aborted."; exit 1;; esac; \
+			else \
+				echo "Refusing to release non-interactively; pass YES=1 if you mean it."; \
+				exit 1; \
+			fi; \
+		fi; \
+	fi; \
 	git tag -a "$$TAG" -m "Release $$VERSION" && \
 	git push origin "$$TAG" && \
 	echo "Released: $$TAG"
+endif
