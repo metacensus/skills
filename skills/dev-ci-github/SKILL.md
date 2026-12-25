@@ -35,7 +35,7 @@ Every check is a `make` target that a workflow step calls rather than re-spells.
 
 ## Vulnerabilities
 
-- **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml` and `actions-audit.yml`.
+- **The reusable workflows in `metacensus/skills`'s `.github/workflows/` implement the rest**, called as `uses: metacensus/skills/.github/workflows/<file>@<sha>` with a full SHA: `vulnerability-scan.yml`, `image-scan.yml`, `dependabot-merge.yml`, `actions-audit.yml` and `gitleaks.yml`.
 - **Go** runs `govulncheck`, in the gate and nightly, and fails on any vulnerability the code calls, fix or not: that is exposure.
 - **Node** runs `npm audit --omit=dev --json` (`pnpm audit --prod --json` for a pnpm lockfile) in the gate and nightly, and fails on a `high` or `critical` entry whose `fixAvailable` is not `false` (pnpm: `patched_versions` is not `<0.0.0`); `--audit-level` cannot filter on fix availability, so the filter reads the JSON.
 - **A published image** is scanned nightly and fails on a finding at high or above that has a fix; a weekly rebuild, from a `schedule:` the repository adds to its build workflow, runs that build and never deploys.
@@ -66,7 +66,7 @@ An image build that fetches private packages receives the credential as a BuildK
 
 ## Before a public push
 
-In a public repository (`gh repo view --json visibility`), `gitleaks git --log-opts="origin/<default>..HEAD"` over the outgoing commits and `gitleaks dir` over the working tree exit 0 before the push. A `pre-push` hook may run both, opt-in as pre-commit hooks are. CI repeats `gitleaks git` over the whole history: checkout takes `fetch-depth: 0`, and the step runs the gitleaks image pinned by digest, since gitleaks-action needs a license key in an organization's repository.
+In a public repository (`gh repo view --json visibility`), `gitleaks git --log-opts="origin/<default>..HEAD"` over the outgoing commits and `gitleaks dir` over the working tree exit 0 before the push. A `pre-push` hook may run both, opt-in as pre-commit hooks are. CI repeats `gitleaks git` over the whole history through `metacensus/skills`'s reusable `gitleaks.yml`, which pins gitleaks by version and checksum, since gitleaks-action needs a license key in an organization's repository.
 
 ## Where each build publishes
 
