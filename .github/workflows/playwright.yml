@@ -166,8 +166,8 @@ jobs:
         env:
           REPORT: ${{ runner.temp }}/shard.json
         run: |
-          flaky=
-          [ ! -s "$REPORT" ] || flaky=$(jq -r '.. | objects | select(has("specs")) | .specs[] | . as $spec | .tests[] | select(.status == "flaky") | "- `\($spec.file):\($spec.line)` [\(.projectName)] \($spec.title)"' "$REPORT")
+          [ -s "$REPORT" ] || { printf '### Passed only on retry\n\nNo report.\n' >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          flaky=$(jq -r '.. | objects | select(has("specs")) | .specs[] | . as $spec | .tests[] | select(.status == "flaky") | "- `\($spec.file):\($spec.line)` [\(.projectName)] \($spec.title)"' "$REPORT")
           printf '### Passed only on retry\n\n%s\n' "${flaky:-None.}" >> "$GITHUB_STEP_SUMMARY"
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -178,7 +178,7 @@ jobs:
 
   report:
     needs: test
-    if: ${{ failure() || (always() && needs.test.result == 'cancelled') }}
+    if: ${{ !cancelled() && failure() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
