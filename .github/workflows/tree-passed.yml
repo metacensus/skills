@@ -1,0 +1,104 @@
+# Reports whether a push to main, or a merge-queue run, holds a tree that a pull request run of the same workflow already passed, so the caller skips its tests. `passed` is `true` only when the commit's tree equals the tree of its pull request's head commit, the commit's first parent is in that head's history, and the workflow has a `pull_request` run at that head that succeeded. A `pull_request` run tests the merge of the head into the base as it stood at run time, so equal trees prove the run tested this tree only when the base that merge used is in the head's history. Anything else, an API error included, and any other event, outputs `passed: false`, so the caller runs its tests in full; the job never fails its caller.
+#
+# Caller:
+#   on:
+#     pull_request:
+#     push:
+#       branches: [main]
+#     merge_group:
+#   permissions:
+#     contents: read
+#   jobs:
+#     tree:
+#       permissions:
+#         actions: read
+#         contents: read
+#         pull-requests: read
+#       uses: metacensus/skills/.github/workflows/tree-passed.yml@<sha> # main
+#       with:
+#         workflow: ci.yml
+#     test:
+#       needs: tree
+#       if: needs.tree.outputs.passed != 'true'
+#       ...
+#     gate:
+#       needs: [tree, test]
+#       if: always()
+#       runs-on: ubuntu-latest
+#       env:
+#         TEST: ${{ needs.test.result }}
+#         PASSED: ${{ needs.tree.outputs.passed }}
+#       steps:
+#         - run: '[ "$TEST" = success ] || { [ "$TEST" = skipped ] && [ "$PASSED" = true ]; }'
+#     publish:
+#       needs: gate
+#       ...
+#
+# A test job `needs: tree` and runs `if: needs.tree.outputs.passed != 'true'`; the gate counts a skipped test job as passed only when `passed` is `true`, so a skip from any other cause fails it; a publish job needs the gate as before. On `pull_request` the workflow reports `false`, so a pull request always runs its tests.
+
+name: Tree passed
+
+on:
+  workflow_call:
+    inputs:
+      workflow:
+        description: The file name of the caller's workflow, whose `pull_request` run at the pull request's head commit is the proof.
+        type: string
+        required: true
+    outputs:
+      passed:
+        description: "`true` when a green `pull_request` run of the workflow tested this commit's tree; otherwise `false`."
+        value: ${{ jobs.tree.outputs.passed }}
+
+permissions: {}
+
+jobs:
+  tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      passed: ${{ steps.check.outputs.passed }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      WORKFLOW: ${{ inputs.workflow }}
+      EVENT: ${{ github.event_name }}
+      SHA: ${{ github.sha }}
+      MERGE_GROUP_REF: ${{ github.event.merge_group.head_ref }}
+    steps:
+      - name: A green pull request run held this tree
+        id: check
+        run: |
+          set -uo pipefail
+          no() { echo "::notice::tests run: $*"; echo "passed=false" >> "$GITHUB_OUTPUT"; exit 0; }
+
+          case "$EVENT" in
+            push)
+              pr=$(gh api "repos/$GH_REPO/commits/$SHA/pulls" --jq "[.[] | select(.merge_commit_sha == \"$SHA\")][0].number // empty") || no "the pull request of $SHA is unreadable"
+              ;;
+            merge_group)
+              pr=$(sed -nE 's#^refs/heads/gh-readonly-queue/.+/pr-([0-9]+)-[0-9a-f]+$#\1#p' <<< "$MERGE_GROUP_REF")
+              ;;
+            *) no "$EVENT runs are never skipped" ;;
+          esac
+          [ -n "$pr" ] || no "$SHA has no pull request"
+
+          head=$(gh api "repos/$GH_REPO/pulls/$pr" --jq .head.sha) || no "pull request $pr is unreadable"
+          read -r tree parent < <(gh api "repos/$GH_REPO/git/commits/$SHA" --jq '"\(.tree.sha) \(.parents[0].sha)"') || no "$SHA is unreadable"
+          head_tree=$(gh api "repos/$GH_REPO/git/commits/$head" --jq .tree.sha) || no "$head is unreadable"
+          [ "$tree" = "$head_tree" ] || no "the tree of $SHA differs from the tree of pull request $pr's head $head"
+
+          status=$(gh api "repos/$GH_REPO/compare/$parent...$head" --jq .status) || no "$parent and $head are not comparable"
+          if [ "$status" != ahead ] && [ "$status" != identical ]; then
+            no "the first parent $parent of $SHA is not in the history of pull request $pr's head $head ($status)"
+          fi
+
+          runs=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?head_sha=$head&event=pull_request" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length') || no "the runs of $WORKFLOW at $head are unreadable"
+          [ "$runs" -gt 0 ] || no "$WORKFLOW has no successful pull_request run at $head"
+
+          echo "::notice::tests skipped: pull request $pr's $WORKFLOW run at $head passed on this tree."
+          echo "passed=true" >> "$GITHUB_OUTPUT"
