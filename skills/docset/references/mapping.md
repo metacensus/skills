@@ -14,3 +14,4 @@
 - Rows are read as [one parser](../../../scripts/mapping.mts) states: a row with a cell beginning with `Hole` is undecided, takes the default, and is reported, never filled; `—` is an empty cell.
 - With no `docset-mapping.md`, the repository binds no sets: ask before treating a file as a member.
 - Agents read it whole, within 600 words.
+- [`check-cells.mts`](../../../scripts/check-cells.mts), run from the repository's root, refuses a mapping over that, or with a section, column or value this page does not allow, naming the row.

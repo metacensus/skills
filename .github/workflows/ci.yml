@@ -32,6 +32,8 @@ jobs:
         run: npx -y @anthropic-ai/claude-code plugin validate --strict .
       - name: Check the elegance skill and the twins
         run: node scripts/check-cells.mts
+      - name: Test the scripts
+        run: node --test scripts/*.test.mts
       - name: Check markdown prose is one line per paragraph
         run: node scripts/check-md.mts --check
       - name: Test the check scripts
