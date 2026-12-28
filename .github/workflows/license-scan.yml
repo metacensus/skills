@@ -16,6 +16,7 @@
 # The defaults, one per root license, are metacensus/skills' `.github/license-allow/agpl-3.0.txt` and `.github/license-allow/permissive.txt`.
 # An allow-list holds one SPDX id per line, with a `# why` wherever the id is not plainly permissive; comments, blank lines and the space around an id are dropped, and an `UNKNOWN` entry is refused.
 # A dependency's license expression passes when the allowed ids satisfy it, so `MIT OR GPL-2.0-only` passes on MIT alone.
+# The organization's own npm packages, `@metacensus/*`, pass on a license osv-scanner reads as non-standard, such as `AGPL-3.0-only AND LicenseRef-MetaCensus-Marks`, whose LicenseRef covers the marks files under the organization's reserved terms; any other package with a non-standard license fails.
 # Licenses come from deps.dev, so a private module reads UNKNOWN; an `osv-scanner.toml` beside its manifest overrides its license, and is reviewed like the allow-list.
 name: License scan
 
@@ -86,6 +87,7 @@ jobs:
           case "$status" in 0|1) ;; *) echo "::error::osv-scanner exited $status"; exit 1 ;; esac
           jq -e 'has("results")' "$RUNNER_TEMP/licenses.json" > /dev/null
           jq -r --arg root "$PWD/" '.results[] | (.source.path | ltrimstr($root)) as $f | .packages[] | select(.license_violations)
+            | select((.package.name | startswith("@metacensus/") | not) or (.license_violations != ["non-standard"]))
             | [$f, .package.ecosystem, .package.name, .package.version, (.license_violations | join(", "))] | @tsv' \
             "$RUNNER_TEMP/licenses.json" | sort -u > "$RUNNER_TEMP/violations.tsv"
           awk -F'\t' '{print "::error file=" $1 "::" $3 "@" $4 " (" $2 ") carries " $5 ", outside the allow-list"}' "$RUNNER_TEMP/violations.tsv"
