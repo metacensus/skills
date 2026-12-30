@@ -1,4 +1,4 @@
-# Reports whether a push to main, or a merge-queue run, holds a tree that a pull request run of the same workflow already passed, so the caller skips its tests. `passed` is `true` only when the commit's tree equals the tree of its pull request's head commit, the commit's first parent is in that head's history, and the workflow has a successful `pull_request` run at that head, from this repository and not a fork, and the pull request targets the branch pushed to. The first-parent check covers the run's base: a run tested the merge of the head into the branch as it stood then, which is in the history of the first parent. A `pull_request` run tests the merge of the head into the base as it stood at run time, so equal trees prove the run tested this tree only when the base that merge used is in the head's history. Anything else, an API error included, and any other event, outputs `passed: false`, so the caller runs its tests in full; the job never fails its caller.
+# Reports whether a push to main, or a merge-queue run, holds a tree that a pull request run of the same workflow already passed, so the caller skips its tests. `passed` is `true` only when the commit's tree equals the tree of its pull request's head commit, the commit's first parent is in that head's history, and the workflow's latest `pull_request` run at that head, from this repository and not a fork, succeeded, and the pull request targets the branch pushed to. The latest run is the one with the highest run id, which a re-run keeps, so a re-run counts as its run; an earlier green run does not count once a later run at the same head is red, cancelled or still running, since a caller that skips its test jobs on a draft pull request leaves a green run that tested nothing, and marking the pull request ready runs the workflow again at the same head. The first-parent check covers the run's base: a run tested the merge of the head into the branch as it stood then, which is in the history of the first parent. A `pull_request` run tests the merge of the head into the base as it stood at run time, so equal trees prove the run tested this tree only when the base that merge used is in the head's history. Anything else, an API error included, and any other event, outputs `passed: false`, so the caller runs its tests in full; the job never fails its caller.
 #
 # Caller:
 #   on:
@@ -43,12 +43,12 @@ on:
   workflow_call:
     inputs:
       workflow:
-        description: The file name of the caller's workflow, whose `pull_request` run at the pull request's head commit is the proof.
+        description: The file name of the caller's workflow, whose latest `pull_request` run at the pull request's head commit is the proof.
         type: string
         required: true
     outputs:
       passed:
-        description: "`true` when a green `pull_request` run of the workflow tested this commit's tree; otherwise `false`."
+        description: "`true` when the latest `pull_request` run of the workflow, green, tested this commit's tree; otherwise `false`."
         value: ${{ jobs.tree.outputs.passed }}
 
 permissions: {}
@@ -72,7 +72,7 @@ jobs:
       MERGE_GROUP_REF: ${{ github.event.merge_group.head_ref }}
       BRANCH_REF: ${{ github.event.merge_group.base_ref || github.ref }}
     steps:
-      - name: A green pull request run held this tree
+      - name: A green latest pull request run held this tree
         id: check
         run: |
           set -uo pipefail
@@ -102,9 +102,9 @@ jobs:
             no "the first parent $parent of $SHA is not in the history of pull request $pr's head $head ($status)"
           fi
 
-          # A run's pull_requests is empty once its branch is deleted, so the run is matched by its head commit; a fork's run is left out.
-          runs=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?head_sha=$head&event=pull_request&per_page=100" --jq "[.workflow_runs[] | select(.conclusion == \"success\" and .head_repository.full_name == \"$GH_REPO\")] | length") || no "the runs of $WORKFLOW at $head are unreadable"
-          [ "$runs" -gt 0 ] || no "$WORKFLOW has no successful pull_request run at $head"
+          # A run's pull_requests is empty once its branch is deleted, so the run is matched by its head commit; a fork's run is left out. Run ids rise with each run and an attempt keeps its run's id, so the highest id is the latest run, and its conclusion is empty while it runs.
+          latest=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?head_sha=$head&event=pull_request&per_page=100" --jq "[.workflow_runs[] | select(.head_repository.full_name == \"$GH_REPO\")] | max_by(.id) | .conclusion // \"none\"") || no "the runs of $WORKFLOW at $head are unreadable"
+          [ "$latest" = success ] || no "the latest $WORKFLOW pull_request run at $head is $latest, not success"
 
           echo "::notice::tests skipped: pull request $pr's $WORKFLOW run at $head passed on this tree."
           echo "passed=true" >> "$GITHUB_OUTPUT"
