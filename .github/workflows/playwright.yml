@@ -119,14 +119,33 @@ jobs:
         run: |
           echo "playwright=$(npx --no-install playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
           echo "image=$ImageOS" >> "$GITHUB_OUTPUT"
+      # A runner image that bakes the browsers and their system packages (the cluster's worker-ci-browser) holds the engine's browser at the suite's Playwright version, so the cache and the install are skipped; a hosted runner holds none. Playwright's own `install --dry-run` names where it would put each download, and its `INSTALLATION_COMPLETE` marker says the download finished.
+      - name: Find the browser the runner image holds
+        id: baked
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          args=("$ENGINE")
+          [ "$ENGINE" != chromium ] || args=(--only-shell chromium)
+          dirs=$(npx --no-install playwright install --dry-run "${args[@]}" 2>/dev/null | sed -n 's/^ *Install location: *//p' || true)
+          present=false
+          if [ -n "$dirs" ]; then
+            present=true
+            while IFS= read -r dir; do
+              [ -f "$dir/INSTALLATION_COMPLETE" ] || present=false
+            done <<< "$dirs"
+          fi
+          echo "present=$present" >> "$GITHUB_OUTPUT"
       - name: Restore the browser
         id: browser
+        if: steps.baked.outputs.present != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.image }}-${{ steps.version.outputs.playwright }}-${{ matrix.engine }}
       # Chromium runs headless as the headless shell alone; apt packages live outside the cache, so a hit installs only them.
       - name: Install the browser and its system packages
+        if: steps.baked.outputs.present != 'true'
         env:
           ENGINE: ${{ matrix.engine }}
           HIT: ${{ steps.browser.outputs.cache-hit }}
