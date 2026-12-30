@@ -19,7 +19,8 @@
 #       uses: metacensus/skills/.github/workflows/actions-audit.yml@<sha> # main
 #
 # Dependabot raises no alert for a SHA-pinned action, so zizmor reads advisories from the `# vX.Y.Z` comment beside the pin; no caller config or ignore comment relaxes either rule.
-# Audits that list a called repository's tags or branches are off (impostor-commit, ref-confusion, stale-action-refs, ref-version-mismatch): the run's token cannot read a private repository, and the audit errors before any verdict.
+# Audits that list a called repository's tags or branches are off in the first pass (impostor-commit, ref-confusion, stale-action-refs, ref-version-mismatch, known-vulnerable-actions): the run's token cannot read a private repository, and the audit errors before any verdict.
+# known-vulnerable-actions runs in a second pass over a copy of the workflows where each `uses:` of this organization's repositories is a local reference on the same line; first-party repositories carry no third-party advisories, so nothing is lost, and every other `uses:` is audited as written.
 # Composite actions under `.github/actions/` are outside the audited path.
 name: Actions audit
 
@@ -41,16 +42,27 @@ jobs:
       - name: Audit the workflows
         env:
           GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
         run: |
           set -o pipefail
           : "${GH_TOKEN:?known-vulnerable-actions needs a token to query advisories}"
-          printf 'rules:\n  impostor-commit:\n    disable: true\n  ref-confusion:\n    disable: true\n  stale-action-refs:\n    disable: true\n  ref-version-mismatch:\n    disable: true\n' > "$RUNNER_TEMP/zizmor.yml"
+          printf 'rules:\n  impostor-commit:\n    disable: true\n  ref-confusion:\n    disable: true\n  stale-action-refs:\n    disable: true\n  ref-version-mismatch:\n    disable: true\n' > "$RUNNER_TEMP/zizmor-advisories.yml"
+          { cat "$RUNNER_TEMP/zizmor-advisories.yml"; printf '  known-vulnerable-actions:\n    disable: true\n'; } > "$RUNNER_TEMP/zizmor.yml"
+          mkdir -p "$RUNNER_TEMP/public/.github"
+          cp -R .github/workflows "$RUNNER_TEMP/public/.github/workflows"
+          # shellcheck disable=SC2016
+          perl -pi -e 's{(uses:\s*)["\x27]?\Q$ENV{OWNER}\E/[^\s"\x27]*}{$1./x}i' "$RUNNER_TEMP"/public/.github/workflows/*
+          # shellcheck disable=SC2016
+          report='.[]
+            | select($only == "" or .ident == $only)
+            | {id: .ident, at: (first(.locations[] | select(.symbolic.kind == "Primary")) // .locations[0])}
+            | [(.id | IN("unpinned-uses", "known-vulnerable-actions")),
+               "\(.at.symbolic.key.Local.verbatim_path):\(.at.concrete.location.start_point.row + 1): \(.id): \(.at.symbolic.annotation)"]
+            | @tsv'
           pipx run zizmor==1.33.1 --config "$RUNNER_TEMP/zizmor.yml" --no-ignores --no-exit-codes --format json .github/workflows |
-            jq -r '.[]
-              | {id: .ident, at: (first(.locations[] | select(.symbolic.kind == "Primary")) // .locations[0])}
-              | [(.id | IN("unpinned-uses", "known-vulnerable-actions")),
-                 "\(.at.symbolic.key.Local.verbatim_path):\(.at.concrete.location.start_point.row + 1): \(.id): \(.at.symbolic.annotation)"]
-              | @tsv' > "$RUNNER_TEMP/findings.tsv"
+            jq -r --arg only '' "$report" > "$RUNNER_TEMP/findings.tsv"
+          (cd "$RUNNER_TEMP/public" && pipx run zizmor==1.33.1 --config "$RUNNER_TEMP/zizmor-advisories.yml" --no-ignores --no-exit-codes --format json .github/workflows) |
+            jq -r --arg only known-vulnerable-actions "$report" >> "$RUNNER_TEMP/findings.tsv"
           other=$(awk -F'\t' '$1 == "false" {print "- " $2}' "$RUNNER_TEMP/findings.tsv")
           printf '### Other zizmor findings\n\n%s\n' "${other:-None.}" >> "$GITHUB_STEP_SUMMARY"
           failed=$(awk -F'\t' '$1 == "true" {print $2}' "$RUNNER_TEMP/findings.tsv")
