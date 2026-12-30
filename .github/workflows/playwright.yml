@@ -127,7 +127,7 @@ jobs:
         run: |
           args=("$ENGINE")
           [ "$ENGINE" != chromium ] || args=(--only-shell chromium)
-          dirs=$(npx --no-install playwright install --dry-run "${args[@]}" | sed -n 's/^ *Install location: *//p')
+          dirs=$(npx --no-install playwright install --dry-run "${args[@]}" 2>/dev/null | sed -n 's/^ *Install location: *//p' || true)
           present=false
           if [ -n "$dirs" ]; then
             present=true
