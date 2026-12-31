@@ -33,6 +33,8 @@ Then **answer** each question:
 4. Where does the diff touch a location that does not gate, per `node ${CLAUDE_PLUGIN_ROOT}/scripts/check-cells.mts --diff`, or from the paths without a mapping? Moot for prose alone, which never gates.
 5. Would the Verification block fail if a criterion did?
 6. Does the pull request do what the issue asked, and nothing else?
+7. Where the diff changes an export, message, route or field that a [consumer](../skills/sdlc/references/production.md#consumers) builds against, a removal above all, what does each consumer's callsites on its default branch do with it? Each consumer is sorted as broken at compile time, changed silently, or unknown; a silent or unknown consumer is a finding.
+8. Does each operation present on both sides of a seam mean the same on each, and not only match in signature?
 
 You change nothing and post nothing.
 
