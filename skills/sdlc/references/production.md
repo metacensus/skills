@@ -26,6 +26,10 @@ Work relates to a Publish, Release or Rollout by `blocked by` alone. A Publish i
 
 Work joins the earliest open Publish that holds, filing the next version when none does: a blocker that is work ships in that Publish or an earlier one, and a blocker that is a Publish is strictly earlier. Versions compare only within one repository. Where its own change moves it to a later Publish, the work it blocks moves too.
 
+## Consumers
+
+A library's consumers are the organization's other repositories whose `go.mod` or `package.json` on the default branch requires its package, or whose `Makefile` pins its version. One read lists them, run over the organization's main checkouts at `origin/<default>`: `git grep -l -e <module path or package name> origin/<default> -- go.mod package.json Makefile` in each, after `git fetch origin`. The list is derived on each read and never kept by hand; a repository outside the organization is no consumer.
+
 ## Phases
 
 A production tier runs Plan, asking what should be live, then Change, then Verify, asking whether it is live as planned; they hand on, in turn, the plan, the digests and the verdict.

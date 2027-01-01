@@ -59,6 +59,7 @@ Ready work: [the hub's query](../sdlc/SKILL.md#status).
 - The branch is [linked](../sdlc/SKILL.md#linking-an-issue-to-its-branch-and-pr), then pushed.
 - `gh pr create` opens the PR with the drafted body and `Closes #N`. One opened before its diff is verified is a draft (`--draft`) until `gh pr ready`: [review stops on a draft](../sdlc-review/SKILL.md#precheck).
 - The reviewers the remit names are requested.
+- A change to what a [consumer](../sdlc/references/production.md#consumers) builds against files what each consumer owes through [`sdlc-capture`](../sdlc-capture/SKILL.md), and the PR body links each item. An edit nameable now is that consumer's adopt Task, the edit in its body, blocked by the Publish the change joins where the consumer pins a version, else by the issue the change closes. A needed edit not nameable now, a consumer behind the version the change follows among them, is one issue in that consumer. A pin bump alone, or a maybe, files nothing.
 - Where the work blocks a Publish itself, not through its Epic, it joins one as [Joining a Publish](../sdlc/references/production.md#joining-a-publish) says.
 - Status is In review, then [`sdlc-status --apply`](../sdlc/SKILL.md#status).
 
