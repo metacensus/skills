@@ -15,4 +15,5 @@
 
 - Rows are read as [one parser](../../../scripts/mapping.mts) states: a row with a cell beginning with `Hole` is undecided, takes the default, and is reported, never filled; `—` is an empty cell.
 - Agents read both whole, within 600 words each; no tool but the `sdlc-*` scripts, which take one, may parse them.
+- A Checks row's Check may link a repository's `## Repository boundaries` section of its `AGENTS.md`, and its Stage may be any [stage](../SKILL.md#stages)'s name, Design among them, so a boundary reaches pickup with no new mechanism. The section states each boundary as its deciding question, a binary one, with what belongs and its near-misses as named exclusions ([3A](../../elegance/references/cells/3A-design.md#clear-when)).
 - If the repository has none, ask the user where the organization's is; read a private one with `gh api repos/<owner>/<name>/contents/<path>`.
